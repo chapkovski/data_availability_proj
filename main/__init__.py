@@ -194,8 +194,7 @@ class Trade(Page):
 
 
 class wtpPage(Page):
-    form_model = 'player'
-    form_fields = ['wtp']
+
 
     @staticmethod
     def is_displayed(player: Player):
@@ -232,10 +231,10 @@ page_sequence = [
     # Instructions,
     # comprehensionQuestions,
     # selfAssessment,
-    # wtpPage,
+    wtpPage,
     # Trade,
     #
-    tlxPage,
+    # tlxPage,
     # literacyQuiz,
     # Demographics,
 ]
