@@ -11,5 +11,3 @@ __pycache__/
 *.py[cod]
 .DS_Store
 *.otreezip
-front/node_modules/*
-front/dist/*
