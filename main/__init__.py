@@ -199,16 +199,14 @@ class wtpPage(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number in C.WTP_rounds
+        return player.round_number != 1
 
 
 class tlxPage(Page):
-    form_model = 'player'
-    form_fields = ['nasatlx']
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number in C.WTP_rounds
+        return player.round_number != 1
 
 
 class literacyQuiz(Page):
@@ -230,14 +228,14 @@ class Demographics(Page):
 
 
 page_sequence = [
-    Consent,
-    Instructions,
-    comprehensionQuestions,
-    selfAssessment,
-    wtpPage,
-    Trade,
-
+    # Consent,
+    # Instructions,
+    # comprehensionQuestions,
+    # selfAssessment,
+    # wtpPage,
+    # Trade,
+    #
     tlxPage,
-    literacyQuiz,
-    Demographics,
+    # literacyQuiz,
+    # Demographics,
 ]

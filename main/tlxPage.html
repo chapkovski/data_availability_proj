@@ -1,13 +1,105 @@
 {{ block title }}
-    nasa tlx
+nasa tlx
 {{ endblock }}
 {{ block content }}
-1. Mental demand: “How mentally demanding was the task in this round ?”
-2. Temporal demand: “How hurried or rushed did you feel? “
-3. Frustration: “How insecure, discouraged, or irritated did you feel?”
-4. Performance: “How successful were you in trading this round?”
-5. Effort: “How hard did you have to work to accomplish your performance?”
-    {{ formfields }}
-    {{ next_button }}
+<link href="https://unpkg.com/survey-core/defaultV2.min.css" type="text/css" rel="stylesheet">
+<script type="text/javascript" src="https://unpkg.com/survey-core/survey.core.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-js-ui/survey-js-ui.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-dark-panelless.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-light-panelless.min.js"></script>
+<!-- Apply the Bootstrap theme -->
+<script src="https://unpkg.com/survey-core/plugins/bootstrap-integration.min.js"></script>
+<!-- Apply the Bootstrap Material theme -->
+<script src="https://unpkg.com/survey-core/plugins/bootstrap-material-integration.min.js"></script>
+
+
+<div id="surveyContainer"></div>
+<script>
+    // Survey JSON for NASA TLX ratings
+    const surveyJSON = {
+            "completeText": "Next",
+            "showCompletedPage": false,
+        "pages": [
+            {
+                "name": "NASA TLX Survey",
+                "elements": [
+                    {      "isRequired": true,
+                        "type": "rating",
+                        "name": "mental_demand",
+                        "title": "How mentally demanding was the task in this round?",
+                        "rateCount": 7,
+                        "rateMax": 7,
+                        "minRateDescription": "Very low",
+                        "maxRateDescription": "Very high",
+                        "rateDescriptionLocation": "bottom"
+                    },
+                    {    "isRequired": true,
+                        "type": "rating",
+                        "name": "temporal_demand",
+                        "title": "How hurried or rushed did you feel?",
+                        "rateCount": 7,
+                        "rateMax": 7,
+                        "minRateDescription": "Very low",
+                        "maxRateDescription": "Very high",
+                        "rateDescriptionLocation": "bottom"
+                    },
+                    {    "isRequired": true,
+                        "type": "rating",
+                        "name": "frustration",
+                        "title": "How insecure, discouraged, or irritated did you feel?",
+                        "rateCount": 7,
+                        "rateMax": 7,
+                        "minRateDescription": "Very low",
+                        "maxRateDescription": "Very high",
+                        "rateDescriptionLocation": "bottom"
+                    },
+                    {    "isRequired": true,
+                        "type": "rating",
+                        "name": "performance",
+                        "title": "How successful were you in trading this round?",
+                        "rateCount": 7,
+                        "rateMax": 7,
+                        "minRateDescription": "Very low",
+                        "maxRateDescription": "Very high",
+                        "rateDescriptionLocation": "bottom"
+                    },
+                    {    "isRequired": true,
+                        "type": "rating",
+                        "name": "effort",
+                        "title": "How hard did you have to work to accomplish your performance?",
+                        "rateCount": 7,
+                        "rateMax": 7,
+                        "minRateDescription": "Very low",
+                        "maxRateDescription": "Very high",
+                        "rateDescriptionLocation": "bottom"
+                    }
+                ]
+            }
+        ]
+    };
+
+
+    // Initialize the survey
+    const survey = new Survey.Model(surveyJSON);
+
+    survey.applyTheme(SurveyTheme.LayeredLightPanelless);
+    // Save results on completion
+    survey.onComplete.add(function (result) {
+        const surveyResults = JSON.stringify(result.data);
+        console.log("Survey Results: ", surveyResults);
+
+        // Submit the results via POST or other methods
+        // Example: Sending to a hidden form field
+        document.getElementById('surveyResults').value = surveyResults;
+        $('#form').submit();
+    });
+
+    // Render the survey
+    Survey.StylesManager.applyTheme("modern");
+    $("#surveyContainer").Survey({model: survey});
+</script>
+<!-- Hidden input to store results -->
+<input type="hidden" id="surveyResults" name="surveyResults" value="">
+
 
 {{ endblock }}
