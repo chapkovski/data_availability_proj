@@ -226,13 +226,13 @@ class Demographics(Page):
 
 
 page_sequence = [
-    Consent,
-    Instructions,
-    comprehensionQuestions,
-    selfAssessment,
+    # Consent,
+    # Instructions,
+    # comprehensionQuestions,
+    # selfAssessment,
     wtpPage,
-    Trade,
+    # Trade,
     tlxPage,
-    literacyQuiz,
-    Demographics,
+    # literacyQuiz,
+    # Demographics,
 ]
