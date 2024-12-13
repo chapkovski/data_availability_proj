@@ -1,19 +1,84 @@
 from otree.api import *
-
+import pandas as pd
+import itertools
 
 doc = """
 Your app description
 """
 
+# Read the CSV file into a DataFrame
+df = pd.read_csv('data/between.csv')
+print(df)
+# Endless loop to iterate over the rows
+session_iterator = itertools.cycle(df.iterrows())
+
+
+def creating_session(subsession):
+    subsession.training = subsession.round_number == 1
+
+    if subsession.round_number == 1:
+        participant_iterator = iter(subsession.session.get_participants())  # Create an iterator for participants
+
+        while True:
+            try:
+                # Get the first participant
+                p1 = next(participant_iterator)
+
+                # Try to get the second participant, if available
+                try:
+                    p2 = next(participant_iterator)
+                except StopIteration:
+                    p2 = None  # No second participant available
+
+                # Get the next session data
+                _, session_data = next(session_iterator)
+
+                # Assign values to the first participant
+                p1.vars['framing'] = session_data['framing']
+                p1.vars['insiders'] = C.INSIDER_VALUES[session_data['insiders']]
+                p1.vars['arrival_rate'] = C.ARRIVAL_RATE_VALUES[session_data['arrival_rate']]
+                if p1.id_in_session % 2 == 0:
+                    p1.vars['data_available'] = [True, True, False]
+                else:
+                    p1.vars['data_available'] = [True, False, True]
+                # Assign the same values to the second participant, if available
+                if p2:
+                    p2.vars['framing'] = session_data['framing']
+                    p2.vars['insiders'] = C.INSIDER_VALUES[session_data['insiders']]
+                    p2.vars['arrival_rate'] = C.ARRIVAL_RATE_VALUES[session_data['arrival_rate']]
+                    if p2.id_in_session % 2 == 0:
+                        p2.vars['data_available'] = [True, True, False]
+                    else:
+                        p2.vars['data_available'] = [True, False, True]
+            except StopIteration:
+                # Stop when there are no more participants to process
+                break
+
+    for p in subsession.get_players():
+        p.framing = p.participant.vars['framing']
+        p.insiders = p.participant.vars['insiders']
+        p.arrival_rate = p.participant.vars['arrival_rate']
+        p.data_available = p.participant.vars['data_available'][subsession.round_number - 1]
+
 
 class C(BaseConstants):
     NAME_IN_URL = 'main'
     PLAYERS_PER_GROUP = None
-    NUM_ROUNDS = 1
+    NUM_ROUNDS = 3
+    # Corresponding numeric values
+    INSIDER_VALUES = {
+        "High": 0.6,
+        "Low": 0.2
+    }
+
+    ARRIVAL_RATE_VALUES = {
+        "High": 1.75,
+        "Low": 0.5
+    }
 
 
 class Subsession(BaseSubsession):
-    pass
+    training = models.BooleanField()
 
 
 class Group(BaseGroup):
@@ -21,7 +86,71 @@ class Group(BaseGroup):
 
 
 class Player(BasePlayer):
-    pass
+    #   global params
+
+    consent = models.BooleanField()
+    data_available = models.BooleanField()
+    framing = models.StringField()
+    insiders = models.FloatField()
+    arrival_rate = models.FloatField()
+
+    # comprehsion quiz fields
+    q1 = models.StringField(
+        label="When you receive market data about other traders, which of the following is true?",
+        widget=widgets.RadioSelect,
+        choices=[
+            ('a', "You can always tell which trades come from informed traders."),
+            ('b', "You know the percentage of informed traders but not which trades are theirs."),
+            ('c', "All traders in the market are informed traders."),
+            ('d', "You can see future price movements from the trading data."),
+        ],
+    )
+    q2 = models.StringField(
+        label="In the good state, what happens to stock prices?", widget=widgets.RadioSelect,
+        choices=[
+            ('a', "Prices always go up."),
+            ('b', "Prices have a 50% chance of going up or down."),
+            ('c', "Prices have an 80% chance of going up and 20% chance of going down."),
+            ('d', "Prices have a 15% chance of going up."),
+        ],
+    )
+    q3 = models.StringField(
+        label="Which of these actions is NOT allowed in the trading game?", widget=widgets.RadioSelect,
+        choices=[
+            ('a', "Buying when you don't own any stock."),
+            ('b', "Selling when you own one unit of stock."),
+            ('c', "Owning two units of stock at once."),
+            ('d', "Having a negative cash balance."),
+        ],
+    )
+    q4 = models.StringField(
+        label="How do informed traders behave in the market?", widget=widgets.RadioSelect,
+        choices=[
+            ('a', "They buy in good states and sell in bad states."),
+            ('b', "They buy in bad states and sell in good states."),
+            ('c', "They trade randomly like noise traders."),
+            ('d', "They never trade at all."),
+        ],
+    )
+    q5 = models.StringField(
+        label="How does borrowing money affect your final payoff?", widget=widgets.RadioSelect,
+        choices=[
+            ('a', "It has no effect."),
+            ('b', "You pay interest on borrowed amounts."),
+            ('c', "Any negative balance is subtracted from your stock value."),
+            ('d', "Borrowing is not allowed."),
+        ],
+    )
+    q6 = models.StringField(
+        label="What happens when noise traders place orders?",
+        widget=widgets.RadioSelect,
+        choices=[
+            ('a', "They always buy."),
+            ('b', "They always sell."),
+            ('c', "They buy or sell randomly with equal probability."),
+            ('d', "They follow informed traders' actions."),
+        ],
+    )
 
 
 # PAGES
@@ -33,20 +162,31 @@ class Consent(Page):
     def is_displayed(player: Player):
         return player.round_number == 1
 
+
 class Instructions(Page):
 
-
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == 1
 
-class  comprehensionQuestions(Page):
+
+class comprehensionQuestions(Page):
     form_model = 'player'
-    form_fields = ['comprehension']
+    form_fields = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']
 
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == 1
+
+
+class selfAssessment(Page):
+    form_model = 'player'
+    form_fields = []
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == 1
+
 
 class Trade(Page):
     form_model = 'player'
@@ -61,7 +201,8 @@ class wtpPage(Page):
     def is_displayed(player: Player):
         return player.round_number in C.WTP_rounds
 
-class nasatlxPage(Page):
+
+class tlxPage(Page):
     form_model = 'player'
     form_fields = ['nasatlx']
 
@@ -78,6 +219,7 @@ class literacyQuiz(Page):
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+
 class Demographics(Page):
     form_model = 'player'
     form_fields = ['age', 'gender', 'education', 'income', 'marital_status', ]
@@ -87,16 +229,15 @@ class Demographics(Page):
         return player.round_number == C.NUM_ROUNDS
 
 
-
-
 page_sequence = [
     Consent,
     Instructions,
     comprehensionQuestions,
-    Trade,
+    selfAssessment,
     wtpPage,
-    nasatlxPage,
+    Trade,
+
+    tlxPage,
     literacyQuiz,
     Demographics,
 ]
-
