@@ -189,8 +189,7 @@ class selfAssessment(Page):
 
 
 class Trade(Page):
-    form_model = 'player'
-    form_fields = ['trade']
+    pass
 
 
 class wtpPage(Page):
@@ -209,8 +208,8 @@ class tlxPage(Page):
 
 
 class literacyQuiz(Page):
-    form_model = 'player'
-    form_fields = ['literacy']
+    # form_model = 'player'
+    # form_fields = ['literacy']
 
     @staticmethod
     def is_displayed(player: Player):
@@ -218,8 +217,8 @@ class literacyQuiz(Page):
 
 
 class Demographics(Page):
-    form_model = 'player'
-    form_fields = ['age', 'gender', 'education', 'income', 'marital_status', ]
+    # form_model = 'player'
+    # form_fields = ['age', 'gender', 'education', 'income', 'marital_status', ]
 
     @staticmethod
     def is_displayed(player: Player):
@@ -227,14 +226,13 @@ class Demographics(Page):
 
 
 page_sequence = [
-    # Consent,
-    # Instructions,
-    # comprehensionQuestions,
-    # selfAssessment,
+    Consent,
+    Instructions,
+    comprehensionQuestions,
+    selfAssessment,
     wtpPage,
-    # Trade,
-    #
-    # tlxPage,
-    # literacyQuiz,
-    # Demographics,
+    Trade,
+    tlxPage,
+    literacyQuiz,
+    Demographics,
 ]
