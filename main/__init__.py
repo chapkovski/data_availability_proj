@@ -227,8 +227,6 @@ class Instructions(Page):
 
 
 class comprehensionQuestions(Page):
-    form_model = 'player'
-    form_fields = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']
 
     @staticmethod
     def is_displayed(player: Player):
@@ -333,10 +331,10 @@ page_sequence = [
     # Consent,
     # Instructions,
     # comprehensionQuestions,
-    # selfAssessment,
+    # seslfAssessment,
     # wtpPage,
-    Trade,
+    # Trade,
     # tlxPage,
-    # literacyQuiz,
+    literacyQuiz,
     # Demographics,
 ]

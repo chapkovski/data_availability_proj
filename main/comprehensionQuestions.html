@@ -1,8 +1,205 @@
-{{ block title }}
-   Trading Game Comprehension Quiz
-{{ endblock }}
 {{ block content }}
-{{ formfields}}
-    {{ next_button }}
+<link href="https://unpkg.com/survey-core/defaultV2.min.css" type="text/css" rel="stylesheet">
+<script type="text/javascript" src="https://unpkg.com/survey-core/survey.core.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-js-ui/survey-js-ui.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-dark-panelless.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-light-panelless.min.js"></script>
+<!-- Apply the Bootstrap theme -->
+<script src="https://unpkg.com/survey-core/plugins/bootstrap-integration.min.js"></script>
+<!-- Apply the Bootstrap Material theme -->
+
+<style>
+    .btn-secondary {
+    margin: 5px;
+    color: #fff;
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+    .btn-secondary.active {
+    margin: 5px;
+    color: #fff;
+    background-color: blue;
+    border-color: #6c757d;
+}
+    .sv-components-column {
+     display: block;
+    flex-direction: column;
+    background: white;
+}
+    .sv_main .sv-action__content > * {
+    background: blue;
+    color:white;
+}
+        input.sd-btn.sd-btn--action.sd-navigation__complete-btn {
+    background: blue;
+    color:white;
+}
+    label.sd-rating__item.sd-rating__item--selected.sd-rating__item--fixed-size{
+    background: blue;
+    }
+    h3.sd-title {
+        color: blue!important;
+}
+    .sd-item--checked .sd-item__decorator {
+    background: blue!important;
+}
+    .sd-root--compact .sd-body__navigation .sd-btn:not(.sd-btn--action) {
+    background-color: blue!important;
+    color: white!important;
+}
+
+</style>
+<div id="surveyContainer"></div>
+<script>
+    // Survey JSON for NASA TLX ratings
+    const surveyJSON ={
+  "title": "Trading Game Comprehension Quiz",
+          "showQuestionNumbers": "off",
+           "completeText": "Next",
+            "showCompletedPage": false,
+  "completedHtml": "<h4>Congratulations! You answered all questions correctly.</h4>",
+  "pages": [
+    {
+      "name": "page1",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "market_data",
+          "title": "1. When you receive market data about other traders, which of the following is true?",
+          "validators": [
+            {
+              "type": "expression",
+              "text": "Please check your answer.",
+              "expression": "{market_data} = 'You know the percentage of informed traders but not which trades are theirs.'"
+            }
+          ],
+          "choices": [
+            "You can always tell which trades come from informed traders.",
+            "You know the percentage of informed traders but not which trades are theirs.",
+            "All traders in the market are informed traders.",
+            "You can see future price movements from the trading data."
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "good_state_prices",
+          "title": "2. In the good state, what happens to stock prices?",
+          "validators": [
+            {
+              "type": "expression",
+              "text": "Please check your answer.",
+              "expression": "{good_state_prices} = 'Prices have an 80% chance of going up and 20% chance of going down.'"
+            }
+          ],
+          "choices": [
+            "Prices always go up.",
+            "Prices have a 50% chance of going up or down.",
+            "Prices have an 80% chance of going up and 20% chance of going down.",
+            "Prices have a 15% chance of going up."
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "not_allowed_action",
+          "title": "3. Which of these actions is NOT allowed in the trading game?",
+          "validators": [
+            {
+              "type": "expression",
+              "text": "Please check your answer.",
+              "expression": "{not_allowed_action} = 'Owning two units of stock at once.'"
+            }
+          ],
+          "choices": [
+            "Buying when you don't own any stock.",
+            "Selling when you own one unit of stock.",
+            "Owning two units of stock at once.",
+            "Having a negative cash balance."
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "informed_traders",
+          "title": "4. How do informed traders behave in the market?",
+          "validators": [
+            {
+              "type": "expression",
+              "text": "Please check your answer.",
+              "expression": "{informed_traders} = 'They buy in good states and sell in bad states.'"
+            }
+          ],
+          "choices": [
+            "They buy in good states and sell in bad states.",
+            "They buy in bad states and sell in good states.",
+            "They trade randomly like noise traders.",
+            "They never trade at all."
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "borrowing_effect",
+          "title": "5. How does borrowing money affect your final payoff?",
+          "validators": [
+            {
+              "type": "expression",
+              "text": "Please check your answer.",
+              "expression": "{borrowing_effect} = 'Any negative balance is subtracted from your stock value.'"
+            }
+          ],
+          "choices": [
+            "It has no effect.",
+            "You pay interest on borrowed amounts.",
+            "Any negative balance is subtracted from your stock value.",
+            "Borrowing is not allowed."
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "noise_traders",
+          "title": "6. What happens when noise traders place orders?",
+          "validators": [
+            {
+              "type": "expression",
+              "text": "Please check your answer.",
+              "expression": "{noise_traders} = 'They buy or sell randomly with equal probability.'"
+            }
+          ],
+          "choices": [
+            "They always buy.",
+            "They always sell.",
+            "They buy or sell randomly with equal probability.",
+            "They follow informed traders' actions."
+          ]
+        }
+      ]
+    }
+  ],
+  "showPrevButton": false,
+  "showProgressBar": "top",
+  "questionsOnPageMode": "questionPerPage"
+}
+
+    const survey = new Survey.Model(surveyJSON);
+
+
+    survey.applyTheme(SurveyTheme.LayeredLightPanelless);
+    // Initialize the survey
+    // Save results on completion
+    survey.onComplete.add(function (result) {
+        const surveyResults = JSON.stringify(result.data);
+        console.log("Survey Results: ", surveyResults);
+
+        // Submit the results via POST or other methods
+        // Example: Sending to a hidden form field
+        document.getElementById('surveyResults').value = surveyResults;
+        $('#form').submit();
+    });
+
+    // Render the survey
+    Survey.StylesManager.applyTheme("bootstrap");
+    $("#surveyContainer").Survey({model: survey});
+</script>
+<!-- Hidden input to store results -->
+<input type="hidden" id="surveyResults" name="surveyResults" value="">
+
 
 {{ endblock }}

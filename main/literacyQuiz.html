@@ -1,9 +1,223 @@
-{{ block title }}
-    literacy quiz
-{{ endblock }}
 {{ block content }}
+<link href="https://unpkg.com/survey-core/defaultV2.min.css" type="text/css" rel="stylesheet">
+<script type="text/javascript" src="https://unpkg.com/survey-core/survey.core.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-js-ui/survey-js-ui.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-dark-panelless.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-light-panelless.min.js"></script>
+<!-- Apply the Bootstrap theme -->
+<script src="https://unpkg.com/survey-core/plugins/bootstrap-integration.min.js"></script>
+<!-- Apply the Bootstrap Material theme -->
 
-    {{ formfields }}
-    {{ next_button }}
+<style>
+    .btn-secondary {
+    margin: 5px;
+    color: #fff;
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+    .btn-secondary.active {
+    margin: 5px;
+    color: #fff;
+    background-color: blue;
+    border-color: #6c757d;
+}
+    .sv-components-column {
+     display: block;
+    flex-direction: column;
+    background: white;
+}
+    .sv_main .sv-action__content > * {
+    background: blue;
+    color:white;
+}
+        input.sd-btn.sd-btn--action.sd-navigation__complete-btn {
+    background: blue;
+    color:white;
+}
+    label.sd-rating__item.sd-rating__item--selected.sd-rating__item--fixed-size{
+    background: blue;
+    }
+    h3.sd-title {
+        color: blue!important;
+}
+    .sd-item--checked .sd-item__decorator {
+    background: blue!important;
+}
+    .sd-root--compact .sd-body__navigation .sd-btn:not(.sd-btn--action) {
+    background-color: blue!important;
+    color: white!important;
+}
+
+</style>
+<div id="surveyContainer"></div>
+<script>
+    // Survey JSON for NASA TLX ratings
+    const surveyJSON = {
+        "showPrevButton": false,
+  "showProgressBar": "top",
+  "questionsOnPageMode": "questionPerPage",
+  "title": "Financial Quiz",
+
+  "showQuestionNumbers": "off",
+  "completedHtml": "<h4>Thank you for completing the quiz!</h4>",
+  "pages": [
+    {
+      "name": "page1",
+      "elements": [
+        {
+          "type": "radiogroup",
+          "name": "savings_interest",
+          "title": "1. Suppose you had $100 in a savings account and the interest rate was 3% per year. After 4 years, how much do you think you would have in the account if you left the money to grow?",
+          "choices": [
+            "More than $112",
+            "Exactly $112",
+            "Less than $112",
+            "Don't know",
+            "Refuse to answer"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "inflation_effect",
+          "title": "2. Imagine that the interest rate on your savings account was 2% per year and inflation was 3% per year. After 1 year, with the money in this account, would you be able to buy",
+          "choices": [
+            "More than today",
+            "Exactly the same as today",
+            "Less than today",
+            "Don't know / Not sure",
+            "Refuse to answer"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "bond_prices",
+          "title": "3. If interest rates fall, what will typically happen to bond prices?",
+          "choices": [
+            "They will rise",
+            "They will fall",
+            "They will stay the same",
+            "There is no relationship between bond prices and the interest rate",
+            "Don't know / Not sure",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "mortgage_payments",
+          "title": "4. A 20-year mortgage typically requires higher monthly payments than a 30-year mortgage, but the total interest paid over the life of the loan will be less.",
+          "choices": [
+            "True",
+            "False",
+            "Don't know / Not sure",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "single_stock_safety",
+          "title": "5. Do you think the following statement is true or false? Buying a single company stock usually provides a safer return than a stock mutual fund.",
+          "choices": [
+            "True",
+            "False",
+            "Don't know / Not sure",
+            "Refuse to answer"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "portfolio_return",
+          "title": "6. A portfolio consists of 50/50 stock funds Yellow and Blue. If the return from Yellow is 3% and the return from Blue is 9%, what is the return from the portfolio?",
+          "choices": [
+            "No way to know",
+            "Exactly 6%",
+            "Greater than 6%",
+            "Less than 6%"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "portfolio_fluctuation",
+          "title": "7. A portfolio invests equally (50/50) in two funds, Stones and Sticks. The return from Stones fluctuates by about 5% year-to-year and the return from Sticks also fluctuates by about 5% year-to-year. They don't move perfectly in tandem, however (i.e., they are not perfectly correlated). What is the typical year-to-year fluctuation for the portfolio?",
+          "choices": [
+            "Exactly 5%",
+            "Less than 5%",
+            "No way to know",
+            "Greater than 5%"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "margin_investment",
+          "title": "8. You invest $500 to buy $1,000 worth of stock on margin (that is, you borrowed $500 from your broker to purchase stock). The value of the stock drops by 50%. You sell it. Approximately how much of your original $500 investment are you left with in the end?",
+          "choices": [
+            "$500",
+            "$250",
+            "$0",
+            "Don't know / Not sure"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "selling_short",
+          "title": "9. Which is the best definition of 'selling short'?",
+          "choices": [
+            "Selling shares of a stock shortly after buying it",
+            "Selling shares of a stock before it has reached its peak",
+            "Selling shares of a stock at a loss",
+            "Selling borrowed shares of a stock",
+            "Don't know / Not sure"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "buy_company_stock",
+          "title": "10. If you buy a company's stock...",
+          "choices": [
+            "You have lent money to the company",
+            "The company will return your original investment to you with interest",
+            "You own a part of the company",
+            "You are liable for the company's debts",
+            "Don't know / Not sure"
+          ]
+        },
+        {
+          "type": "radiogroup",
+          "name": "reduce_financial_risk",
+          "title": "11. Which of these strategies may help reduce an individual's financial risk?",
+          "choices": [
+            "Maintaining a number of varied investments",
+            "Investing in major tech start-ups",
+            "Investing for short periods of time",
+            "Selling when investments peak",
+            "Borrowing money from your broker to invest"
+          ]
+        }
+      ]
+    }
+  ]
+}
+    const survey = new Survey.Model(surveyJSON);
+
+
+    survey.applyTheme(SurveyTheme.LayeredLightPanelless);
+    // Initialize the survey
+    // Save results on completion
+    survey.onComplete.add(function (result) {
+        const surveyResults = JSON.stringify(result.data);
+        console.log("Survey Results: ", surveyResults);
+
+        // Submit the results via POST or other methods
+        // Example: Sending to a hidden form field
+        document.getElementById('surveyResults').value = surveyResults;
+        $('#form').submit();
+    });
+
+    // Render the survey
+    Survey.StylesManager.applyTheme("bootstrap");
+    $("#surveyContainer").Survey({model: survey});
+</script>
+<!-- Hidden input to store results -->
+<input type="hidden" id="surveyResults" name="surveyResults" value="">
+
 
 {{ endblock }}
