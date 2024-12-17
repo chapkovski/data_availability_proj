@@ -2,6 +2,7 @@ from otree.api import *
 import pandas as pd
 import itertools
 import json
+
 doc = """
 Your app description
 """
@@ -11,8 +12,6 @@ df = pd.read_csv('data/between.csv')
 print(df)
 # Endless loop to iterate over the rows
 session_iterator = itertools.cycle(df.iterrows())
-
-
 
 
 # Read CSV file into a pandas DataFrame
@@ -30,7 +29,7 @@ def csv_to_js_vars(file_path, round_value=None):
     """
     # Read the CSV file and drop the first column
     df = pd.read_csv(file_path)
-    df=df.drop(df.columns[0], axis=1)
+    df = df.drop(df.columns[0], axis=1)
 
     # Filter by round if round_value is provided
     if round_value is not None:
@@ -44,6 +43,7 @@ def csv_to_js_vars(file_path, round_value=None):
 # Example usage
 file_path_price = "./data/price_withtrain.csv"  # Path to price CSV
 file_path_orders = "./data/orders_withtrain_S1.csv"  # Path to orders CSV
+
 
 def creating_session(subsession):
     subsession.training = subsession.round_number == 1
@@ -183,6 +183,8 @@ class Player(BasePlayer):
             ('d', "They follow informed traders' actions."),
         ],
     )
+
+
 #     demographic fields
 #     gender = models.StringField(choices=Constants.GENDER_CHOICES, widget=widgets.RadioSelectHorizontal)
 #     age = models.IntegerField()
@@ -246,25 +248,41 @@ class Trade(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return True #player.round_number != 1
+        return True  # player.round_number != 1
+
     @staticmethod
     def js_vars(player: Player):
-        price_data = csv_to_js_vars(file_path_price, player.round_number-1)
-        order_data = csv_to_js_vars(file_path_orders, player.round_number-1)
+        price_data = csv_to_js_vars(file_path_price, player.round_number - 1)
+        order_data = csv_to_js_vars(file_path_orders, player.round_number - 1)
+
+        tick_frequency = player.session.config['tick_frequency']
+        num_of_ticks_in_day = len(price_data)
+        day_duration = tick_frequency * num_of_ticks_in_day
+        dayRemainingTime = day_duration * 1000
+        market_signal_strength = 'High' if player.data_available else 'Low'
+        if player.framing:
+            no_data_message = player.session.config['premium_message']
+        else:
+            no_data_message = player.session.config['neutral_message']
         return dict(
             insiders=player.insiders,
             arrival_rate=player.arrival_rate,
             data_available=player.data_available,
-            tick_frequency=10,
+            tick_frequency=tick_frequency,
+            num_of_ticks_in_day=num_of_ticks_in_day,
+            day_duration=day_duration,
+            dayRemainingTime=dayRemainingTime,
             roundNumber=player.round_number,
             training=player.subsession.training,
             priceData=price_data,
             orderData=order_data,
+            midday_quiz_tick=player.session.config['midday_quiz_tick'],
+            no_data_message=no_data_message,
+            market_signal_strength=market_signal_strength
         )
 
 
 class wtpPage(Page):
-
 
     @staticmethod
     def is_displayed(player: Player):
