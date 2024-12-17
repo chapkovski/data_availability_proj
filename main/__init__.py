@@ -270,7 +270,18 @@ class Player(BasePlayer):
     performance = models.IntegerField()
     temporal_demand = models.IntegerField()
 
-
+    # Literacy Quiz Fields
+    bond_prices = models.StringField()
+    buy_company_stock = models.StringField()
+    inflation_effect = models.StringField()
+    margin_investment = models.StringField()
+    mortgage_payments = models.StringField()
+    portfolio_fluctuation = models.StringField()
+    portfolio_return = models.StringField()
+    reduce_financial_risk = models.StringField()
+    savings_interest = models.StringField()
+    selling_short = models.StringField()
+    single_stock_safety = models.StringField()
     # comprehsion quiz fields
     q1 = models.StringField(
         label="When you receive market data about other traders, which of the following is true?",
@@ -439,7 +450,7 @@ class tlxPage(SurveyJSPage):
         return player.round_number != 1
 
 
-class literacyQuiz(Page):
+class literacyQuiz(SurveyJSPage):
     # form_model = 'player'
     # form_fields = ['literacy']
 
@@ -457,13 +468,13 @@ class Demographics(SurveyJSPage):
 
 
 page_sequence = [
-    # Consent,
-    # Instructions,
-    # comprehensionQuestions,
-    # seslfAssessment,
-    # wtpPage,
-    # Trade,
+    Consent,
+    Instructions,
+    comprehensionQuestions,
+
+    wtpPage,
+    Trade,
     tlxPage,
-    # literacyQuiz,
+    literacyQuiz,
     Demographics,
 ]
