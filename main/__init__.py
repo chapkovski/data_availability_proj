@@ -3,10 +3,81 @@ from otree.api import Page as oTreePage
 import pandas as pd
 import itertools
 import json
+from pprint import pprint
+
+
+import logging
+from sqlalchemy import Integer, BigInteger, SmallInteger, String, Text, Boolean, Float, Numeric
+
+from sqlalchemy.inspection import inspect
+
+import random
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
 
 doc = """
 Your app description
 """
+
+
+def process_survey_data(player, survey_results):
+    # Get the SQLAlchemy mapper for the Player model
+    mapper = inspect(player.__class__)
+
+    # Iterate over each key-value pair in the survey results
+    for key, value in survey_results.items():
+        logger.info(f'Processing {key}: {value}')
+        try:
+            # Check if the column exists in the model
+            if key not in mapper.columns:
+                logger.warning(f'No such field: {key}')
+                continue
+
+            # Get the column object
+            column = mapper.columns[key]
+            column_type = column.type
+
+            # Determine the column type and convert the value accordingly
+            if isinstance(column_type, (Integer, BigInteger, SmallInteger)):
+                # Handle integer fields
+                if isinstance(value, int):
+                    converted_value = value
+                elif isinstance(value, str) and value.isdigit():
+                    converted_value = int(value)
+                else:
+                    # Attempt to convert to integer
+                    converted_value = int(value)
+            elif isinstance(column_type, (String, Text)):
+                # For string/text fields, ensure the value is a string
+                converted_value = str(value)
+            elif isinstance(column_type, Boolean):
+                # Convert to boolean
+                if isinstance(value, bool):
+                    converted_value = value
+                elif isinstance(value, str):
+                    converted_value = value.lower() in ['true', '1', 'yes']
+                else:
+                    converted_value = bool(value)
+            elif isinstance(column_type, (Float, Numeric)):
+                # Handle float and numeric fields
+                converted_value = float(value)
+
+            else:
+                # For other types, assign as-is or handle accordingly
+                converted_value = value
+
+            # Assign the converted value to the model instance
+            setattr(player, key, converted_value)
+            logger.info(f'Successfully set {key} to {converted_value}')
+
+        except ValueError as ve:
+            logger.error(f'Value error for field "{key}": {value} - {ve}')
+        except Exception as e:
+            logger.error(f'Error setting field "{key}": {e}')
 
 
 class Page(oTreePage):
@@ -214,28 +285,28 @@ class Player(BasePlayer):
 
 
 #     demographic fields
-#     gender = models.StringField(choices=Constants.GENDER_CHOICES, widget=widgets.RadioSelectHorizontal)
-#     age = models.IntegerField()
-#
-#     nationality = CountryField(blank_label='(select country)', default='CA')
-#     education = models.StringField(choices=Constants.EDUCATION_CHOICES)
-#     study_major = models.StringField(choices=Constants.STUDY_MAJOR_CHOICES, label='Study major')
-#     course_financial = models.BooleanField(label='Did you take any course focused on financial markets')
-#     experiment_before = models.BooleanField(label='Have you been taken part in an experiment before?')
-#     trading_experience = models.BooleanField(label='Do you have any trading experience?')
-#     online_trading_experience = models.BooleanField(label='Do you use mobile trading apps?')
-#     trading_frequency = models.StringField(choices=Constants.TRADING_FREQUENCY,
-#                                            label='How often do you trade online?')
-#     portfolio_frequency = models.StringField(choices=Constants.PORTFOLIO_FREQUENCY,
-#                                              label='How often do you check the value of your portfolio?')
-#     asset_class = models.StringField(choices=Constants.ASSET_CLASS,
-#                                      label='Which asset class do you trade the most?')
-#     use_leverage = models.StringField(choices=Constants.USE_LEVERAGE,
-#                                       label='Do you use leverage (e.g., trading on margin)?')
-#
-#     # Feedback questions
-#     purpose = models.LongStringField(label='What do you think is the purpose of this study?', default='')
-#     difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
+    gender = models.StringField()
+    age = models.IntegerField()
+
+    nationality = models.StringField()
+    education = models.StringField()
+    study_major = models.StringField()
+    course_financial = models.BooleanField(label='Did you take any course focused on financial markets')
+    experiment_before = models.BooleanField(label='Have you been taken part in an experiment before?')
+    trading_experience = models.BooleanField(label='Do you have any trading experience?')
+    online_trading_experience = models.BooleanField(label='Do you use mobile trading apps?')
+    trading_frequency = models.StringField(
+                                           label='How often do you trade online?')
+    portfolio_frequency = models.StringField(
+                                             label='How often do you check the value of your portfolio?')
+    asset_class = models.StringField(
+                                     label='Which asset class do you trade the most?')
+    use_leverage = models.StringField(
+                                      label='Do you use leverage (e.g., trading on margin)?')
+
+    # Feedback questions
+    purpose = models.LongStringField(label='What do you think is the purpose of this study?', default='')
+    difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
 
 # PAGES
 class Consent(Page):
@@ -332,23 +403,23 @@ class literacyQuiz(Page):
 
 
 class Demographics(Page):
-    # form_model = 'player'
-    # form_fields = ['gender',
-    #                'age',
-    #                'nationality',
-    #                'email',
-    #                'education',
-    #                'study_major',
-    #                'course_financial',
-    #                'experiment_before',
-    #                'trading_experience',
-    #                'online_trading_experience',
-    #                'trading_frequency',
-    #                'portfolio_frequency',
-    #                'asset_class',
-    #                'use_leverage',
-    #                'purpose',
-    #                'difficulty']
+    def post(self):
+        if self.participant.is_browser_bot:
+            return super().post()
+
+        # Assuming self._form_data contains 'surveyResults'
+        try:
+            # Parse the JSON data from the survey
+            survey_results = json.loads(self._form_data.get('surveyResults'))
+            pprint(survey_results)  # For debugging purposes
+            process_survey_data(self.player, survey_results)
+
+        except json.JSONDecodeError as e:
+            logger.error(f'Invalid JSON data: {e}')
+        except Exception as e:
+            logger.error(f'Unexpected error: {e}')
+
+        return super().post()
 
     @staticmethod
     def is_displayed(player: Player):
@@ -356,13 +427,13 @@ class Demographics(Page):
 
 
 page_sequence = [
-    Consent,
-    Instructions,
-    comprehensionQuestions,
+    # Consent,
+    # Instructions,
+    # comprehensionQuestions,
     # seslfAssessment,
-    wtpPage,
-    Trade,
-    tlxPage,
-    literacyQuiz,
+    # wtpPage,
+    # Trade,
+    # tlxPage,
+    # literacyQuiz,
     Demographics,
 ]
