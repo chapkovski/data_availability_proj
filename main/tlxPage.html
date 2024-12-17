@@ -7,12 +7,17 @@ nasa tlx
 <script type="text/javascript" src="https://unpkg.com/survey-js-ui/survey-js-ui.min.js"></script>
 <script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-dark-panelless.min.js"></script>
 <script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-light-panelless.min.js"></script>
-<!-- Apply the Bootstrap theme -->
 <script src="https://unpkg.com/survey-core/plugins/bootstrap-integration.min.js"></script>
-<!-- Apply the Bootstrap Material theme -->
-<script src="https://unpkg.com/survey-core/plugins/bootstrap-material-integration.min.js"></script>
 
-
+<style>
+    input.sd-btn.sd-btn--action.sd-navigation__complete-btn {
+    background: blue;
+    color:white;
+}
+    label.sd-rating__item.sd-rating__item--selected.sd-rating__item--fixed-size{
+    background: blue;
+    }
+</style>
 <div id="surveyContainer"></div>
 <script>
     // Survey JSON for NASA TLX ratings
@@ -95,7 +100,9 @@ nasa tlx
     });
 
     // Render the survey
-    Survey.StylesManager.applyTheme("modern");
+    Survey.StylesManager.applyTheme("bootstrap");
+
+
     $("#surveyContainer").Survey({model: survey});
 </script>
 <!-- Hidden input to store results -->

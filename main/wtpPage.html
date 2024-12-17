@@ -7,13 +7,49 @@
 <!-- Apply the Bootstrap theme -->
 <script src="https://unpkg.com/survey-core/plugins/bootstrap-integration.min.js"></script>
 <!-- Apply the Bootstrap Material theme -->
-<script src="https://unpkg.com/survey-core/plugins/bootstrap-material-integration.min.js"></script>
 
-
+<style>
+    .btn-secondary {
+    margin: 5px;
+    color: #fff;
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+    .btn-secondary.active {
+    margin: 5px;
+    color: #fff;
+    background-color: blue;
+    border-color: #6c757d;
+}
+    .sv-components-column {
+     display: block;
+    flex-direction: column;
+    background: white;
+}
+    .sv_main .sv-action__content > * {
+    background: blue;
+    color:white;
+}
+        input.sd-btn.sd-btn--action.sd-navigation__complete-btn {
+    background: blue;
+    color:white;
+}
+    label.sd-rating__item.sd-rating__item--selected.sd-rating__item--fixed-size{
+    background: blue;
+    }
+    h3.sd-title {
+        color: blue!important;
+}
+    .sd-item--checked .sd-item__decorator {
+    background: blue!important;
+}
+</style>
 <div id="surveyContainer"></div>
 <script>
     // Survey JSON for NASA TLX ratings
     const surveyJSON = {
+                "completeText": "Next",
+            "showCompletedPage": false,
         "title": "Willingness to Pay for Market Data",
         "description": "Research has shown that people often state they would pay more in surveys than they actually would in real situations. Please imagine you are paying real money when answering the following questions.",
         "pages": [
@@ -76,10 +112,12 @@
     };
 
 
-    // Initialize the survey
+
     const survey = new Survey.Model(surveyJSON);
 
+
     survey.applyTheme(SurveyTheme.LayeredLightPanelless);
+    // Initialize the survey
     // Save results on completion
     survey.onComplete.add(function (result) {
         const surveyResults = JSON.stringify(result.data);
@@ -92,7 +130,7 @@
     });
 
     // Render the survey
-    Survey.StylesManager.applyTheme("modern");
+    Survey.StylesManager.applyTheme("bootstrap");
     $("#surveyContainer").Survey({model: survey});
 </script>
 <!-- Hidden input to store results -->
