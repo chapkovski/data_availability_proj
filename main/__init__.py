@@ -226,7 +226,7 @@ class Demographics(Page):
 
 
 page_sequence = [
-    # Consent,
+    Consent,
     # Instructions,
     # comprehensionQuestions,
     # selfAssessment,

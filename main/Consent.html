@@ -2,99 +2,80 @@
 {% load otree static %}
 
 {% block title %}
-Consent form
+Dear Participant,
 {% endblock %}
 
 {% block content %}
 
-<div class="card my-3 shadow-lg p-3 mb-3 bg-white rounded">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 
 
-    <div class="card-body">
-
-        <div class="card-text">
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item">
-                    Dear Participant,</li>
-                <li class="list-group-item">
-                    You are invited to take part in an economic experiment, which is part of a project studying retail
-                    trading platforms funded by the Social Sciences and Humanities
-                    Research Council of Canada. You will be asked to trade assets on a virtual financial market.
-                </li>
-                <li class="list-group-item">
-                    Your participation in this study is entirely voluntary. Participation presents no <b>known</b> risks
-                    or
-                    burdens. You will receive a compensation for participating in the study, announced on Prolific platform, as well as a
-                    monetary compensation proportional to the profits you earn both in the process of trading and for
-                    the completion of the non-trading task. You can withdraw from the study at any time without penalty.
-                    However, if you withdraw before the end of the experiment the compensation will be forfeit, as per
-                    Prolific’s rules.
-                </li>
-                <li class="list-group-item">
-                    Please be assured that all data generated during this study will remain confidential. You will be
-                    asked to provide some basic demographic information about yourself, but none of this information
-                    will in any way be used to personally identify you and no personal information will appear in any
-                    published study.
-                </li>
-                <li class="list-group-item">
-                    Your decision to participate in this study will remain completely confidential and only the
-                    researchers will have access to any of the individual data. We do not collect any data that can
-                    personally identify you. Any demographics data will be stored electronically on a web-based server
-                    until it is downloaded for the purpose of analysis. This server will only be accessible by the
-                    research team using a secure password. Data will be retained in de-identifiable format for 7 years
-                    and discarded afterwards. At that time, electronic files will be deleted and written files will be
-                    shredded. This is a standard practice for the American Psychological Association. As required by the
-                    guidelines of American Economic Association, during the publication process the data might be shared
-                    with other investigators for re-analysis. However, to ensure security and confidentiality of the
-                    data files only details of the computations sufficient to permit replication might be shared.
-                </li>
-                <li class="list-group-item">
-                    This study has been reviewed by the Research Ethics Boards at the University of Calgary. If you are
-                    interested, you can receive a summary of the research study by emailing the primary researchers,
-                    Prof. Marius Zoican at <a
-                    href="mailto:marius.zoican@ucalgary.ca">marius.zoican@ucalgary.ca</a>, Prof. Mariana Khapko at <a href="mailto:mariana.khapko@utoronto.ca">mariana.khapko@utoronto.ca</a>
-                    and Dr. Philipp Chapkovski at <a href="mailto:filipp.chapkovskii@uni-due.de">filipp.chapkovskii@uni-due.de</a>.
-                </li>
-                <li class="list-group-item font-weight-bold">
-                    The research study you are participating in may be reviewed for quality assurance to make sure that
-                    the required laws and guidelines are followed. If chosen, (a) representative(s) of the Human
-                    Research Ethics Program (HREP) may access study-related data and/or consent materials as part of the
-                    review. All information accessed by the HREP will be upheld to the same level of confidentiality
-                    that has been stated by the research team.
-                </li>
-                <li class="list-group-item">
-                    If you wish to obtain further information regarding your rights as a participant you may contact the
-                    Conjoint Faculties Research Ethics Board (CFREB) at University of Calgary at <a
-                        href="mailto:cfreb@ucalgary.ca">cfreb@ucalgary.ca</a> or (403) 220-8640.
-
-                    You may also contact Prof. Marius Zoican (<a
-                        href="mailto:marius.zoican@ucalgary.ca">marius.zoican@ucalgary.ca</a>), Mariana Khapko
-                    (<a href="mailto:mariana.khapko@utoronto.ca">mariana.khapko@utoronto.ca</a>) and Dr. Philipp
-                    Chapkovski (<a href="mailto:filipp.chapkovskii@uni-due.de">filipp.chapkovskii@uni-due.de</a>) for further
-                    information or to obtain answers to any questions about this research.
+<div class="container my-5 p-4 rounded shadow-sm">
 
 
-                </li>
-                <li class="list-group-item">
-                    I agree to participate in research being conducted by Prof. Marius Zoican of the Department of
-                    Management at University of Toronto Mississauga, Prof. Mariana Khapko of the Department of
-                    Management at University of Toronto Scarborough and Dr. Philipp Chapkovski of the Institute for
-                    Applied Microeconomics at University of Bonn. I understand that I can withdraw my consent to
-                    participate at any time and by giving consent I am not giving up any of my legal rights.
-                </li>
-                <li class="list-group-item text-danger">
-                    {% formfields %}
-                </li>
+    <p>You are invited to take part in an economic experiment, which is part of a project studying retail trading
+        platforms funded by the Social Sciences and Humanities Research Council of Canada. You will be asked to trade
+        assets on a virtual financial market.</p>
 
-            </ul>
+    <p>Your participation in this study is entirely voluntary. Participation presents no known risks or burdens. You
+        will receive a compensation for participating in the study, announced on the Prolific platform, as well as a
+        monetary compensation proportional to the profits you earn both in the process of trading and for the completion
+        of the non-trading task. You can withdraw from the study at any time without penalty. However, if you withdraw
+        before the end of the experiment the compensation will be forfeit, as per Prolific’s rules.</p>
+
+    <p>Please be assured that all data generated during this study will remain confidential. You will be asked to
+        provide some basic demographic information about yourself, but none of this information will in any way be used
+        to personally identify you and no personal information will appear in any published study.</p>
+
+    <p>Your decision to participate in this study will remain completely confidential and only the researchers will have
+        access to any of the individual data. We do not collect any data that can personally identify you. Any
+        demographics data will be stored electronically on a web-based server until it is downloaded for the purpose of
+        analysis. This server will only be accessible by the research team using a secure password. Data will be
+        retained in de-identifiable format for 7 years and discarded afterwards. At that time, electronic files will be
+        deleted and written files will be shredded. This is a standard practice for the American Psychological
+        Association. As required by the guidelines of American Economic Association, during the publication process the
+        data might be shared with other investigators for re-analysis. However, to ensure security and confidentiality
+        of the data files only details of the computations sufficient to permit replication might be shared.</p>
+
+    <p>This study has been reviewed by the Research Ethics Boards at the University of Calgary. If you are interested,
+        you can receive a summary of the research study by emailing the primary researchers:</p>
+    <ul>
+        <li>Prof. Marius Zoican at <a href="mailto:marius.zoican@ucalgary.ca">marius.zoican@ucalgary.ca</a></li>
+        <li>Prof. Mariana Khapko at <a href="mailto:mariana.khapko@utoronto.ca">mariana.khapko@utoronto.ca</a></li>
+        <li>Dr. Philipp Chapkovski at <a href="mailto:filipp.chapkovskii@uni-due.de">filipp.chapkovskii@uni-due.de</a>
+        </li>
+    </ul>
+
+    <p>The research study you are participating in may be reviewed for quality assurance to make sure that the required
+        laws and guidelines are followed. If chosen, (a) representative(s) of the Human Research Ethics Program (HREP)
+        may access study-related data and/or consent materials as part of the review. All information accessed by the
+        HREP will be upheld to the same level of confidentiality that has been stated by the research team.</p>
+
+    <p>If you wish to obtain further information regarding your rights as a participant you may contact the Conjoint
+        Faculties Research Ethics Board (CFREB) at University of Calgary at <a href="mailto:cfreb@ucalgary.ca">cfreb@ucalgary.ca</a>
+        or (403) 220-8640. You may also contact Prof. Marius Zoican (<a href="mailto:marius.zoican@ucalgary.ca">marius.zoican@ucalgary.ca</a>),
+        Mariana Khapko (<a href="mailto:mariana.khapko@utoronto.ca">mariana.khapko@utoronto.ca</a>) and Dr. Philipp
+        Chapkovski (<a href="mailto:filipp.chapkovskii@uni-due.de">filipp.chapkovskii@uni-due.de</a>) for further
+        information or to obtain answers to any questions about this research.</p>
+
+    <p>I agree to participate in research being conducted by Prof. Marius Zoican of the Department of Management at
+        University of Toronto Mississauga, Prof. Mariana Khapko of the Department of Management at University of Toronto
+        Scarborough and Dr. Philipp Chapkovski of the Institute for Applied Microeconomics at University of Bonn. I
+        understand that I can withdraw my consent to participate at any time and by giving consent I am not giving up
+        any of my legal rights.</p>
 
 
-        </div>
+    <div class="form-group mb-3 font-italic">
+        <label for="consentCheckbox" class="form-label font-italic" style="font-style: italic; color:red">I have read and understood the information above</label>
+        <input type="checkbox" class="form-check-input ms-2" id="consentCheckbox" name="consent" required>
     </div>
-</div>
 
 
+    <!-- Bootstrap JS (Optional) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-{% next_button %}
 
-{% endblock %}
+    {% next_button %}
+
+    {% endblock %}
