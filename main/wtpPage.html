@@ -11,46 +11,53 @@
 
 <style>
     .btn-secondary {
-    margin: 5px;
-    color: #fff;
-    background-color: #6c757d;
-    border-color: #6c757d;
-}
-    .btn-secondary.active {
-    margin: 5px;
-    color: #fff;
-    background-color: blue;
-    border-color: #6c757d;
-}
-    .sv-components-column {
-     display: block;
-    flex-direction: column;
-    background: white;
-}
-    .sv_main .sv-action__content > * {
-    background: blue;
-    color:white;
-}
-        input.sd-btn.sd-btn--action.sd-navigation__complete-btn {
-    background: blue;
-    color:white;
-}
-    label.sd-rating__item.sd-rating__item--selected.sd-rating__item--fixed-size{
-    background: blue;
+        margin: 5px;
+        color: #fff;
+        background-color: #6c757d;
+        border-color: #6c757d;
     }
+
+    .btn-secondary.active {
+        margin: 5px;
+        color: #fff;
+        background-color: blue;
+        border-color: #6c757d;
+    }
+
+    .sv-components-column {
+        display: block;
+        flex-direction: column;
+        background: white;
+    }
+
+    .sv_main .sv-action__content > * {
+        background: blue;
+        color: white;
+    }
+
+    input.sd-btn.sd-btn--action.sd-navigation__complete-btn {
+        background: blue;
+        color: white;
+    }
+
+    label.sd-rating__item.sd-rating__item--selected.sd-rating__item--fixed-size {
+        background: blue;
+    }
+
     h3.sd-title {
-        color: blue!important;
-}
+        color: blue !important;
+    }
+
     .sd-item--checked .sd-item__decorator {
-    background: blue!important;
-}
+        background: blue !important;
+    }
 </style>
 <div id="surveyContainer"></div>
 <script>
 
     const surveyJSON = {
-                "completeText": "Next",
-            "showCompletedPage": false,
+        "completeText": "Next",
+        "showCompletedPage": false,
         "title": "Willingness to Pay for Market Data",
         "description": "Research has shown that people often state they would pay more in surveys than they actually would in real situations. Please imagine you are paying real money when answering the following questions.",
         "pages": [
@@ -113,7 +120,6 @@
     };
 
 
-
     const survey = new Survey.Model(surveyJSON);
 
 
@@ -121,12 +127,25 @@
     // Initialize the survey
     // Save results on completion
     survey.onComplete.add(function (result) {
-        const surveyResults = JSON.stringify(result.data);
-        console.log("Survey Results: ", surveyResults);
+        const surveyResults = result.data;
 
-        // Submit the results via POST or other methods
-        // Example: Sending to a hidden form field
-        document.getElementById('surveyResults').value = surveyResults;
+        // Check if 'wtp_prices' exists in the survey data
+        if (surveyResults.wtp_prices) {
+            // Flatten 'wtp_prices' into the top-level object
+            Object.entries(surveyResults.wtp_prices).forEach(([key, value]) => {
+                surveyResults[`wtp_${key}`] = value; // Prefix the key to make it unique
+            });
+
+            // Remove the original nested 'wtp_prices' object
+            // delete surveyResults.wtp_prices;
+        }
+
+        // Convert the updated results to JSON
+        const flattenedResults = JSON.stringify(surveyResults);
+        console.log("Flattened Survey Results: ", flattenedResults);
+
+        // Submit the results
+        document.getElementById('surveyResults').value = flattenedResults;
         $('#form').submit();
     });
 

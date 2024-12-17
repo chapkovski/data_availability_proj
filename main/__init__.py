@@ -106,9 +106,29 @@ class Page(oTreePage):
         r['instructions'] = self.instructions
         return r
 
+
+class SurveyJSPage(Page):
+    def post(self):
+        if self.participant.is_browser_bot:
+            return super().post()
+
+        # Assuming self._form_data contains 'surveyResults'
+        try:
+            # Parse the JSON data from the survey
+            survey_results = json.loads(self._form_data.get('surveyResults'))
+            pprint(survey_results)  # For debugging purposes
+            process_survey_data(self.player, survey_results)
+
+        except json.JSONDecodeError as e:
+            logger.error(f'Invalid JSON data: {e}')
+        except Exception as e:
+            logger.error(f'Unexpected error: {e}')
+
+        return super().post()
+
 # Read the CSV file into a DataFrame
 df = pd.read_csv('data/between.csv')
-print(df)
+
 # Endless loop to iterate over the rows
 session_iterator = itertools.cycle(df.iterrows())
 
@@ -224,7 +244,24 @@ class Player(BasePlayer):
     framing = models.StringField()
     insiders = models.FloatField()
     arrival_rate = models.FloatField()
+    # WTP Certainty field
+    certainty = models.IntegerField()
 
+    # WTP Individual price fields
+    wtp_price_10 = models.StringField()
+    wtp_price_25 = models.StringField()
+    wtp_price_50 = models.StringField()
+    wtp_price_75 = models.StringField()
+    wtp_price_100 = models.StringField()
+    wtp_price_150 = models.StringField()
+    wtp_price_200 = models.StringField()
+    wtp_price_250 = models.StringField()
+    wtp_price_300 = models.StringField()
+    wtp_price_400 = models.StringField()
+    wtp_price_500 = models.StringField()
+
+    # WTP DUMP:
+    wtp_prices = models.LongStringField(blank=True)
     # comprehsion quiz fields
     q1 = models.StringField(
         label="When you receive market data about other traders, which of the following is true?",
@@ -379,14 +416,14 @@ class Trade(Page):
         )
 
 
-class wtpPage(Page):
+class wtpPage(SurveyJSPage):
 
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number != 1
 
 
-class tlxPage(Page):
+class tlxPage(SurveyJSPage):
 
     @staticmethod
     def is_displayed(player: Player):
@@ -402,24 +439,8 @@ class literacyQuiz(Page):
         return player.round_number == C.NUM_ROUNDS
 
 
-class Demographics(Page):
-    def post(self):
-        if self.participant.is_browser_bot:
-            return super().post()
+class Demographics(SurveyJSPage):
 
-        # Assuming self._form_data contains 'surveyResults'
-        try:
-            # Parse the JSON data from the survey
-            survey_results = json.loads(self._form_data.get('surveyResults'))
-            pprint(survey_results)  # For debugging purposes
-            process_survey_data(self.player, survey_results)
-
-        except json.JSONDecodeError as e:
-            logger.error(f'Invalid JSON data: {e}')
-        except Exception as e:
-            logger.error(f'Unexpected error: {e}')
-
-        return super().post()
 
     @staticmethod
     def is_displayed(player: Player):
@@ -431,9 +452,9 @@ page_sequence = [
     # Instructions,
     # comprehensionQuestions,
     # seslfAssessment,
-    # wtpPage,
+    wtpPage,
     # Trade,
-    # tlxPage,
+    tlxPage,
     # literacyQuiz,
     Demographics,
 ]
