@@ -1,4 +1,5 @@
 from otree.api import *
+from otree.api import Page as oTreePage
 import pandas as pd
 import itertools
 import json
@@ -6,6 +7,33 @@ import json
 doc = """
 Your app description
 """
+
+
+class Page(oTreePage):
+    instructions = False
+
+    def get_context_data(self, **context):
+        NUM_SURVEY_PAGES = 36
+        app_name = self.__module__.split('.')[0]
+        page_name = self.__class__.__name__
+        if page_name != 'PostSurvey' and app_name == 'post':
+            index_in_pages = self._index_in_pages + NUM_SURVEY_PAGES
+        else:
+            index_in_pages = self._index_in_pages
+        r = super().get_context_data(**context)
+
+        if 'post' in self.session.config.get('app_sequence'):
+            max_pages = NUM_SURVEY_PAGES + self.participant._max_page_index
+        else:
+            max_pages = self.participant._max_page_index
+
+        # here is the problem we need to get appname!
+        r['maxpages'] = max_pages
+        r['page_index'] = self._index_in_pages
+        r['progress'] = f'{int(index_in_pages / max_pages * 100):d}'
+
+        r['instructions'] = self.instructions
+        return r
 
 # Read the CSV file into a DataFrame
 df = pd.read_csv('data/between.csv')
@@ -227,7 +255,7 @@ class Instructions(Page):
 
 
 class comprehensionQuestions(Page):
-
+    instructions = True
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == 1
@@ -330,11 +358,11 @@ class Demographics(Page):
 page_sequence = [
     # Consent,
     # Instructions,
-    # comprehensionQuestions,
+    comprehensionQuestions,
     # seslfAssessment,
-    # wtpPage,
+    wtpPage,
     # Trade,
-    # tlxPage,
+    tlxPage,
     literacyQuiz,
-    # Demographics,
+    Demographics,
 ]
