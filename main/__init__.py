@@ -151,7 +151,29 @@ class Player(BasePlayer):
             ('d', "They follow informed traders' actions."),
         ],
     )
-
+#     demographic fields
+#     gender = models.StringField(choices=Constants.GENDER_CHOICES, widget=widgets.RadioSelectHorizontal)
+#     age = models.IntegerField()
+#
+#     nationality = CountryField(blank_label='(select country)', default='CA')
+#     education = models.StringField(choices=Constants.EDUCATION_CHOICES)
+#     study_major = models.StringField(choices=Constants.STUDY_MAJOR_CHOICES, label='Study major')
+#     course_financial = models.BooleanField(label='Did you take any course focused on financial markets')
+#     experiment_before = models.BooleanField(label='Have you been taken part in an experiment before?')
+#     trading_experience = models.BooleanField(label='Do you have any trading experience?')
+#     online_trading_experience = models.BooleanField(label='Do you use mobile trading apps?')
+#     trading_frequency = models.StringField(choices=Constants.TRADING_FREQUENCY,
+#                                            label='How often do you trade online?')
+#     portfolio_frequency = models.StringField(choices=Constants.PORTFOLIO_FREQUENCY,
+#                                              label='How often do you check the value of your portfolio?')
+#     asset_class = models.StringField(choices=Constants.ASSET_CLASS,
+#                                      label='Which asset class do you trade the most?')
+#     use_leverage = models.StringField(choices=Constants.USE_LEVERAGE,
+#                                       label='Do you use leverage (e.g., trading on margin)?')
+#
+#     # Feedback questions
+#     purpose = models.LongStringField(label='What do you think is the purpose of this study?', default='')
+#     difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
 
 # PAGES
 class Consent(Page):
@@ -218,7 +240,22 @@ class literacyQuiz(Page):
 
 class Demographics(Page):
     # form_model = 'player'
-    # form_fields = ['age', 'gender', 'education', 'income', 'marital_status', ]
+    # form_fields = ['gender',
+    #                'age',
+    #                'nationality',
+    #                'email',
+    #                'education',
+    #                'study_major',
+    #                'course_financial',
+    #                'experiment_before',
+    #                'trading_experience',
+    #                'online_trading_experience',
+    #                'trading_frequency',
+    #                'portfolio_frequency',
+    #                'asset_class',
+    #                'use_leverage',
+    #                'purpose',
+    #                'difficulty']
 
     @staticmethod
     def is_displayed(player: Player):
@@ -226,13 +263,13 @@ class Demographics(Page):
 
 
 page_sequence = [
-    Consent,
+    # Consent,
     # Instructions,
     # comprehensionQuestions,
     # selfAssessment,
-    wtpPage,
+    # wtpPage,
     # Trade,
-    tlxPage,
+    # tlxPage,
     # literacyQuiz,
-    # Demographics,
+    Demographics,
 ]
