@@ -262,6 +262,15 @@ class Player(BasePlayer):
 
     # WTP DUMP:
     wtp_prices = models.LongStringField(blank=True)
+
+    # NASA TLX Fields
+    effort = models.IntegerField()
+    frustration = models.IntegerField()
+    mental_demand = models.IntegerField()
+    performance = models.IntegerField()
+    temporal_demand = models.IntegerField()
+
+
     # comprehsion quiz fields
     q1 = models.StringField(
         label="When you receive market data about other traders, which of the following is true?",
@@ -452,7 +461,7 @@ page_sequence = [
     # Instructions,
     # comprehensionQuestions,
     # seslfAssessment,
-    wtpPage,
+    # wtpPage,
     # Trade,
     tlxPage,
     # literacyQuiz,
