@@ -4,6 +4,10 @@
 
 
 {% block body_main %}
+
+<div class="d-none" id="instruction_container">
+ {{ include "main/includes/instructions.html" }}
+</div>
 {% if is_defined('js_vars') and js_vars %}<script>var js_vars = {{ js_vars }};</script>{% endif %}
  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="anonymous">
   <link rel="preload" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap">
