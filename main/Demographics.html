@@ -22,7 +22,10 @@
         background-color: blue;
         border-color: #6c757d;
     }
-
+input.sd-btn.sd-navigation__next-btn {
+      background: blue!important;
+        color: white;
+}
     .sv-components-column {
         display: block;
         flex-direction: column;
@@ -184,13 +187,13 @@
                 name: "feedback",
                 title: "Feedback Questions",
                 elements: [
-                    {
+                    {isRequired: true,
                         type: "comment",
                         name: "purpose",
                         title: "What do you think is the purpose of this study?",
                         defaultValue: ""
                     },
-                    {
+                    {isRequired: true,
                         type: "comment",
                         name: "difficulty",
                         title: "Did you encounter any difficulty throughout the experiment?",

@@ -1,7 +1,7 @@
 from otree.api import *
 import pandas as pd
 import itertools
-
+import json
 doc = """
 Your app description
 """
@@ -12,6 +12,38 @@ print(df)
 # Endless loop to iterate over the rows
 session_iterator = itertools.cycle(df.iterrows())
 
+
+
+
+# Read CSV file into a pandas DataFrame
+def csv_to_js_vars(file_path, round_value=None):
+    """
+    Reads a CSV file, optionally filters by a specific round value,
+    and returns an array of dictionaries.
+
+    Args:
+        file_path (str): Path to the CSV file.
+        round_value (int or str, optional): Round number to filter rows.
+
+    Returns:
+        list: Array of dictionaries filtered by the specified round.
+    """
+    # Read the CSV file and drop the first column
+    df = pd.read_csv(file_path)
+    df=df.drop(df.columns[0], axis=1)
+
+    # Filter by round if round_value is provided
+    if round_value is not None:
+        df = df[df['round'] == round_value]
+
+    # Convert DataFrame to an array of dictionaries
+    array_of_dicts = df.to_dict(orient='records')
+    return array_of_dicts  # Return JSON-compatible list of dicts
+
+
+# Example usage
+file_path_price = "./data/price_withtrain.csv"  # Path to price CSV
+file_path_orders = "./data/orders_withtrain_S1.csv"  # Path to orders CSV
 
 def creating_session(subsession):
     subsession.training = subsession.round_number == 1
@@ -211,7 +243,24 @@ class selfAssessment(Page):
 
 
 class Trade(Page):
-    pass
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return True #player.round_number != 1
+    @staticmethod
+    def js_vars(player: Player):
+        price_data = csv_to_js_vars(file_path_price, player.round_number-1)
+        order_data = csv_to_js_vars(file_path_orders, player.round_number-1)
+        return dict(
+            insiders=player.insiders,
+            arrival_rate=player.arrival_rate,
+            data_available=player.data_available,
+            tick_frequency=10,
+            roundNumber=player.round_number,
+            training=player.subsession.training,
+            priceData=price_data,
+            orderData=order_data,
+        )
 
 
 class wtpPage(Page):
@@ -268,8 +317,8 @@ page_sequence = [
     # comprehensionQuestions,
     # selfAssessment,
     # wtpPage,
-    # Trade,
+    Trade,
     # tlxPage,
     # literacyQuiz,
-    Demographics,
+    # Demographics,
 ]
