@@ -440,7 +440,7 @@ class wtpPage(SurveyJSPage):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number != 1
+        return player.round_number != 2
 
 
 class tlxPage(SurveyJSPage):
@@ -468,13 +468,14 @@ class Demographics(SurveyJSPage):
 
 
 page_sequence = [
-    Consent,
-    Instructions,
-    comprehensionQuestions,
+    # Consent,
+    # Instructions,
+    # comprehensionQuestions,
+    #
 
-    wtpPage,
     Trade,
+    wtpPage,
     tlxPage,
-    literacyQuiz,
-    Demographics,
+    # literacyQuiz,
+    # Demographics,
 ]
