@@ -5,6 +5,7 @@
 <script type="text/javascript" src="https://unpkg.com/survey-js-ui/survey-js-ui.min.js"></script>
 <script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-dark-panelless.min.js"></script>
 <script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-light-panelless.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
 <!-- Apply the Bootstrap theme -->
 <script src="https://unpkg.com/survey-core/plugins/bootstrap-integration.min.js"></script>
 <!-- Apply the Bootstrap Material theme -->
@@ -126,6 +127,52 @@
     survey.applyTheme(SurveyTheme.LayeredLightPanelless);
     // Initialize the survey
     // Save results on completion
+    survey.onValueChanged.add((sender, options) => {
+        if (options.name === "wtp_prices") {
+            validateWtpPrices(sender);
+        }
+    });
+
+    // Prevent submission if the validation fails
+    survey.onCompleting.add((sender, options) => {
+        const isValid = validateWtpPrices(sender);
+        if (!isValid) {
+            options.allowComplete = false; // Prevent submission
+        }
+    });
+
+    // Validation function for wtp_prices
+    function validateWtpPrices(sender) {
+        const responses = sender.data.wtp_prices || {};
+        const values = Object.values(responses);
+
+        // Check if "No" appears before "Yes"
+        const firstNoIndex = _.findIndex(values, (val) => val === "no");
+        const firstYesAfterNoIndex = _.findIndex(values, (val, index) => val === "yes" && index > firstNoIndex);
+
+        // Determine if the pattern is valid:
+        // - All "Yes" (firstNoIndex === -1)
+        // - All "No" (firstYesAfterNoIndex === -1 && firstNoIndex > -1)
+        // - Switch only from "Yes" to "No" (firstYesAfterNoIndex === -1)
+        const isValid =
+            firstNoIndex === -1 || // All "Yes"
+            (firstYesAfterNoIndex === -1 && firstNoIndex > -1); // All "No" or valid "Yes" -> "No"
+
+        // Add error to matrix question if invalid
+        const question = sender.getQuestionByName("wtp_prices");
+        if (!isValid) {
+            question.addError(
+                new Survey.SurveyError(
+                    "Invalid response pattern: Responses must switch from 'Yes' to 'No' (if a switch occurs). Switching from 'No' to 'Yes' is not allowed."
+                )
+            );
+        } else {
+            question.clearErrors(); // Clear errors if the response is valid
+        }
+
+        return isValid; // Return validation status
+    };
+
     survey.onComplete.add(function (result) {
         const surveyResults = result.data;
 
