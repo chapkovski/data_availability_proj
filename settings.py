@@ -7,8 +7,8 @@ SESSION_CONFIGS = [
         num_demo_participants=31,
         tick_frequency=8,
         midday_quiz_tick=5,
-        premium_message="You don not have premium access to Premium data.",
-        neutral_message="You don not have access to data.",
+        premium_message="You do not have access to Premium data.",
+        neutral_message="You do not have access to data.",
     ),
 ]
 
