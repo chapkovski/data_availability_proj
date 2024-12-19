@@ -487,15 +487,15 @@ class Payoff(Page):
 
 
 page_sequence = [
-    # Consent,
-    # Instructions,
-    # comprehensionQuestions,
+    Consent,
+    Instructions,
+    comprehensionQuestions,
     #
 
-    # Trade,
-    # wtpPage,
-    # tlxPage,
-    # literacyQuiz,
-    # Demographics,
+    Trade,
+    wtpPage,
+    tlxPage,
+    literacyQuiz,
+    Demographics,
     Payoff
 ]
