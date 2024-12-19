@@ -419,6 +419,7 @@ class Trade(Page):
         else:
             no_data_message = player.session.config['neutral_message']
         return dict(
+            framing=player.framing,
             insiders=player.insiders,
             arrival_rate=player.arrival_rate,
             data_available=player.data_available,
