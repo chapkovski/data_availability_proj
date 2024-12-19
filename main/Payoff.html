@@ -1,0 +1,33 @@
+{{ block title }}
+Payoff
+{{ endblock }}
+{{ block content }}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Payment Details</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <strong>Random round chosen to pay:</strong> {{ player.payable_round }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Your payoff:</strong> {{ participant.payoff }}
+                        </li>
+                          <li class="list-group-item">
+                            <strong>Your total bonus in real money:</strong> {{ participant.payoff_plus_participation_fee }}
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ next_button }}
+
+{{ endblock }}

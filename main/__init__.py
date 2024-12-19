@@ -193,12 +193,14 @@ def creating_session(subsession):
                 p1.vars['framing'] = session_data['framing']
                 p1.vars['insiders'] = C.INSIDER_VALUES[session_data['insiders']]
                 p1.vars['arrival_rate'] = C.ARRIVAL_RATE_VALUES[session_data['arrival_rate']]
+                p1.vars['payable_round'] = random.choice([2,3])
                 if p1.id_in_session % 2 == 0:
                     p1.vars['data_available'] = [True, True, False]
                 else:
                     p1.vars['data_available'] = [True, False, True]
                 # Assign the same values to the second participant, if available
                 if p2:
+                    p2.vars['payable_round'] = random.choice([2, 3])
                     p2.vars['framing'] = session_data['framing']
                     p2.vars['insiders'] = C.INSIDER_VALUES[session_data['insiders']]
                     p2.vars['arrival_rate'] = C.ARRIVAL_RATE_VALUES[session_data['arrival_rate']]
@@ -211,6 +213,7 @@ def creating_session(subsession):
                 break
 
     for p in subsession.get_players():
+        p.payable_round = p.participant.vars['payable_round']
         p.framing = p.participant.vars['framing']
         p.insiders = p.participant.vars['insiders']
         p.arrival_rate = p.participant.vars['arrival_rate']
@@ -244,7 +247,7 @@ class Group(BaseGroup):
 
 class Player(BasePlayer):
     #   global params
-
+    payable_round = models.IntegerField()
     consent = models.BooleanField()
     data_available = models.BooleanField()
     framing = models.StringField()
@@ -477,6 +480,11 @@ class Demographics(SurveyJSPage):
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+class Payoff(Page):
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
+
 
 page_sequence = [
     # Consent,
@@ -484,9 +492,10 @@ page_sequence = [
     # comprehensionQuestions,
     #
 
-    Trade,
+    # Trade,
     # wtpPage,
     # tlxPage,
     # literacyQuiz,
     # Demographics,
+    Payoff
 ]
