@@ -23,10 +23,12 @@
         background-color: blue;
         border-color: #6c757d;
     }
-input.sd-btn.sd-navigation__next-btn {
-      background: blue!important;
+
+    input.sd-btn.sd-navigation__next-btn {
+        background: blue !important;
         color: white;
-}
+    }
+
     .sv-components-column {
         display: block;
         flex-direction: column;
@@ -80,18 +82,17 @@ input.sd-btn.sd-navigation__next-btn {
                         inputType: "number",
                         isRequired: true
                     },
-
-                    {     isRequired: true,
+                    //
+                    {
+                        isRequired: true,
                         type: "dropdown",
                         name: "nationality",
                         title: "Nationality:",
-                        choicesByUrl: {
-                            url: "https://restcountries.com/v3.1/all",
-                            valueName: "name.common"
-                        },
-                        defaultValue: "Canada"
+                        choices: js_vars.countries,
+                        defaultValue: null
                     },
-                    { isRequired: true,
+                    {
+                        isRequired: true,
                         type: "dropdown",
                         name: "education",
                         title: "Education:",
@@ -107,7 +108,8 @@ input.sd-btn.sd-navigation__next-btn {
                             "PhD"
                         ]
                     },
-                    { isRequired: true,
+                    {
+                        isRequired: true,
                         type: "dropdown",
                         name: "study_major",
                         title: "Study major:",
@@ -115,6 +117,7 @@ input.sd-btn.sd-navigation__next-btn {
                     }
                 ]
             },
+
             {
                 name: "financial_experience",
                 title: "Financial Experience",
@@ -131,12 +134,14 @@ input.sd-btn.sd-navigation__next-btn {
                         title: "Have you taken part in an experiment before?",
                         isRequired: true
                     },
-                    { isRequired: true,
+                    {
+                        isRequired: true,
                         type: "boolean",
                         name: "trading_experience",
                         title: "Do you have any trading experience?"
                     },
-                    { isRequired: true,
+                    {
+                        isRequired: true,
                         type: "boolean",
                         name: "online_trading_experience",
                         title: "Do you use mobile trading apps?"
@@ -188,13 +193,15 @@ input.sd-btn.sd-navigation__next-btn {
                 name: "feedback",
                 title: "Feedback Questions",
                 elements: [
-                    {isRequired: true,
+                    {
+                        isRequired: true,
                         type: "comment",
                         name: "purpose",
                         title: "What do you think is the purpose of this study?",
                         defaultValue: ""
                     },
-                    {isRequired: true,
+                    {
+                        isRequired: true,
                         type: "comment",
                         name: "difficulty",
                         title: "Did you encounter any difficulty throughout the experiment?",

@@ -4,6 +4,11 @@ import pandas as pd
 import itertools
 import json
 from pprint import pprint
+country_file_path = './data/countries.csv'
+country_df = pd.read_csv(country_file_path)
+
+# Assuming the column containing country names is named "Country"
+# Replace "Country" with the actual column name if it's different
 
 
 import logging
@@ -213,6 +218,7 @@ def creating_session(subsession):
 
 
 class C(BaseConstants):
+    COUNTRIES = country_df['Country'].tolist()
     NAME_IN_URL = 'main'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 3
@@ -461,7 +467,11 @@ class literacyQuiz(SurveyJSPage):
 
 
 class Demographics(SurveyJSPage):
-
+    @staticmethod
+    def js_vars(player: Player):
+        return dict(
+            countries=C.COUNTRIES
+        )
 
     @staticmethod
     def is_displayed(player: Player):
@@ -474,9 +484,9 @@ page_sequence = [
     # comprehensionQuestions,
     #
 
-    Trade,
-    wtpPage,
-    tlxPage,
+    # Trade,
+    # wtpPage,
+    # tlxPage,
     # literacyQuiz,
-    # Demographics,
+    Demographics,
 ]
