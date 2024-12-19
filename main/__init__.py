@@ -484,9 +484,9 @@ page_sequence = [
     # comprehensionQuestions,
     #
 
-    # Trade,
+    Trade,
     # wtpPage,
     # tlxPage,
     # literacyQuiz,
-    Demographics,
+    # Demographics,
 ]
