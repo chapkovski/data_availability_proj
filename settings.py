@@ -6,7 +6,7 @@ SESSION_CONFIGS = [
         app_sequence=['main'],
         num_demo_participants=31,
         tick_frequency=8,
-        midday_quiz_tick=5,
+        midday_quiz_tick=20,
         premium_message="You do not have access to Premium data.",
         neutral_message="You do not have access to data.",
     ),
