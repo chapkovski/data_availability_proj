@@ -446,11 +446,16 @@ class Trade(Page):
         )
 
 
-class wtpPage(SurveyJSPage):
-
+class wtpPage1(SurveyJSPage):
+    template_name = 'main/wtpPage.html'
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number != 2
+        return player.round_number ==1
+class wtpPage2(SurveyJSPage):
+    template_name = 'main/wtpPage.html'
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number ==3
 
 
 class tlxPage(SurveyJSPage):
@@ -491,8 +496,9 @@ page_sequence = [
     Instructions,
     comprehensionQuestions,
     Trade,
-    wtpPage,
+    wtpPage1,
     tlxPage,
+    wtpPage2,
     literacyQuiz,
     Demographics,
     Payoff
