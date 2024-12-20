@@ -490,8 +490,6 @@ page_sequence = [
     Consent,
     Instructions,
     comprehensionQuestions,
-    #
-
     Trade,
     wtpPage,
     tlxPage,
