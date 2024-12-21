@@ -32,6 +32,24 @@ Zoican, Khapko, Chapkovski: data availability and insider information experiment
 
 def process_data(player, data):
     logger.info(f"Got data: {data}")
+    # if it contains utcTime, and message keys then process it
+    if 'utcTime' in data and 'message' in data:
+        # Parse and map the data to create an Event instance
+        event = Event.create(
+            sender=player,
+            timestamp=data.get('utcTime'),  # Map 'utcTime' to 'timestamp'
+            message=data.get('message', ''),  # Default to empty string if 'message' is missing
+            price=data.get('price'),  # Use the value from data if it exists, otherwise default to 0.0
+            tick_number=data.get('tick_number'),  # Use the value from data if it exists, otherwise default to 0
+            round_number=player.round_number,
+            participant_code=player.participant.code,  # Assuming the player model has a related participant with a code
+            order_type=data.get('order_type'),  # Default to empty string if not provided
+            order_price=data.get('order_price'),  # Default to 0.0 if not provided
+            shares=data.get('shares'),  # Default to 0 if not provided
+            cash=data.get('cash'),
+        )
+
+        logger.info(f"Event created: {event}")
 
 def process_survey_data(player, survey_results):
     # Get the SQLAlchemy mapper for the Player model
@@ -397,7 +415,18 @@ class Player(BasePlayer):
     purpose = models.LongStringField(label='What do you think is the purpose of this study?', default='')
     difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
 
-
+class Event(ExtraModel):
+    sender = models.Link(Player)
+    timestamp = models.StringField()
+    message = models.StringField()
+    price = models.FloatField()
+    tick_number = models.IntegerField()
+    round_number = models.IntegerField()
+    participant_code = models.StringField()
+    order_type = models.StringField()
+    order_price = models.FloatField()
+    shares = models.IntegerField()
+    cash = models.FloatField()
 # PAGES
 class Consent(Page):
     def get(self, *args, **kwargs):
@@ -588,3 +617,42 @@ page_sequence = [
     Demographics,
     Payoff
 ]
+def custom_export(players):
+    # Define the headers for the CSV export
+    yield [
+        'session',
+        'participant',
+        'round_number',
+        'tick_number',
+        'timestamp',
+        'message',
+        'price',
+        'order_type',
+        'order_price',
+        'shares',
+        'cash',
+        'sender',
+    ]
+
+    # Fetch all Event objects
+    events = Event.filter()
+    for event in events:
+        player = event.sender
+        participant = player.participant
+        session = player.session
+
+        # Yield the event data as a list
+        yield [
+            session.code,
+            participant.code,
+            event.round_number,
+            event.tick_number,
+            event.timestamp,
+            event.message,
+            event.price,
+            event.order_type,  # New field
+            event.order_price,  # New field
+            event.shares,       # New field
+            event.cash,         # New field
+            player.id_in_group,  # Replace with the appropriate identifier for the player
+        ]
