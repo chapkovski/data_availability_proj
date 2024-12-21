@@ -4,6 +4,9 @@ import pandas as pd
 import itertools
 import json
 from pprint import pprint
+import csv
+from user_agents import parse
+
 country_file_path = './data/countries.csv'
 country_df = pd.read_csv(country_file_path)
 
@@ -22,12 +25,13 @@ import random
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-
-
 doc = """
-Your app description
+Zoican, Khapko, Chapkovski: data availability and insider information experiment
 """
 
+
+def process_data(player, data):
+    logger.info(f"Got data: {data}")
 
 def process_survey_data(player, survey_results):
     # Get the SQLAlchemy mapper for the Player model
@@ -131,6 +135,7 @@ class SurveyJSPage(Page):
 
         return super().post()
 
+
 # Read the CSV file into a DataFrame
 df = pd.read_csv('data/between.csv')
 
@@ -193,7 +198,7 @@ def creating_session(subsession):
                 p1.vars['framing'] = session_data['framing']
                 p1.vars['insiders'] = C.INSIDER_VALUES[session_data['insiders']]
                 p1.vars['arrival_rate'] = C.ARRIVAL_RATE_VALUES[session_data['arrival_rate']]
-                p1.vars['payable_round'] = random.choice([2,3])
+                p1.vars['payable_round'] = random.choice([2, 3])
                 if p1.id_in_session % 2 == 0:
                     p1.vars['data_available'] = [True, True, False]
                 else:
@@ -221,6 +226,7 @@ def creating_session(subsession):
 
 
 class C(BaseConstants):
+    fee_per_correct_answer = Currency(1)
     COUNTRIES = country_df['Country'].tolist()
     NAME_IN_URL = 'main'
     PLAYERS_PER_GROUP = None
@@ -246,6 +252,9 @@ class Group(BaseGroup):
 
 
 class Player(BasePlayer):
+    def set_payoff(self):
+        self.payoff = self.payoff_for_quiz
+
     #   global params
     payable_round = models.IntegerField()
     consent = models.BooleanField()
@@ -253,6 +262,7 @@ class Player(BasePlayer):
     framing = models.StringField()
     insiders = models.FloatField()
     arrival_rate = models.FloatField()
+
     # WTP Certainty field
     certainty = models.IntegerField()
 
@@ -291,6 +301,20 @@ class Player(BasePlayer):
     savings_interest = models.StringField()
     selling_short = models.StringField()
     single_stock_safety = models.StringField()
+    num_quiz_questions = models.IntegerField()
+    num_correct_answers = models.IntegerField()
+    payoff_for_quiz = models.CurrencyField()
+
+    # BLOCK OF USER AGENT INFO
+    user_agent_browser = models.StringField()
+    user_agent_browser_version = models.StringField()
+    user_agent_os = models.StringField()
+    user_agent_os_version = models.StringField()
+    user_agent_device = models.StringField()
+    user_agent_is_bot = models.BooleanField()
+    user_agent_is_mobile = models.BooleanField()
+    user_agent_is_tablet = models.BooleanField()
+    user_agent_is_pc = models.BooleanField()
     # comprehsion quiz fields
     q1 = models.StringField(
         label="When you receive market data about other traders, which of the following is true?",
@@ -349,8 +373,7 @@ class Player(BasePlayer):
         ],
     )
 
-
-#     demographic fields
+    #     demographic fields
     gender = models.StringField()
     age = models.IntegerField()
 
@@ -362,20 +385,43 @@ class Player(BasePlayer):
     trading_experience = models.BooleanField(label='Do you have any trading experience?')
     online_trading_experience = models.BooleanField(label='Do you use mobile trading apps?')
     trading_frequency = models.StringField(
-                                           label='How often do you trade online?')
+        label='How often do you trade online?')
     portfolio_frequency = models.StringField(
-                                             label='How often do you check the value of your portfolio?')
+        label='How often do you check the value of your portfolio?')
     asset_class = models.StringField(
-                                     label='Which asset class do you trade the most?')
+        label='Which asset class do you trade the most?')
     use_leverage = models.StringField(
-                                      label='Do you use leverage (e.g., trading on margin)?')
+        label='Do you use leverage (e.g., trading on margin)?')
 
     # Feedback questions
     purpose = models.LongStringField(label='What do you think is the purpose of this study?', default='')
     difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
 
+
 # PAGES
 class Consent(Page):
+    def get(self, *args, **kwargs):
+        user_agent_string = self.request.headers.get('User-Agent')
+        user_agent = parse(user_agent_string)
+
+        res = {
+            'browser': user_agent.browser.family,
+            'browser_version': user_agent.browser.version_string,
+            'os': user_agent.os.family,
+            'os_version': user_agent.os.version_string,
+            'device': user_agent.device.family,
+            'is_mobile': user_agent.is_mobile,
+            'is_tablet': user_agent.is_tablet,
+            'is_pc': user_agent.is_pc,
+            'is_bot': user_agent.is_bot
+        }
+        for k,v in res.items():
+            try:
+                self.player.__setattr__(f'user_agent_{k}', v)
+            except AttributeError:
+                print(f"{f'user_agent_{k}'} not found in player model")
+        return super().get(*args, **kwargs)
+
     form_model = 'player'
     form_fields = ['consent']
 
@@ -393,6 +439,7 @@ class Instructions(Page):
 
 class comprehensionQuestions(Page):
     instructions = True
+
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == 1
@@ -408,7 +455,7 @@ class selfAssessment(Page):
 
 
 class Trade(Page):
-
+    live_method = 'process_data'
     @staticmethod
     def is_displayed(player: Player):
         return True  # player.round_number != 1
@@ -448,14 +495,18 @@ class Trade(Page):
 
 class wtpPage1(SurveyJSPage):
     template_name = 'main/wtpPage.html'
+
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number ==1
+        return player.round_number == 1
+
+
 class wtpPage2(SurveyJSPage):
     template_name = 'main/wtpPage.html'
+
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_number ==3
+        return player.round_number == 3
 
 
 class tlxPage(SurveyJSPage):
@@ -473,6 +524,39 @@ class literacyQuiz(SurveyJSPage):
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+    @staticmethod
+    def before_next_page(player, timeout_happened):
+        # Path to the CSV file
+        csv_path = './data/fin_quiz_answers.csv'
+
+        # Read correct answers from the CSV file
+        correct_answers = {}
+        df = pd.read_csv(csv_path)
+
+        # Count the number of rows
+        player.num_quiz_questions = len(df)
+
+        # Create a dictionary for correct answers
+        correct_answers = dict(zip(df['variable_name'], df['correct_answer']))
+
+        # Initialize the count for correct answers
+        num_correct_answers = 0
+
+        # Check each quiz question for correctness
+        for question, correct_answer in correct_answers.items():
+            # Get the player's answer using getattr
+            player_answer = getattr(player, question, None)
+            if player_answer == correct_answer:
+                num_correct_answers += 1
+
+        # Store the number of correct answers in the player model
+        player.num_correct_answers = num_correct_answers
+
+        # Calculate the payoff based on a predefined fee per correct answer
+        fee_per_correct = C.fee_per_correct_answer  # Assuming `C.fee_per_correct` is defined in your Constants class
+        player.payoff_for_quiz = num_correct_answers * fee_per_correct
+        player.set_payoff()
+
 
 class Demographics(SurveyJSPage):
     @staticmethod
@@ -485,6 +569,7 @@ class Demographics(SurveyJSPage):
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+
 class Payoff(Page):
     @staticmethod
     def is_displayed(player: Player):
@@ -493,13 +578,13 @@ class Payoff(Page):
 
 page_sequence = [
     Consent,
-    Instructions,
-    comprehensionQuestions,
+    # Instructions,
+    # comprehensionQuestions,
     Trade,
-    wtpPage1,
-    tlxPage,
-    wtpPage2,
-    literacyQuiz,
+    # wtpPage1,
+    # tlxPage,
+    # wtpPage2,
+    # literacyQuiz,
     Demographics,
     Payoff
 ]

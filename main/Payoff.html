@@ -15,12 +15,20 @@ Payoff
                             <strong>Random round chosen to pay:</strong> {{ player.payable_round }}
                         </li>
                         <li class="list-group-item">
+                            <strong>Number of correct answers in quiz:</strong> {{ player.num_correct_answers }}/{{player.num_quiz_questions}}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Fee per correct answer:</strong> {{ C.fee_per_correct_answer }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Payoff for quiz:</strong> {{ player.payoff_for_quiz }}
+                        </li>
+                        <li class="list-group-item">
                             <strong>Your payoff:</strong> {{ participant.payoff }}
                         </li>
-                          <li class="list-group-item">
+                        <li class="list-group-item">
                             <strong>Your total bonus in real money:</strong> {{ participant.payoff_plus_participation_fee }}
                         </li>
-
                     </ul>
                 </div>
             </div>
