@@ -50,6 +50,12 @@ def process_data(player, data):
         )
 
         logger.info(f"Event created: {event}")
+        if 'totalWealth' in data:
+            player.trade_payoff = data['totalWealth']
+        if data.get('message')=='quiz_response':
+            player.stock_probability = data.get('stockProbability')
+            player.confidence_rating = data.get('confidenceRating')
+
 
 def process_survey_data(player, survey_results):
     # Get the SQLAlchemy mapper for the Player model
@@ -270,8 +276,14 @@ class Group(BaseGroup):
 
 
 class Player(BasePlayer):
+    trade_payoff = models.CurrencyField()
+    stock_probability = models.IntegerField()
+    confidence_rating = models.IntegerField()
     def set_payoff(self):
-        self.payoff = self.payoff_for_quiz
+        payable_round = self.payable_round
+        p=self.in_round(payable_round)
+        self.participant.vars['payoff_for_trade'] = p.trade_payoff
+        self.payoff = self.payoff_for_quiz + p.trade_payoff
 
     #   global params
     payable_round = models.IntegerField()
@@ -606,14 +618,14 @@ class Payoff(Page):
 
 
 page_sequence = [
-    # Consent,
-    # Instructions,
-    # comprehensionQuestions,
+    Consent,
+    Instructions,
+    comprehensionQuestions,
     Trade,
-    # wtpPage1,
-    # tlxPage,
-    # wtpPage2,
-    # literacyQuiz,
+    wtpPage1,
+    tlxPage,
+    wtpPage2,
+    literacyQuiz,
     Demographics,
     Payoff
 ]
