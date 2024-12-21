@@ -577,7 +577,7 @@ class Payoff(Page):
 
 
 page_sequence = [
-    Consent,
+    # Consent,
     # Instructions,
     # comprehensionQuestions,
     Trade,

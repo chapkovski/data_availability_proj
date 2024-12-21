@@ -17,7 +17,29 @@
 <link rel="preload" as="font" href="{% static 'front/materialdesignicons-webfont.woff2' %}" type="font/woff2" crossorigin="anonymous">
 <link rel="preload" as="font" href="{% static 'front/materialdesignicons-webfont.woff' %}" type="font/woff" crossorigin="anonymous">
 <link rel="preload" as="font" href="{% static 'front/materialdesignicons-webfont.ttf' %}" type="font/ttf" crossorigin="anonymous">
+<script src="{% static 'otree/js/reconnecting-websocket-iife.min.js' %}"></script>
 
+ <script src="{% static 'otree/js/common.js' %}"></script>
+<form id="liveform"></form>
+    <script src="{% static 'otree/js/live.js' %}" id="otree-live" data-socket-url="{{ view.live_url }}"></script>
+    <script>
+         const liveRecv = () => {
+            console.debug('liveRecv not set')
+        }
+        const ws_scheme = window.location.protocol === "https:" ? "wss" : "ws"
+        const socket_url = "{{ view.live_url|safe }}"
+        const ws_path = `${ws_scheme}://${window.location.host}${socket_url}/`;
+
+        window.fullPath = ws_path;
+
+        $(document).ready(function () {
+
+                window.liveSend = liveSend;
+                liveSend('{"type":"ready"}')
+
+            }
+        )
+    </script>
  <link rel="stylesheet" href="{% static 'front/index.css' %}">
   <div id="app"></div>
 <script type="module"  src="{% static 'front/index.js' %}"></script>
