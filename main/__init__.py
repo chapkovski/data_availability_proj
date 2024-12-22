@@ -511,7 +511,7 @@ class Trade(Page):
         day_duration = tick_frequency * num_of_ticks_in_day
         dayRemainingTime = day_duration * 1000
         market_signal_strength = 'High' if player.data_available else 'Low'
-        if player.framing:
+        if player.framing == 'Premium':
             no_data_message = player.session.config['premium_message']
         else:
             no_data_message = player.session.config['neutral_message']
@@ -618,16 +618,16 @@ class Payoff(Page):
 
 
 page_sequence = [
-    Consent,
-    Instructions,
-    comprehensionQuestions,
+    # Consent,
+    # Instructions,
+    # comprehensionQuestions,
     Trade,
-    wtpPage1,
-    tlxPage,
-    wtpPage2,
-    literacyQuiz,
-    Demographics,
-    Payoff
+    # wtpPage1,
+    # tlxPage,
+    # wtpPage2,
+    # literacyQuiz,
+    # Demographics,
+    # Payoff
 ]
 def custom_export(players):
     # Define the headers for the CSV export
