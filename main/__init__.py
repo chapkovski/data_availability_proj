@@ -618,16 +618,16 @@ class Payoff(Page):
 
 
 page_sequence = [
-    # Consent,
-    # Instructions,
-    # comprehensionQuestions,
+    Consent,
+    Instructions,
+    comprehensionQuestions,
     Trade,
-    # wtpPage1,
-    # tlxPage,
-    # wtpPage2,
-    # literacyQuiz,
-    # Demographics,
-    # Payoff
+    wtpPage1,
+    tlxPage,
+    wtpPage2,
+    literacyQuiz,
+    Demographics,
+    Payoff
 ]
 def custom_export(players):
     # Define the headers for the CSV export
