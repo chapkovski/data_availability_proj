@@ -1,6 +1,6 @@
-Session,framing,insiders,arrival_rate
-Session I,Neutral,Low,Low
-Session II,Neutral,Low,High
-Session III,Neutral,High,Low
-Session IV,Neutral,High,High
-Session V,Premium,Low,High
+session_name,framing,insiders,arrival_rate
+1,Neutral,Low,Low
+2,Neutral,Low,High
+3,Neutral,High,Low
+4,Neutral,High,High
+5,Premium,Low,High

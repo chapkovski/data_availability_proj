@@ -52,7 +52,7 @@ def process_data(player, data):
         logger.info(f"Event created: {event}")
         if 'totalWealth' in data:
             player.trade_payoff = data['totalWealth']
-        if data.get('message')=='quiz_response':
+        if data.get('message') == 'quiz_response':
             player.stock_probability = data.get('stockProbability')
             player.confidence_rating = data.get('confidenceRating')
 
@@ -162,7 +162,7 @@ class SurveyJSPage(Page):
 
 # Read the CSV file into a DataFrame
 df = pd.read_csv('data/between.csv')
-
+print(df)
 # Endless loop to iterate over the rows
 session_iterator = itertools.cycle(df.iterrows())
 
@@ -219,6 +219,7 @@ def creating_session(subsession):
                 _, session_data = next(session_iterator)
 
                 # Assign values to the first participant
+                p1.vars['session_name'] = session_data['session_name']
                 p1.vars['framing'] = session_data['framing']
                 p1.vars['insiders'] = C.INSIDER_VALUES[session_data['insiders']]
                 p1.vars['arrival_rate'] = C.ARRIVAL_RATE_VALUES[session_data['arrival_rate']]
@@ -229,6 +230,7 @@ def creating_session(subsession):
                     p1.vars['data_available'] = [True, False, True]
                 # Assign the same values to the second participant, if available
                 if p2:
+                    p2.vars['session_name'] = session_data['session_name']
                     p2.vars['payable_round'] = random.choice([2, 3])
                     p2.vars['framing'] = session_data['framing']
                     p2.vars['insiders'] = C.INSIDER_VALUES[session_data['insiders']]
@@ -242,6 +244,7 @@ def creating_session(subsession):
                 break
 
     for p in subsession.get_players():
+        p.session_name = p.participant.vars['session_name']
         p.payable_round = p.participant.vars['payable_round']
         p.framing = p.participant.vars['framing']
         p.insiders = p.participant.vars['insiders']
@@ -276,12 +279,23 @@ class Group(BaseGroup):
 
 
 class Player(BasePlayer):
+
+    @property
+    def file_path_orders(self):
+        if self.session_name == '5':
+            file_path_orders = "./data/orders_withtrain_S2.csv"
+        else:
+            file_path_orders = f"./data/orders_withtrain_S{self.session_name}.csv"
+        return file_path_orders
+
+    session_name = models.StringField()
     trade_payoff = models.CurrencyField()
     stock_probability = models.IntegerField()
     confidence_rating = models.IntegerField()
+
     def set_payoff(self):
         payable_round = self.payable_round
-        p=self.in_round(payable_round)
+        p = self.in_round(payable_round)
         self.participant.vars['payoff_for_trade'] = p.trade_payoff
         self.payoff = self.payoff_for_quiz + p.trade_payoff
 
@@ -427,6 +441,7 @@ class Player(BasePlayer):
     purpose = models.LongStringField(label='What do you think is the purpose of this study?', default='')
     difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
 
+
 class Event(ExtraModel):
     sender = models.Link(Player)
     timestamp = models.StringField()
@@ -439,6 +454,8 @@ class Event(ExtraModel):
     order_price = models.FloatField()
     shares = models.IntegerField()
     cash = models.FloatField()
+
+
 # PAGES
 class Consent(Page):
     def get(self, *args, **kwargs):
@@ -456,7 +473,7 @@ class Consent(Page):
             'is_pc': user_agent.is_pc,
             'is_bot': user_agent.is_bot
         }
-        for k,v in res.items():
+        for k, v in res.items():
             try:
                 self.player.__setattr__(f'user_agent_{k}', v)
             except AttributeError:
@@ -497,6 +514,7 @@ class selfAssessment(Page):
 
 class Trade(Page):
     live_method = 'process_data'
+
     @staticmethod
     def is_displayed(player: Player):
         return True  # player.round_number != 1
@@ -504,7 +522,7 @@ class Trade(Page):
     @staticmethod
     def js_vars(player: Player):
         price_data = csv_to_js_vars(file_path_price, player.round_number - 1)
-        order_data = csv_to_js_vars(file_path_orders, player.round_number - 1)
+        order_data = csv_to_js_vars(player.file_path_orders, player.round_number - 1)
 
         tick_frequency = player.session.config['tick_frequency']
         num_of_ticks_in_day = len(price_data)
@@ -629,6 +647,8 @@ page_sequence = [
     Demographics,
     Payoff
 ]
+
+
 def custom_export(players):
     # Define the headers for the CSV export
     yield [
@@ -664,7 +684,7 @@ def custom_export(players):
             event.price,
             event.order_type,  # New field
             event.order_price,  # New field
-            event.shares,       # New field
-            event.cash,         # New field
+            event.shares,  # New field
+            event.cash,  # New field
             player.id_in_group,  # Replace with the appropriate identifier for the player
         ]

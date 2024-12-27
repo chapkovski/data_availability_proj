@@ -1,4 +1,4 @@
-,Round,Tick,Type,relativeTime,Price,Quantity
+,round,Tick,Type,relativeTime,Price,Quantity
 0,0,1,at ask,0.09003022076829967,1000.01,1
 1,0,1,at bid,0.10145137206689278,999.99,1
 2,0,1,at bid,0.10248797044780798,999.99,1
