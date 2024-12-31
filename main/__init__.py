@@ -137,6 +137,9 @@ class Page(oTreePage):
         r['progress'] = f'{int(index_in_pages / max_pages * 100):d}'
 
         r['instructions'] = self.instructions
+        exchange_rate = self.session.config.get('real_world_currency_per_point', 1)
+        pay_for_correct = self.session.config.get('fee_per_correct_answer', 1)
+        r['pay_for_correct_real'] = pay_for_correct * exchange_rate
         return r
 
 
@@ -612,7 +615,7 @@ class literacyQuiz(SurveyJSPage):
         player.num_correct_answers = num_correct_answers
 
         # Calculate the payoff based on a predefined fee per correct answer
-        fee_per_correct = C.fee_per_correct_answer  # Assuming `C.fee_per_correct` is defined in your Constants class
+        fee_per_correct = player.session.config.get('fee_per_correct_answer', 1)
         player.payoff_for_quiz = num_correct_answers * fee_per_correct
         player.set_payoff()
 

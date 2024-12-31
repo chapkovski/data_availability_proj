@@ -7,6 +7,7 @@ SESSION_CONFIGS = [
         num_demo_participants=31,
         tick_frequency=8,
         midday_quiz_tick=20,
+        fee_per_correct_answer=50,
         premium_message="You do not have access to Premium data.",
         neutral_message="You do not have access to data.",
     ),
@@ -18,7 +19,7 @@ SESSION_CONFIGS = [
 # e.g. self.session.config['participation_fee']
 
 SESSION_CONFIG_DEFAULTS = dict(
-    real_world_currency_per_point=0.0025, participation_fee=0.00, doc=""
+    real_world_currency_per_point=0.005, participation_fee=0.00, doc=""
 )
 
 PARTICIPANT_FIELDS = []
