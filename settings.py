@@ -28,7 +28,7 @@ SESSION_FIELDS = []
 # ISO-639 code
 # for example: de, fr, ja, ko, zh-hans
 LANGUAGE_CODE = 'en'
-
+POINTS_CUSTOM_NAME = 'E$'
 # e.g. EUR, GBP, CNY, JPY
 REAL_WORLD_CURRENCY_CODE = 'USD'
 USE_POINTS = True

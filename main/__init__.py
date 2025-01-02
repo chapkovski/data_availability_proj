@@ -607,7 +607,10 @@ class literacyQuiz(SurveyJSPage):
         # Check each quiz question for correctness
         for question, correct_answer in correct_answers.items():
             # Get the player's answer using getattr
-            player_answer = getattr(player, question, None)
+            try:
+                player_answer = getattr(player, question, None)
+            except TypeError:
+                player_answer = None
             if player_answer == correct_answer:
                 num_correct_answers += 1
 
