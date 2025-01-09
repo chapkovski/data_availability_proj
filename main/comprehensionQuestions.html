@@ -100,22 +100,40 @@
             "Prices have a 15% chance of going up."
           ]
         },
+        // {
+        //   "type": "radiogroup",
+        //   "name": "not_allowed_action",
+        //   "title": "3. Which of these actions is NOT allowed in the trading game?",
+        //   "validators": [
+        //     {
+        //       "type": "expression",
+        //       "text": "Please check your answer.",
+        //       "expression": "{not_allowed_action} = 'Owning two units of stock at once.'"
+        //     }
+        //   ],
+        //   "choices": [
+        //     "Buying when you don't own any stock.",
+        //     "Selling when you own one unit of stock.",
+        //     "Owning two units of stock at once.",
+        //     "Having a negative cash balance."
+        //   ]
+        // },
         {
           "type": "radiogroup",
-          "name": "not_allowed_action",
-          "title": "3. Which of these actions is NOT allowed in the trading game?",
+          "name": "interpretation",
+          "title": "3. The stock is more likely to be in the good state if:",
           "validators": [
             {
               "type": "expression",
               "text": "Please check your answer.",
-              "expression": "{not_allowed_action} = 'Owning two units of stock at once.'"
+              "expression": "{interpretation} = 'There are more buy (at ask) than sell (at bid) orders.'"
             }
           ],
           "choices": [
-            "Buying when you don't own any stock.",
-            "Selling when you own one unit of stock.",
-            "Owning two units of stock at once.",
-            "Having a negative cash balance."
+            "There are more sell (at bid) than buy (at ask) orders.",
+            "There are more buy (at ask) than sell (at bid) orders.",
+            "There are more orders overall. ",
+            "There is no relationship between order flow and the state of the stock."
           ]
         },
         {
