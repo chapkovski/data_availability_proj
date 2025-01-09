@@ -263,12 +263,12 @@ class C(BaseConstants):
     NUM_ROUNDS = 3
     # Corresponding numeric values
     INSIDER_VALUES = {
-        "High": 0.6,
-        "Low": 0.2
+        "High": 0.7,
+        "Low": 0.3
     }
 
     ARRIVAL_RATE_VALUES = {
-        "High": 1.75,
+        "High": 1.00,
         "Low": 0.5
     }
 
@@ -642,9 +642,9 @@ class Payoff(Page):
 
 
 page_sequence = [
-    Consent,
-    Instructions,
-    comprehensionQuestions,
+    # Consent,
+    # Instructions,
+    # comprehensionQuestions,
     Trade,
     wtpPage1,
     tlxPage,
