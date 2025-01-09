@@ -642,9 +642,9 @@ class Payoff(Page):
 
 
 page_sequence = [
-    # Consent,
-    # Instructions,
-    # comprehensionQuestions,
+    Consent,
+    Instructions,
+    comprehensionQuestions,
     Trade,
     wtpPage1,
     tlxPage,
