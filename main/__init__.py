@@ -641,7 +641,17 @@ class Payoff(Page):
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
 
+class FinalForProlific(Page):
 
+    def get(self):
+        base_return_url = self.session.config.get("prolific_base_return_url", "https://cnn.com")
+
+        if not self.participant.label:
+            ending =  self.session.config.get("prolific_no_id_code", 'NO_ID')
+        else:
+            ending = self.session.config.get("prolific_return_code", 'CW6532UV')
+        full_return_url = f"{base_return_url}{ending}"
+        return RedirectResponse(full_return_url)
 page_sequence = [
     Consent,
     Instructions,
@@ -652,7 +662,8 @@ page_sequence = [
     wtpPage2,
     literacyQuiz,
     Demographics,
-    Payoff
+    Payoff,
+    FinalForProlific
 ]
 
 
