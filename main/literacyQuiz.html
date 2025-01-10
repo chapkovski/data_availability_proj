@@ -53,150 +53,178 @@
 <div id="surveyContainer"></div>
 <script>
 
-    const surveyJSON = {
-        "showPrevButton": false,
-  "showProgressBar": "top",
-  "questionsOnPageMode": "questionPerPage",
-  "title": "Financial Quiz",
-
-  "showQuestionNumbers": "off",
-  "completedHtml": "<h4>Thank you for completing the quiz!</h4>",
-  "pages": [
-    {
-      "name": "page1",
-      "elements": [
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "savings_interest",
-          "title": "1. Suppose you had $100 in a savings account and the interest rate was 3% per year. After 4 years, how much do you think you would have in the account if you left the money to grow?",
-          "choices": [
-            "More than $112",
-            "Exactly $112",
-            "Less than $112",
-            "Don't know",
-            "Refuse to answer"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "inflation_effect",
-          "title": "2. Imagine that the interest rate on your savings account was 2% per year and inflation was 3% per year. After 1 year, with the money in this account, would you be able to buy",
-          "choices": [
-            "More than today",
-            "Exactly the same as today",
-            "Less than today",
-            "Don't know / Not sure",
-            "Refuse to answer"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "bond_prices",
-          "title": "3. If interest rates fall, what will typically happen to bond prices?",
-          "choices": [
-            "They will rise",
-            "They will fall",
-            "They will stay the same",
-            "There is no relationship between bond prices and the interest rate",
-            "Don't know / Not sure",
-            "Prefer not to say"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "mortgage_payments",
-          "title": "4. A 20-year mortgage typically requires higher monthly payments than a 30-year mortgage, but the total interest paid over the life of the loan will be less.",
-          "choices": [
-            "True",
-            "False",
-            "Don't know / Not sure",
-            "Prefer not to say"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "single_stock_safety",
-          "title": "5. Do you think the following statement is true or false? Buying a single company stock usually provides a safer return than a stock mutual fund.",
-          "choices": [
-            "True",
-            "False",
-            "Don't know / Not sure",
-            "Refuse to answer"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "portfolio_return",
-          "title": "6. A portfolio consists of 50/50 stock funds Yellow and Blue. If the return from Yellow is 3% and the return from Blue is 9%, what is the return from the portfolio?",
-          "choices": [
-            "No way to know",
-            "Exactly 6%",
-            "Greater than 6%",
-            "Less than 6%"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "portfolio_fluctuation",
-          "title": "7. A portfolio invests equally (50/50) in two funds, Stones and Sticks. The return from Stones fluctuates by about 5% year-to-year and the return from Sticks also fluctuates by about 5% year-to-year. They don't move perfectly in tandem, however (i.e., they are not perfectly correlated). What is the typical year-to-year fluctuation for the portfolio?",
-          "choices": [
-            "Exactly 5%",
-            "Less than 5%",
-            "No way to know",
-            "Greater than 5%"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "margin_investment",
-          "title": "8. You invest $500 to buy $1,000 worth of stock on margin (that is, you borrowed $500 from your broker to purchase stock). The value of the stock drops by 50%. You sell it. Approximately how much of your original $500 investment are you left with in the end?",
-          "choices": [
-            "$500",
-            "$250",
-            "$0",
-            "Don't know / Not sure"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "selling_short",
-          "title": "9. Which is the best definition of 'selling short'?",
-          "choices": [
-            "Selling shares of a stock shortly after buying it",
-            "Selling shares of a stock before it has reached its peak",
-            "Selling shares of a stock at a loss",
-            "Selling borrowed shares of a stock",
-            "Don't know / Not sure"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "buy_company_stock",
-          "title": "10. If you buy a company's stock...",
-          "choices": [
-            "You have lent money to the company",
-            "The company will return your original investment to you with interest",
-            "You own a part of the company",
-            "You are liable for the company's debts",
-            "Don't know / Not sure"
-          ]
-        },
-        { isRequired: true,
-          "type": "radiogroup",
-          "name": "reduce_financial_risk",
-          "title": "11. Which of these strategies may help reduce an individual's financial risk?",
-          "choices": [
-            "Maintaining a number of varied investments",
-            "Investing in major tech start-ups",
-            "Investing for short periods of time",
-            "Selling when investments peak",
-            "Borrowing money from your broker to invest"
-          ]
+  const surveyJSON = {
+    "showPrevButton": false,
+    "showProgressBar": "top",
+    "questionsOnPageMode": "questionPerPage",
+    "title": "Financial Quiz",
+    "showQuestionNumbers": "off",
+    "completedHtml": "<h4>Thank you for completing the quiz!</h4>",
+    "pages": [
+        {
+            "name": "page1",
+            "elements": [
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "savings_interest",
+                    "title": "Suppose you had $100 in a savings account and the interest rate was 3% per year. After 4 years, how much do you think you would have in the account if you left the money to grow?",
+                    "choices": [
+                        "More than $112",
+                        "Exactly $112",
+                        "Less than $112",
+                        "Don't know",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "inflation_effect",
+                    "title": "Imagine that the interest rate on your savings account was 1% per year and inflation was 2% per year. After 1 year, with the money in this account, would you be able to buy",
+                    "choices": [
+                        "More than today",
+                        "Exactly the same as today",
+                        "Less than today",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "bond_risk",
+                    "title": "Do you think that the following statement is true or false? \"Bonds are normally riskier than stocks.\"",
+                    "choices": [
+                        "True",
+                        "False",
+                        "They will stay the same",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "mortgage_comparison",
+                    "title": "A 15-year mortgage typically requires higher monthly payments than a 30-year mortgage, but the total interest paid over the life of the loan will be less.",
+                    "choices": [
+                        "True",
+                        "False",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "asset_fluctuations",
+                    "title": "Normally, which asset described below displays the highest fluctuations over time?",
+                    "choices": [
+                        "Savings accounts",
+                        "Stocks",
+                        "Bonds",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "investment_risk",
+                    "title": "When an investor spreads his money among different assets, does the risk of losing a lot of money",
+                    "choices": [
+                        "Increase",
+                        "Stay the same",
+                        "Decrease",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "long_term_returns",
+                    "title": "Considering a long time period (for example, 10 or 20 years), which asset described below normally gives the highest return?",
+                    "choices": [
+                        "Savings accounts",
+                        "Stocks",
+                        "Bonds",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "stock_mutual_fund_loss",
+                    "title": "Do you think that the following statement is true or false? \"If you were to invest $1,000 in a stock mutual fund, it would be possible to have less than $1,000 when you withdraw your money.\"",
+                    "choices": [
+                        "True",
+                        "False",
+                        "They will stay the same",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "mutual_fund_definition",
+                    "title": "Do you think that the following statement is true or false? \"A stock mutual fund combines the money of many investors to buy a variety of stocks.\"",
+                    "choices": [
+                        "True",
+                        "False",
+                        "They will stay the same",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "mutual_fund_statements",
+                    "title": "Which of the following statements is correct?",
+                    "choices": [
+                        "Once one invests in a mutual fund, one cannot withdraw the money in the first year",
+                        "Mutual funds can invest in several assets, for example invest in both stocks and bonds",
+                        "Mutual funds pay a guaranteed rate of return which depends on their past performance",
+                        "None of the above",
+                        "Don't know / Not sure",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "bond_investment",
+                    "title": "Which of the following statements is correct? If somebody buys a bond of firm B",
+                    "choices": [
+                        "She owns a part of firm B",
+                        "She is liable for the company's debts",
+                        "She has lent money to firm B",
+                        "None of the above",
+                        "Prefer not to say"
+                    ]
+                },
+                {
+                    "isRequired": true,
+                    "type": "radiogroup",
+                    "name": "credit_card_payment",
+                    "title": "Suppose you owe $3,000 on your credit card. You pay a minimum payment of $30 each month. At an annual percentage rate of 12% (or 1% per month), how many years would it take to eliminate your credit card debt if you made no additional new charges?",
+                    "choices": [
+                        "Less than 5 years",
+                        "Between 5 and 10 years",
+                        "Between 10 and 15 years",
+                        "Never",
+                        "None of the above",
+                        "Prefer not to say"
+                    ]
+                }
+            ]
         }
-      ]
-    }
-  ]
-}
+    ]
+};
     const survey = new Survey.Model(surveyJSON);
 
 
