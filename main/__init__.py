@@ -507,6 +507,11 @@ class comprehensionQuestions(Page):
     def is_displayed(player: Player):
         return player.round_number == 1
 
+class PlatformDescription(Page):
+    instructions = True
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == 1
 
 class selfAssessment(Page):
     form_model = 'player'
@@ -667,6 +672,7 @@ page_sequence = [
     Consent,
     Instructions,
     comprehensionQuestions,
+    PlatformDescription,
     Trade,
     wtpPage1,
     tlxPage,
