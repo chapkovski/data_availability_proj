@@ -10,6 +10,7 @@ SESSION_CONFIGS = [
         fee_per_correct_answer=50,
         premium_message="You do not have access to Premium data.",
         neutral_message="You do not have access to data.",
+        for_prolific=True
     ),
 ]
 
