@@ -7,7 +7,7 @@ SESSION_CONFIGS = [
         num_demo_participants=31,
         tick_frequency=8,
         midday_quiz_tick=20,
-        fee_per_correct_answer=50,
+        fee_per_correct_answer=30,
         premium_message="You do not have access to Premium data.",
         neutral_message="You do not have access to data.",
         for_prolific=True
@@ -26,7 +26,7 @@ ROOMS = [
 # e.g. self.session.config['participation_fee']
 
 SESSION_CONFIG_DEFAULTS = dict(
-    real_world_currency_per_point=0.005, participation_fee=0.00, doc="",
+    real_world_currency_per_point=0.003, participation_fee=0.00, doc="",
     prolific_base_return_url='https://app.prolific.com/submissions/complete?cc=',
     prolific_return_code='CW6532UV',
     prolific_no_id_code='NO_ID'
@@ -40,7 +40,7 @@ SESSION_FIELDS = []
 LANGUAGE_CODE = 'en'
 POINTS_CUSTOM_NAME = 'E$'
 # e.g. EUR, GBP, CNY, JPY
-REAL_WORLD_CURRENCY_CODE = 'USD'
+REAL_WORLD_CURRENCY_CODE = 'CAD'
 USE_POINTS = True
 POINTS_DECIMAL_PLACES=2
 ADMIN_USERNAME = 'admin'
