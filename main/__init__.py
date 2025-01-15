@@ -445,6 +445,8 @@ class Player(BasePlayer):
     # Feedback questions
     purpose = models.LongStringField(label='What do you think is the purpose of this study?', default='')
     difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
+    open_comment = models.LongStringField(
+        label='We value your feedback on the usability of this platform. Please share any technical issues, glitches, bugs, or suggestions for improvement to help us enhance your experience.')
 
 
 class Event(ExtraModel):
@@ -666,7 +668,13 @@ class FinalForProlific(Page):
             ending = self.session.config.get("prolific_return_code", 'CW6532UV')
         full_return_url = f"{base_return_url}{ending}"
         return RedirectResponse(full_return_url)
+class CommentPage(Page):
+    form_model = 'player'
+    form_fields = ['open_comment']
 
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
 
 page_sequence = [
     Consent,
@@ -680,6 +688,7 @@ page_sequence = [
     literacyQuiz,
     Demographics,
     Payoff,
+    CommentPage,
     FinalForProlific
 ]
 
