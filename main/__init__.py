@@ -313,6 +313,13 @@ class Player(BasePlayer):
 
     # WTP Certainty field
     certainty = models.IntegerField()
+    # Self-assessment field
+    self_assesment = models.IntegerField(
+        label='On a scale from zero to ten, where zero is not at all knowledgeable about personal finance and ten is very knowledgeable about personal finance, what number would you be on the scale?',
+        choices=range(11),
+        widget=widgets.RadioSelect
+
+    )
 
     # WTP Individual price fields
     wtp_price_10 = models.StringField()
@@ -517,7 +524,7 @@ class PlatformDescription(Page):
 
 class selfAssessment(Page):
     form_model = 'player'
-    form_fields = []
+    form_fields = ['self_assesment']
 
     @staticmethod
     def is_displayed(player: Player):
@@ -680,6 +687,7 @@ page_sequence = [
     Consent,
     Instructions,
     comprehensionQuestions,
+    selfAssessment,
     PlatformDescription,
     Trade,
     wtpPage1,
