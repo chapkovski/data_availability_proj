@@ -7,16 +7,19 @@
 
 <link href="{% static 'surveyjs/defaultV2.min.css' %}" type="text/css" rel="stylesheet">
 
-<script type="text/javascript" src="https://unpkg.com/survey-js-ui/survey-js-ui.min.js"></script>
-<script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-dark-panelless.min.js"></script>
-<script type="text/javascript" src="https://unpkg.com/survey-core/themes/layered-light-panelless.min.js"></script>
-<!-- Apply the Bootstrap theme -->
-<script src="https://unpkg.com/survey-core/plugins/bootstrap-integration.min.js"></script>
-<!-- Apply the Bootstrap Material theme -->
+<!-- SurveyJS UI -->
+<script src="{% static 'surveyjs/survey-js-ui.min.js' %}"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+<!-- SurveyJS Layered Themes -->
+<script src="{% static 'surveyjs/layered-dark-panelless.min.js' %}"></script>
+<script src="{% static 'surveyjs/layered-light-panelless.min.js' %}"></script>
 
+<!-- SurveyJS Bootstrap Integration -->
+<script src="{% static 'surveyjs/bootstrap-integration.min.js' %}"></script>
+
+<!-- Bootstrap and Popper -->
+<script src="{% static 'surveyjs/popper.min.js' %}"></script>
+<script src="{% static 'surveyjs/bootstrap.min.js' %}"></script>
 <style>
     nav.navbar.navbar-light.bg-light.justify-content-between.fixed-top {
         --bs-blue: #0d6efd;
