@@ -17,8 +17,10 @@
                 <li> <strong> The stock return </strong>, expressed in percentage terms. </li>
                 <li> <strong> The buy/sell imbalance (order flow imbalance)</strong>, a measure of order flow that captures buying versus selling pressure, 
                         expressed in percentage terms. It is positive when buy order flow exceeds sell order flow, and negative when sell order flow exceeds buy order flow.</li>
-            In about half the rounds, the buy/sell imbalance is informative and helps predict the next stock return. 
-            In the other rounds, the two variables are independent, and the imbalance does <strong>not</strong> help predict returns.
+                    <ul>
+                        <li> In about half the rounds, the buy/sell imbalance is informative and helps predict the next stock return. </li>
+                        <li> In the other rounds, the two variables are independent, and the imbalance does <strong>not</strong> help predict returns. </li>
+                    </ul>
             </ul>
             
             <h2 class="h6 mt-3">Rounds and blocks</h2>
@@ -26,13 +28,13 @@
                 <li>There are 14 rounds in total: 2 training rounds (not paid), followed by 12 paid rounds.</li>
                 <li> All rounds are independent, and the average stock return per 30-minute period is 15%. </li>
                 <li>The 12 paid rounds come in three blocks of 4 rounds each.</li>
-                <li>Each block is either <strong>Data fee</strong> or <strong>Brokerage fee</strong>. Block order is randomized.</li>
+                <li>Each block is either a <strong>Data fee</strong> block or a <strong>Brokerage fee</strong> block. Block order is randomized.</li>
             </ul>
 
             <h2 class="h6 mt-3">Block conditions</h2>
             <ul>
-                <li><strong>Data fee block:</strong> Each round you may pay E$4 to see buy/sell imbalance data. If you do not pay the fee, you will only see return data.</li>
-                <li><strong>Brokerage fee block:</strong> You pay an automatic E$4 fee each round and you can always see the order-flow data.</li>
+                <li><strong>Data fee block:</strong> In each round you may pay E$4 to see buy/sell order flow imbalance data. If you do not pay the fee, you will only see return data.</li>
+                <li><strong>Brokerage fee block:</strong> You pay an automatic E$4 fee each round and you can always see the buy/sell order flow imbalance data.</li>
             </ul>
 
 
@@ -54,7 +56,7 @@
                 <li>Your portfolio value in each round = cash + invested amount × (1 + next return) − applicable fees.</li>
                 <li>Belief bonus: E$1 if your informative/not-informative guess is correct.</li>
                 <li>Forecast bonus: E$1 if your forecast is within ±1% of the realized return.</li>
-                <li>> Financial quiz bonus: E$0.25 for each correct answer in a financial literacy quiz which you will complete after the main rounds.</li>
+                <li>Financial quiz bonus: E$0.25 for each correct answer in a financial literacy quiz which you will complete after the main rounds.</li>
                 <li>One paid round will be selected at random for the investment component. Bonuses accumulate across paid rounds.</li>
                 <li>Training rounds are for practice only.</li>
             </ul>
@@ -65,3 +67,4 @@
 </div>
 {{ next_button }}
 {{ endblock }}
+I
