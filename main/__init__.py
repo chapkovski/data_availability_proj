@@ -445,6 +445,7 @@ class RoundFeedback(Page):
         has_access = bool(player.data_available)
         training_round = player.round_number <= 2
         data_fee = 4 if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
+        brokerage_fee = 4 if player.round_type == 'brokerage_fee' else 0
         fee_total = data_fee + brokerage_fee
 
         realized_return = player.field_maybe_none('realized_return')
