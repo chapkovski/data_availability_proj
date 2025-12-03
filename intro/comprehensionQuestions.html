@@ -65,14 +65,14 @@
                             {
                                 "type": "expression",
                                 "text": "Please check your answer.",
-                                "expression": "{data_fee_block} = 'You may pay E$4 to see order-flow data; if you skip the fee you see price-only.'"
+                                "expression": "{data_fee_block} = 'You may pay E$4 to see order flow data; otherwise, you can only see returns.'"
                             }
                         ],
                         "choices": [
-                            "You always see order-flow data with no fee.",
-                            "You may pay E$4 to see order-flow data; if you skip the fee you see price-only.",
+                            "You always see the order flow data.",
+                            "You may pay E$4 to see order flow data; otherwise, you can only see returns.",
                             "You cannot trade in data-fee blocks.",
-                            "Data is always hidden in data-fee blocks."
+                            "Order flow data is always hidden in data-fee blocks."
                         ]
                     },
                     {
@@ -83,56 +83,92 @@
                             {
                                 "type": "expression",
                                 "text": "Please check your answer.",
-                                "expression": "{brokerage_fee_block} = 'An automatic E$4 platform fee is charged each round; order-flow data is always shown.'"
+                                "expression": "{brokerage_fee_block} = 'An automatic E$4 platform fee is charged each round; order flow data is always shown.'"
                             }
                         ],
                         "choices": [
                             "No fees are charged and data is hidden.",
-                            "An automatic E$4 platform fee is charged each round; order-flow data is always shown.",
-                            "You must opt in each round to pay E$4 or skip data.",
+                            "An automatic E$4 platform fee is charged each round; order flow data is always shown.",
+                            "You must opt in each round to pay E$4 or skip order flow data.",
                             "Fees only apply in training rounds."
                         ]
                     },
                     {
                         "type": "radiogroup",
-                        "name": "endowment",
-                        "title": "3. What is your endowment each round?",
+                        "name": "informativeness",
+                        "title": "3. Is the buy/sell order flow imbalance always useful for predicting the next stock return?",
                         "validators": [
                             {
                                 "type": "expression",
                                 "text": "Please check your answer.",
-                                "expression": "{endowment} = 'E$100'"
+                                "expression": "{informativeness} = 'It is informative in some rounds and uninformative in others.'"
                             }
                         ],
                         "choices": [
-                            "E$10",
-                            "E$50",
-                            "E$100",
-                            "E$500"
+                            "Yes, it is always informative.",
+                            "No, it is never informative.",
+                            "It is informative in some rounds and uninformative in others.",
+                            "It depends on your investment choice."
                         ]
                     },
                     {
                         "type": "radiogroup",
-                        "name": "training_rounds",
-                        "title": "4. How are training rounds treated?",
+                        "name": "forecast",
+                        "title": "4. When do you earn the forecast bonus?",
                         "validators": [
                             {
                                 "type": "expression",
                                 "text": "Please check your answer.",
-                                "expression": "{training_rounds} = 'They are for practice and do not pay.'"
+                                "expression": "{forecast} = 'When it is within 1% of the realized stock return.'"
                             }
                         ],
                         "choices": [
-                            "They pay the same as other rounds.",
-                            "They are for practice and do not pay.",
-                            "They double your payoff.",
-                            "They are skipped entirely."
+                            "When it is exactly equal to the realized stock return.",
+                            "When it is within ±1% of the realized stock return.",
+                            "When it is within ±5% of the realized stock return.",
+                            "When it is equal to the average stock return of 15%."
                         ]
                     },
+                    {
+                        "type": "radiogroup",
+                        "name": "endowment",
+                        "title": "5. What happens to the portion of your endowment that you do not invest in the stock?",
+                        "validators": [
+                            {
+                                "type": "expression",
+                                "text": "Please check your answer.",
+                                "expression": "{endowment} = 'It remains in cash and stays unchanged.'"
+                            }
+                        ],
+                        "choices": [
+                            "It earns interest.",
+                            "It is lost.",
+                            "It remains in cash and stays unchanged.",
+                            "It is automatically invested for you."
+                        ]
+                    },
+                    // {
+                    //     "type": "radiogroup",
+                    //     "name": "training_rounds",
+                    //     "title": "4. How are training rounds treated?",
+                    //     "validators": [
+                    //         {
+                    //             "type": "expression",
+                    //             "text": "Please check your answer.",
+                    //             "expression": "{training_rounds} = 'They are for practice and do not pay.'"
+                    //         }
+                    //     ],
+                    //     "choices": [
+                    //         "They pay the same as other rounds.",
+                    //         "They are for practice and do not pay.",
+                    //         "They double your payoff.",
+                    //         "They are skipped entirely."
+                    //     ]
+                    // },
                     {
                         "type": "radiogroup",
                         "name": "paid_rounds",
-                        "title": "5. How is the investment component paid?",
+                        "title": "6. How is the portfolio return paid?",
                         "validators": [
                             {
                                 "type": "expression",
@@ -147,42 +183,42 @@
                             "Only training rounds are paid."
                         ]
                     },
-                    {
-                        "type": "radiogroup",
-                        "name": "forecast_bonus",
-                        "title": "6. When do you earn the forecast bonus?",
-                        "validators": [
-                            {
-                                "type": "expression",
-                                "text": "Please check your answer.",
-                                "expression": "{forecast_bonus} = 'When your forecast is within ±1% of the realized return.'"
-                            }
-                        ],
-                        "choices": [
-                            "When your forecast exactly equals the realized return.",
-                            "When your forecast is within ±1% of the realized return.",
-                            "When your forecast is positive.",
-                            "There is no forecast bonus."
-                        ]
-                    },
-                    {
-                        "type": "radiogroup",
-                        "name": "belief_bonus",
-                        "title": "7. When do you earn the belief bonus?",
-                        "validators": [
-                            {
-                                "type": "expression",
-                                "text": "Please check your answer.",
-                                "expression": "{belief_bonus} = 'When your informative/not-informative guess matches the true status of the round.'"
-                            }
-                        ],
-                        "choices": [
-                            "When you always say informative.",
-                            "When your informative/not-informative guess matches the true status of the round.",
-                            "Only when the round is informative.",
-                            "There is no belief bonus."
-                        ]
-                    }
+                    // {
+                    //     "type": "radiogroup",
+                    //     "name": "forecast_bonus",
+                    //     "title": "6. When do you earn the forecast bonus?",
+                    //     "validators": [
+                    //         {
+                    //             "type": "expression",
+                    //             "text": "Please check your answer.",
+                    //             "expression": "{forecast_bonus} = 'When your forecast is within ±1% of the realized return.'"
+                    //         }
+                    //     ],
+                    //     "choices": [
+                    //         "When your forecast exactly equals the realized return.",
+                    //         "When your forecast is within ±1% of the realized return.",
+                    //         "When your forecast is positive.",
+                    //         "There is no forecast bonus."
+                    //     ]
+                    // },
+                    // {
+                    //     "type": "radiogroup",
+                    //     "name": "belief_bonus",
+                    //     "title": "7. When do you earn the belief bonus?",
+                    //     "validators": [
+                    //         {
+                    //             "type": "expression",
+                    //             "text": "Please check your answer.",
+                    //             "expression": "{belief_bonus} = 'When your informative/not-informative guess matches the true status of the round.'"
+                    //         }
+                    //     ],
+                    //     "choices": [
+                    //         "If you state that order flow data is informative.",
+                    //         "If you correctly state whether order flow data is informative or not in that round.",
+                    //         "Only when the order flow data is informative in a given round.",
+                    //         "There is no belief bonus."
+                    //     ]
+                    // }
                 ]
             }
         ],
