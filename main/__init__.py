@@ -445,24 +445,30 @@ class RoundFeedback(Page):
         has_access = bool(player.data_available)
         training_round = player.round_number <= 2
         data_fee = 4 if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
-        brokerage_fee = 4 if player.round_type == 'brokerage_fee' else 0
         fee_total = data_fee + brokerage_fee
 
+        realized_return = player.field_maybe_none('realized_return')
+        return_forecast = player.field_maybe_none('return_forecast')
+        imbalance_was_informative = player.field_maybe_none('imbalance_was_informative')
+        imbalance_informative = player.field_maybe_none('imbalance_informative')
+        investment_amount = player.field_maybe_none('investment_amount')
+        round_payoff = player.field_maybe_none('round_payoff')
+
         forecast_within_band = None
-        if player.realized_return is not None and player.return_forecast is not None:
-            forecast_within_band = abs(player.return_forecast - player.realized_return) <= 1
-        realized_return_present = player.realized_return is not None
-        imbalance_present = player.imbalance_was_informative is not None
+        if realized_return is not None and return_forecast is not None:
+            forecast_within_band = abs(return_forecast - realized_return) <= 1
+        realized_return_present = realized_return is not None
+        imbalance_present = imbalance_was_informative is not None
         forecast_checked = forecast_within_band is not None
         imbalance_label = None
         forecast_label = None
         if imbalance_present:
-            imbalance_label = "Yes" if player.imbalance_was_informative else "No"
+            imbalance_label = "Yes" if imbalance_was_informative else "No"
         if forecast_checked:
             forecast_label = "Yes" if forecast_within_band else "No"
         belief_bonus_display = None
-        if imbalance_present and player.imbalance_informative is not None:
-            belief_bonus_display = 1 if bool(player.imbalance_informative) == bool(player.imbalance_was_informative) else 0
+        if imbalance_present and imbalance_informative is not None:
+            belief_bonus_display = 1 if bool(imbalance_informative) == bool(imbalance_was_informative) else 0
         forecast_bonus_display = None
         if forecast_checked:
             forecast_bonus_display = 1 if forecast_within_band else 0
@@ -472,12 +478,12 @@ class RoundFeedback(Page):
 
         return dict(
             training_round=training_round,
-            investment_amount=player.investment_amount,
-            imbalance_informative=player.imbalance_informative,
-            return_forecast=player.return_forecast,
-            realized_return=player.realized_return,
-            imbalance_was_informative=player.imbalance_was_informative,
-            round_payoff=player.round_payoff,
+            investment_amount=investment_amount,
+            imbalance_informative=imbalance_informative,
+            return_forecast=return_forecast,
+            realized_return=realized_return,
+            imbalance_was_informative=imbalance_was_informative,
+            round_payoff=round_payoff,
             data_fee=data_fee,
             brokerage_fee=brokerage_fee,
             fee_total=fee_total,
