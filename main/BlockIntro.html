@@ -1,12 +1,16 @@
 {% extends "otree/Page.html" %}
 {% load otree %}
 
-{{ block title }}New block{{ endblock }}
+{{ block title }}Block {{ block_index }} starting{{ endblock }}
 
 {{ block content }}
 <div class="container mt-4">
     <div class="alert alert-info" role="alert">
-        <p>Next block is starting. Click continue when you are ready.</p>
+        {% if block_index %}
+            <p>Next block ({{ block_index }} of 3) starts now. Rules: {{ block_rule }}.</p>
+        {% else %}
+            <p>Next block is starting. Click continue when you are ready.</p>
+        {% endif %}
     </div>
 </div>
 {{ next_button }}

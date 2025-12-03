@@ -1,0 +1,17 @@
+{% extends "otree/Page.html" %}
+{% load otree %}
+
+{{ block title }}Data Access Choice{% endblock %}
+
+{{ block content }}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-body">
+            <p>This round is in a data-fee block. You may pay E$4 to see the data for this round.</p>
+            <p><strong>Do you want to pay E$4 for data this round?</strong></p>
+            {{ form.pay_for_data }}
+        </div>
+    </div>
+</div>
+{{ next_button }}
+{{ endblock }}

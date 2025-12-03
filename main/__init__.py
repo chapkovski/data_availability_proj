@@ -251,8 +251,23 @@ class BlockIntro(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        # New block starts at rounds 7 and 11 (after first and second paid blocks)
-        return player.round_number in [7, 11]
+        # Show at the start of each paid block
+        return player.round_number in [3, 7, 11]
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        if player.round_number < 3:
+            return {}
+        block_index = ((player.round_number - 3) // 4) + 1
+        try:
+            block_order = json.loads(player.block_order) if player.block_order else []
+        except json.JSONDecodeError:
+            block_order = []
+        block_rule = block_order[block_index - 1] if block_order else player.round_type
+        return dict(
+            block_index=block_index,
+            block_rule=block_rule,
+        )
 
 
 class DataFeeDecision(Page):
@@ -261,7 +276,7 @@ class DataFeeDecision(Page):
 
     @staticmethod
     def is_displayed(player: Player):
-        return player.round_type == 'optional_data_fee'
+        return player.condition == 'treatment' and player.round_type == 'optional_data_fee'
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
@@ -295,34 +310,11 @@ class Trade(Page):
 class wtpPage2(SurveyJSPage):
     template_name = 'main/wtpPage.html'
 
-    @staticmethod
-    def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS
-
-    @staticmethod
-    def before_next_page(player: Player, timeout_happened):
-        if player.round_number != C.NUM_ROUNDS:
-            return
-        payable_round = player.participant.vars.get('payable_round')
-        if payable_round is not None:
-            payable_player = player.in_round(payable_round)
-            player.participant.vars['payoff_for_trade'] = payable_player.trade_payoff
-            payable_player.payoff = payable_player.trade_payoff
-
-
-class tlxPage(SurveyJSPage):
-
-    @staticmethod
-    def is_displayed(player: Player):
-        return player.round_number != 1
-
 
 page_sequence = [
     BlockIntro,
     DataFeeDecision,
     Trade,
-    tlxPage,
-    wtpPage2,
 ]
 
 

@@ -13,3 +13,5 @@ __pycache__/
 *.otreezip
 front/node_modules/*
 front/dist/*
+InvestmentData/
+InvestmentData//*
