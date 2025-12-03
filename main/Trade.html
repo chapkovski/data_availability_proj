@@ -1,48 +1,21 @@
-{% extends "otree/Base.html" %}
-{% load otree static %}
+{% extends "otree/Page.html" %}
+{% load otree %}
 
-
-
-{% block body_main %}
-
-<div class="d-none" id="instruction_container">
- {{ include "main/includes/instructions.html" }}
+{{ block title }}Round {{ player.round_number }}{% endblock %}
+{{ block content }}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-body">
+            <p><strong>Condition:</strong> {{ condition }}</p>
+            <p><strong>Round type:</strong> {{ round_type }}</p>
+            {% if block_index %}
+                <p><strong>Block:</strong> {{ block_index }} ({{ block_rule }})</p>
+            {% else %}
+                <p><strong>Block:</strong> training phase</p>
+            {% endif %}
+            <p><strong>Data available this round:</strong> {{ data_available }}</p>
+        </div>
+    </div>
 </div>
-{% if is_defined('js_vars') and js_vars %}<script>var js_vars = {{ js_vars }};</script>{% endif %}
- <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="anonymous">
-<link href="https://cdn.jsdelivr.net/npm/@mdi/font@5.x/css/materialdesignicons.min.css" rel="stylesheet">
-  <link rel="preload" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap">
-<form  method="post" role="form" id="form"></form>
-<link rel="preload" as="font" href="{% static 'front/materialdesignicons-webfont.eot' %}" type="font/eot" crossorigin="anonymous">
-<link rel="preload" as="font" href="{% static 'front/materialdesignicons-webfont.woff2' %}" type="font/woff2" crossorigin="anonymous">
-<link rel="preload" as="font" href="{% static 'front/materialdesignicons-webfont.woff' %}" type="font/woff" crossorigin="anonymous">
-<link rel="preload" as="font" href="{% static 'front/materialdesignicons-webfont.ttf' %}" type="font/ttf" crossorigin="anonymous">
-<script src="{% static 'otree/js/reconnecting-websocket-iife.min.js' %}"></script>
-
- <script src="{% static 'otree/js/common.js' %}"></script>
-<form id="liveform"></form>
-    <script src="{% static 'otree/js/live.js' %}" id="otree-live" data-socket-url="{{ view.live_url }}"></script>
-    <script>
-         const liveRecv = () => {
-            console.debug('liveRecv not set')
-        }
-        const ws_scheme = window.location.protocol === "https:" ? "wss" : "ws"
-        const socket_url = "{{ view.live_url|safe }}"
-        const ws_path = `${ws_scheme}://${window.location.host}${socket_url}/`;
-
-        window.fullPath = ws_path;
-
-        $(document).ready(function () {
-
-                window.liveSend = liveSend;
-                liveSend('{"type":"ready"}')
-
-            }
-        )
-    </script>
- <link rel="stylesheet" href="{% static 'front/index.css' %}">
-  <div id="app"></div>
-<script type="module"  src="{% static 'front/index.js' %}"></script>
-
-
-{% endblock %}
+{{ next_button }}
+{{ endblock }}

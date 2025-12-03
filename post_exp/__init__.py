@@ -1,0 +1,264 @@
+from otree.api import *
+from otree.api import Page as oTreePage
+import pandas as pd
+import json
+from pprint import pprint
+import logging
+from sqlalchemy import Integer, BigInteger, SmallInteger, String, Text, Boolean, Float, Numeric
+from sqlalchemy.inspection import inspect
+from starlette.responses import RedirectResponse
+
+country_file_path = './data/countries.csv'
+country_df = pd.read_csv(country_file_path)
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+doc = """
+Post-experimental pages including literacy, demographics, and payout.
+"""
+
+
+def process_survey_data(player, survey_results):
+    mapper = inspect(player.__class__)
+
+    for key, value in survey_results.items():
+        logger.info(f'Processing {key}: {value}')
+        try:
+            if key not in mapper.columns:
+                logger.warning(f'No such field: {key}')
+                continue
+
+            column = mapper.columns[key]
+            column_type = column.type
+
+            if isinstance(column_type, (Integer, BigInteger, SmallInteger)):
+                if isinstance(value, int):
+                    converted_value = value
+                elif isinstance(value, str) and value.isdigit():
+                    converted_value = int(value)
+                else:
+                    converted_value = int(value)
+            elif isinstance(column_type, (String, Text)):
+                converted_value = str(value)
+            elif isinstance(column_type, Boolean):
+                if isinstance(value, bool):
+                    converted_value = value
+                elif isinstance(value, str):
+                    converted_value = value.lower() in ['true', '1', 'yes']
+                else:
+                    converted_value = bool(value)
+            elif isinstance(column_type, (Float, Numeric)):
+                converted_value = float(value)
+            else:
+                converted_value = value
+
+            setattr(player, key, converted_value)
+            logger.info(f'Successfully set {key} to {converted_value}')
+
+        except ValueError as ve:
+            logger.error(f'Value error for field "{key}": {value} - {ve}')
+        except Exception as e:
+            logger.error(f'Error setting field "{key}": {e}')
+
+
+class Page(oTreePage):
+    instructions = False
+
+    def get_context_data(self, **context):
+        NUM_SURVEY_PAGES = 36
+        app_name = self.__module__.split('.')[0]
+        page_name = self.__class__.__name__
+        if page_name != 'PostSurvey' and app_name == 'post_exp':
+            index_in_pages = self._index_in_pages + NUM_SURVEY_PAGES
+        else:
+            index_in_pages = self._index_in_pages
+        r = super().get_context_data(**context)
+
+        if 'post_exp' in self.session.config.get('app_sequence'):
+            max_pages = NUM_SURVEY_PAGES + self.participant._max_page_index
+        else:
+            max_pages = self.participant._max_page_index
+
+        r['maxpages'] = max_pages
+        r['page_index'] = self._index_in_pages
+        r['progress'] = f'{int(index_in_pages / max_pages * 100):d}'
+        r['instructions'] = self.instructions
+        exchange_rate = self.session.config.get('real_world_currency_per_point', 1)
+        pay_for_correct = self.session.config.get('fee_per_correct_answer', 1)
+        r['pay_for_correct_real'] = pay_for_correct * exchange_rate
+        return r
+
+
+class SurveyJSPage(Page):
+    def post(self):
+        if self.participant.is_browser_bot:
+            return super().post()
+
+        try:
+            survey_results = json.loads(self._form_data.get('surveyResults'))
+            pprint(survey_results)
+            process_survey_data(self.player, survey_results)
+        except json.JSONDecodeError as e:
+            logger.error(f'Invalid JSON data: {e}')
+        except Exception as e:
+            logger.error(f'Unexpected error: {e}')
+
+        return super().post()
+
+
+def creating_session(subsession):
+    for p in subsession.get_players():
+        p.payable_round = p.participant.vars.get('payable_round', 1)
+        trade_payoff = p.participant.vars.get('payoff_for_trade', cu(0))
+        p.payoff_for_trade = trade_payoff
+        p.participant.vars.setdefault('payable_round', p.payable_round)
+        p.participant.vars.setdefault('payoff_for_trade', trade_payoff)
+
+
+class C(BaseConstants):
+    fee_per_correct_answer = Currency(1)
+    COUNTRIES = country_df['Country'].tolist()
+    NAME_IN_URL = 'post_exp'
+    PLAYERS_PER_GROUP = None
+    NUM_ROUNDS = 1
+
+
+class Subsession(BaseSubsession):
+    pass
+
+
+class Group(BaseGroup):
+    pass
+
+
+class Player(BasePlayer):
+    payable_round = models.IntegerField()
+    payoff_for_trade = models.CurrencyField()
+
+    # Literacy Quiz Fields
+    savings_interest = models.StringField()
+    inflation_effect = models.StringField()
+    bond_risk = models.StringField()
+    mortgage_comparison = models.StringField()
+    asset_fluctuations = models.StringField()
+    investment_risk = models.StringField()
+    long_term_returns = models.StringField()
+    stock_mutual_fund_loss = models.StringField()
+    mutual_fund_definition = models.StringField()
+    mutual_fund_statements = models.StringField()
+    bond_investment = models.StringField()
+    credit_card_payment = models.StringField()
+    num_quiz_questions = models.IntegerField()
+    num_correct_answers = models.IntegerField()
+    payoff_for_quiz = models.CurrencyField()
+
+    #     demographic fields
+    gender = models.StringField()
+    age = models.IntegerField()
+
+    nationality = models.StringField()
+    education = models.StringField()
+    study_major = models.StringField()
+    course_financial = models.BooleanField(label='Did you take any course focused on financial markets')
+    experiment_before = models.BooleanField(label='Have you been taken part in an experiment before?')
+    trading_experience = models.BooleanField(label='Do you have any trading experience?')
+    online_trading_experience = models.BooleanField(label='Do you use mobile trading apps?')
+    trading_frequency = models.StringField(
+        label='How often do you trade online?')
+    portfolio_frequency = models.StringField(
+        label='How often do you check the value of your portfolio?')
+    asset_class = models.StringField(
+        label='Which asset class do you trade the most?')
+    use_leverage = models.StringField(
+        label='Do you use leverage (e.g., trading on margin)?')
+
+    # Feedback questions
+    purpose = models.LongStringField(label='What do you think is the purpose of this study?', default='')
+    difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
+    open_comment = models.LongStringField(
+        label='We value your feedback on the usability of this platform. Please share any technical issues, glitches, bugs, or suggestions for improvement to help us enhance your experience.')
+
+
+class literacyQuiz(SurveyJSPage):
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
+
+    @staticmethod
+    def before_next_page(player, timeout_happened):
+        csv_path = './data/fin_quiz_answers.csv'
+        df = pd.read_csv(csv_path)
+        player.num_quiz_questions = len(df)
+        correct_answers = dict(zip(df['variable_name'], df['correct_answer']))
+        num_correct_answers = 0
+
+        for question, correct_answer in correct_answers.items():
+            try:
+                player_answer = getattr(player, question, None)
+            except TypeError:
+                player_answer = None
+            if player_answer == correct_answer:
+                num_correct_answers += 1
+
+        player.num_correct_answers = num_correct_answers
+        fee_per_correct = player.session.config.get('fee_per_correct_answer', 1)
+        player.payoff_for_quiz = num_correct_answers * fee_per_correct
+        player.participant.vars['payoff_for_quiz'] = player.payoff_for_quiz
+        player.payoff = player.payoff_for_quiz
+
+
+class Demographics(SurveyJSPage):
+    @staticmethod
+    def js_vars(player: Player):
+        return dict(
+            countries=C.COUNTRIES
+        )
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
+
+
+class Payoff(Page):
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
+
+
+class CommentPage(Page):
+    form_model = 'player'
+    form_fields = ['open_comment']
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
+
+
+class FinalForProlific(Page):
+    @staticmethod
+    def is_displayed(player: Player):
+        prol = player.session.config.get('for_prolific', False)
+        return player.round_number == C.NUM_ROUNDS and prol
+
+    def get(self):
+        prol = self.player.session.config.get('for_prolific', False)
+        if not prol:
+            return super().get()
+        base_return_url = self.session.config.get("prolific_base_return_url", "https://cnn.com")
+
+        if not self.participant.label:
+            ending = self.session.config.get("prolific_no_id_code", 'NO_ID')
+        else:
+            ending = self.session.config.get("prolific_return_code", 'CW6532UV')
+        full_return_url = f"{base_return_url}{ending}"
+        return RedirectResponse(full_return_url)
+
+
+page_sequence = [
+    literacyQuiz,
+    Demographics,
+    Payoff,
+    CommentPage,
+    FinalForProlific,
+]

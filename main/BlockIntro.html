@@ -1,0 +1,13 @@
+{% extends "otree/Page.html" %}
+{% load otree %}
+
+{{ block title }}New block{{ endblock }}
+
+{{ block content }}
+<div class="container mt-4">
+    <div class="alert alert-info" role="alert">
+        <p>Next block is starting. Click continue when you are ready.</p>
+    </div>
+</div>
+{{ next_button }}
+{{ endblock }}
