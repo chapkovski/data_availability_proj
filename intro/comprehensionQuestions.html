@@ -45,151 +45,151 @@
 <div id="surveyContainer"></div>
 <script>
 
-    const surveyJSON ={
+    const surveyJSON = {
         "requiredText": "",
-         "showPageTitles": false,
-  "title": "Trading Game Comprehension Quiz",
-          "showQuestionNumbers": "off",
-           "completeText": "Next",
-            "showCompletedPage": false,
-  "completedHtml": "<h4>Congratulations! You answered all questions correctly.</h4>",
-  "pages": [
-    {
-      "name": "page1",
-      "elements": [
-        {
-          "type": "radiogroup",
-          "name": "market_data",
-          "title": "1. When you receive market data about other traders, which of the following is true?",
-          "validators": [
+        "showPageTitles": false,
+        "title": "Investment Game Comprehension Quiz",
+        "showQuestionNumbers": "off",
+        "completeText": "Next",
+        "showCompletedPage": false,
+        "completedHtml": "<h4>Congratulations! You answered all questions correctly.</h4>",
+        "pages": [
             {
-              "type": "expression",
-              "text": "Please check your answer.",
-              "expression": "{market_data} = 'You know the percentage of informed traders but not which trades are theirs.'"
+                "name": "page1",
+                "elements": [
+                    {
+                        "type": "radiogroup",
+                        "name": "data_fee_block",
+                        "title": "1. In a data-fee block, what is true?",
+                        "validators": [
+                            {
+                                "type": "expression",
+                                "text": "Please check your answer.",
+                                "expression": "{data_fee_block} = 'You may pay E$4 to see order-flow data; if you skip the fee you see price-only.'"
+                            }
+                        ],
+                        "choices": [
+                            "You always see order-flow data with no fee.",
+                            "You may pay E$4 to see order-flow data; if you skip the fee you see price-only.",
+                            "You cannot trade in data-fee blocks.",
+                            "Data is always hidden in data-fee blocks."
+                        ]
+                    },
+                    {
+                        "type": "radiogroup",
+                        "name": "brokerage_fee_block",
+                        "title": "2. In a brokerage-fee block, what is true?",
+                        "validators": [
+                            {
+                                "type": "expression",
+                                "text": "Please check your answer.",
+                                "expression": "{brokerage_fee_block} = 'An automatic E$4 platform fee is charged each round; order-flow data is always shown.'"
+                            }
+                        ],
+                        "choices": [
+                            "No fees are charged and data is hidden.",
+                            "An automatic E$4 platform fee is charged each round; order-flow data is always shown.",
+                            "You must opt in each round to pay E$4 or skip data.",
+                            "Fees only apply in training rounds."
+                        ]
+                    },
+                    {
+                        "type": "radiogroup",
+                        "name": "endowment",
+                        "title": "3. What is your endowment each round?",
+                        "validators": [
+                            {
+                                "type": "expression",
+                                "text": "Please check your answer.",
+                                "expression": "{endowment} = 'E$100'"
+                            }
+                        ],
+                        "choices": [
+                            "E$10",
+                            "E$50",
+                            "E$100",
+                            "E$500"
+                        ]
+                    },
+                    {
+                        "type": "radiogroup",
+                        "name": "training_rounds",
+                        "title": "4. How are training rounds treated?",
+                        "validators": [
+                            {
+                                "type": "expression",
+                                "text": "Please check your answer.",
+                                "expression": "{training_rounds} = 'They are for practice and do not pay.'"
+                            }
+                        ],
+                        "choices": [
+                            "They pay the same as other rounds.",
+                            "They are for practice and do not pay.",
+                            "They double your payoff.",
+                            "They are skipped entirely."
+                        ]
+                    },
+                    {
+                        "type": "radiogroup",
+                        "name": "paid_rounds",
+                        "title": "5. How is the investment component paid?",
+                        "validators": [
+                            {
+                                "type": "expression",
+                                "text": "Please check your answer.",
+                                "expression": "{paid_rounds} = 'One paid round is randomly selected; bonuses accumulate across paid rounds.'"
+                            }
+                        ],
+                        "choices": [
+                            "All 12 paid rounds are paid in full.",
+                            "One paid round is randomly selected; bonuses accumulate across paid rounds.",
+                            "Only the last round is paid.",
+                            "Only training rounds are paid."
+                        ]
+                    },
+                    {
+                        "type": "radiogroup",
+                        "name": "forecast_bonus",
+                        "title": "6. When do you earn the forecast bonus?",
+                        "validators": [
+                            {
+                                "type": "expression",
+                                "text": "Please check your answer.",
+                                "expression": "{forecast_bonus} = 'When your forecast is within ±1% of the realized return.'"
+                            }
+                        ],
+                        "choices": [
+                            "When your forecast exactly equals the realized return.",
+                            "When your forecast is within ±1% of the realized return.",
+                            "When your forecast is positive.",
+                            "There is no forecast bonus."
+                        ]
+                    },
+                    {
+                        "type": "radiogroup",
+                        "name": "belief_bonus",
+                        "title": "7. When do you earn the belief bonus?",
+                        "validators": [
+                            {
+                                "type": "expression",
+                                "text": "Please check your answer.",
+                                "expression": "{belief_bonus} = 'When your informative/not-informative guess matches the true status of the round.'"
+                            }
+                        ],
+                        "choices": [
+                            "When you always say informative.",
+                            "When your informative/not-informative guess matches the true status of the round.",
+                            "Only when the round is informative.",
+                            "There is no belief bonus."
+                        ]
+                    }
+                ]
             }
-          ],
-          "choices": [
-            "You can always tell which trades come from informed traders.",
-            "You know the percentage of informed traders but not which trades are theirs.",
-            "All traders in the market are informed traders.",
-            "You can see future price movements from the trading data."
-          ]
-        },
-        {
-          "type": "radiogroup",
-          "name": "good_state_prices",
-          "title": "2. In the good state, what happens to stock prices?",
-          "validators": [
-            {
-              "type": "expression",
-              "text": "Please check your answer.",
-              "expression": "{good_state_prices} = 'Prices have an 80% chance of going up and 20% chance of going down.'"
-            }
-          ],
-          "choices": [
-            "Prices always go up.",
-            "Prices have a 50% chance of going up or down.",
-            "Prices have an 80% chance of going up and 20% chance of going down.",
-            "Prices have a 15% chance of going up."
-          ]
-        },
-        // {
-        //   "type": "radiogroup",
-        //   "name": "not_allowed_action",
-        //   "title": "3. Which of these actions is NOT allowed in the trading game?",
-        //   "validators": [
-        //     {
-        //       "type": "expression",
-        //       "text": "Please check your answer.",
-        //       "expression": "{not_allowed_action} = 'Owning two units of stock at once.'"
-        //     }
-        //   ],
-        //   "choices": [
-        //     "Buying when you don't own any stock.",
-        //     "Selling when you own one unit of stock.",
-        //     "Owning two units of stock at once.",
-        //     "Having a negative cash balance."
-        //   ]
-        // },
-        {
-          "type": "radiogroup",
-          "name": "interpretation",
-          "title": "3. The stock is more likely to be in the good state if:",
-          "validators": [
-            {
-              "type": "expression",
-              "text": "Please check your answer.",
-              "expression": "{interpretation} = 'There are more buy (at ask) than sell (at bid) orders.'"
-            }
-          ],
-          "choices": [
-            "There are more sell (at bid) than buy (at ask) orders.",
-            "There are more buy (at ask) than sell (at bid) orders.",
-            "There are more orders overall. ",
-            "There is no relationship between order flow and the state of the stock."
-          ]
-        },
-        {
-          "type": "radiogroup",
-          "name": "informed_traders",
-          "title": "4. How do informed traders behave in the market?",
-          "validators": [
-            {
-              "type": "expression",
-              "text": "Please check your answer.",
-              "expression": "{informed_traders} = 'They buy in good states and sell in bad states.'"
-            }
-          ],
-          "choices": [
-            "They buy in good states and sell in bad states.",
-            "They buy in bad states and sell in good states.",
-            "They trade randomly like noise traders.",
-            "They never trade at all."
-          ]
-        },
-        {
-          "type": "radiogroup",
-          "name": "borrowing_effect",
-          "title": "5. How does borrowing money affect your final payoff?",
-          "validators": [
-            {
-              "type": "expression",
-              "text": "Please check your answer.",
-              "expression": "{borrowing_effect} = 'Any negative balance is subtracted from your end-of-round portfolio value.'"
-            }
-          ],
-          "choices": [
-            "It has no effect.",
-            "You pay interest on borrowed amounts.",
-            "Any negative balance is subtracted from your end-of-round portfolio value.",
-            "Borrowing is not allowed."
-          ]
-        },
-        {
-          "type": "radiogroup",
-          "name": "noise_traders",
-          "title": "6. What happens when noise traders place orders?",
-          "validators": [
-            {
-              "type": "expression",
-              "text": "Please check your answer.",
-              "expression": "{noise_traders} = 'They buy or sell randomly with equal probability.'"
-            }
-          ],
-          "choices": [
-            "They always buy.",
-            "They always sell.",
-            "They buy or sell randomly with equal probability.",
-            "They follow informed traders' actions."
-          ]
-        }
-      ]
+        ],
+        "showPrevButton": false,
+        "showProgressBar": "false",
+        "questionsOnPageMode": "questionPerPage"
     }
-  ],
-  "showPrevButton": false,
-  "showProgressBar": "false",
-  "questionsOnPageMode": "questionPerPage"
-}
 
     const survey = new Survey.Model(surveyJSON);
 

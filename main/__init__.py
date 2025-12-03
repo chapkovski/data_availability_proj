@@ -339,6 +339,7 @@ class BlockIntro(Page):
 class DataFeeDecision(Page):
     form_model = 'player'
     form_fields = ['pay_for_data']
+    instructions = True
 
     @staticmethod
     def is_displayed(player: Player):
@@ -352,6 +353,7 @@ class DataFeeDecision(Page):
 class Trade(Page):
     form_model = 'player'
     form_fields = ['investment_amount', 'return_forecast', 'imbalance_informative']
+    instructions = True
 
     @staticmethod
     def error_message(player: Player, values):
@@ -432,6 +434,7 @@ class Trade(Page):
 
 
 class RoundFeedback(Page):
+    instructions = True
     @staticmethod
     def is_displayed(player: Player):
         # Show after every trading decision

@@ -2,7 +2,8 @@ from os import environ
 
 SESSION_CONFIGS = [
     dict(
-        name='main',
+        name='full_study',
+        display_name='Full Study',
         app_sequence=['intro', 'main', 'post_exp'],
         num_demo_participants=31,
         tick_frequency=8,

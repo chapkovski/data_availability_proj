@@ -250,17 +250,9 @@ class comprehensionQuestions(Page):
     instructions = True
 
 
-class PlatformDescription(Page):
-    instructions = True
-
-
 class selfAssessment(Page):
     form_model = 'player'
     form_fields = ['self_assesment']
-
-
-class wtpPage1(SurveyJSPage):
-    template_name = 'intro/wtpPage.html'
 
 
 page_sequence = [
@@ -268,6 +260,4 @@ page_sequence = [
     Instructions,
     comprehensionQuestions,
     selfAssessment,
-    PlatformDescription,
-    wtpPage1,
 ]
