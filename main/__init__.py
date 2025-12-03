@@ -5,6 +5,12 @@ from pprint import pprint
 import logging
 import itertools
 import random
+from functools import lru_cache
+from pathlib import Path
+try:
+    import yaml
+except ImportError:
+    yaml = None
 from sqlalchemy import Integer, BigInteger, SmallInteger, String, Text, Boolean, Float, Numeric
 
 from sqlalchemy.inspection import inspect
@@ -16,6 +22,56 @@ logger = logging.getLogger(__name__)
 doc = """
 Zoican, Khapko, Chapkovski: data availability and insider information experiment
 """
+
+
+ROUND_SEEDS = {
+    1: 22,
+    2: 33,
+    3: 49,
+    4: 58,
+    5: 60,
+    6: 101,
+    7: 154,
+    8: 174,
+    9: 190,
+    10: 260,
+    11: 320,
+    12: 334,
+    13: 418,
+    14: 429,
+}
+
+
+ROUND_SERIES_PATH = Path(__file__).resolve().parent.parent / "data" / "round_series.yml"
+
+
+@lru_cache(maxsize=1)
+def load_round_series():
+    """Load round series data from YAML once per process."""
+    if yaml is None:
+        logger.warning("PyYAML not installed; round series data unavailable.")
+        return {}
+    if not ROUND_SERIES_PATH.exists():
+        logger.warning(f"Round series file not found at {ROUND_SERIES_PATH}")
+        return {}
+    with ROUND_SERIES_PATH.open() as f:
+        try:
+            data = yaml.safe_load(f) or {}
+        except Exception as e:
+            logger.error(f"Failed to load round series YAML: {e}")
+            return {}
+    rounds = data.get("rounds", [])
+    by_round = {entry.get("round_number"): entry for entry in rounds if "round_number" in entry}
+    return by_round
+
+
+def get_chart_filename(round_number: int, has_access: bool) -> str | None:
+    """Return the chart filename for the given round and access status."""
+    seed = ROUND_SEEDS.get(round_number)
+    if seed is None:
+        return None
+    access_flag = "access" if has_access else "noaccess"
+    return f"round_{round_number:02d}_{access_flag}_seed_{seed}.png"
 
 
 def process_survey_data(player, survey_results):
@@ -125,6 +181,9 @@ class SurveyJSPage(Page):
 
 
 def creating_session(subsession):
+    # Load round series once and store in session vars for easy access
+    if subsession.round_number == 1 and 'round_series_by_round' not in subsession.session.vars:
+        subsession.session.vars['round_series_by_round'] = load_round_series()
     subsession.training = subsession.round_number == 1
     if subsession.round_number == 1:
         condition_cycle = itertools.cycle(C.CONDITION_PATTERN)
@@ -198,6 +257,13 @@ class Player(BasePlayer):
     insiders = models.FloatField()
     arrival_rate = models.FloatField()
     round_type = models.StringField()
+    investment_amount = models.FloatField(min=0, max=100, label="Amount to invest (E$)")
+    return_forecast = models.FloatField(min=-100, max=100, label="Forecast for next return (%)")
+    imbalance_informative = models.BooleanField(label="Do you think order-flow imbalance predicts the next return?")
+    # Optional placeholders for realized outcomes; can be populated by upstream process if available
+    realized_return = models.FloatField(blank=True)
+    imbalance_was_informative = models.BooleanField(blank=True)
+    round_payoff = models.CurrencyField(blank=True)
 
     # WTP Certainty field
     certainty = models.IntegerField()
@@ -284,10 +350,61 @@ class DataFeeDecision(Page):
 
 
 class Trade(Page):
-    """Placeholder trading page (intentionally empty for this version)."""
+    form_model = 'player'
+    form_fields = ['investment_amount', 'return_forecast', 'imbalance_informative']
+
+    @staticmethod
+    def error_message(player: Player, values):
+        # Enforce that investment is within endowment (E$100)
+        if values.get('investment_amount') is not None and (values['investment_amount'] < 0 or values['investment_amount'] > 100):
+            return "Investment must be between 0 and 100 E$."
+
+    @staticmethod
+    def before_next_page(player: Player, timeout_happened):
+        training_round = player.round_number <= 2
+        series_by_round = player.session.vars.get('round_series_by_round', {})
+        round_data = series_by_round.get(player.round_number, {}) if isinstance(series_by_round, dict) else {}
+
+        realized_return = round_data.get('next_return')
+        informative_flag = round_data.get('imbalance_informative')
+        player.realized_return = realized_return
+        player.imbalance_was_informative = informative_flag
+
+        data_fee = 4 if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
+        brokerage_fee = 4 if player.round_type == 'brokerage_fee' else 0
+        fee_total = data_fee + brokerage_fee
+
+        endowment = 100
+        invest = player.investment_amount or 0
+        invest = max(0, min(invest, endowment))
+        cash = endowment - invest
+
+        if realized_return is None:
+            wealth = endowment  # fallback if no data
+        else:
+            wealth = cash + invest * (1 + realized_return / 100)
+
+        belief_bonus = 0
+        if informative_flag is not None and player.imbalance_informative is not None:
+            belief_bonus = 1 if bool(player.imbalance_informative) == bool(informative_flag) else 0
+
+        forecast_bonus = 0
+        if realized_return is not None and player.return_forecast is not None:
+            if abs(player.return_forecast - realized_return) <= 1:
+                forecast_bonus = 1
+
+        payoff_val = wealth - fee_total + belief_bonus + forecast_bonus
+        if training_round:
+            payoff_val = 0
+
+        player.round_payoff = cu(payoff_val)
+        player.payoff = player.round_payoff
 
     @staticmethod
     def vars_for_template(player: Player):
+        has_access = bool(player.data_available)
+        chart_filename = get_chart_filename(player.round_number, has_access)
+        chart_path = f'paths/{chart_filename}' if chart_filename else None
         block_index = None
         block_rule = 'training'
         if player.round_number > 2:
@@ -299,11 +416,80 @@ class Trade(Page):
             block_order = []
         current_block_name = block_order[block_index - 1] if block_index and block_order else block_rule
         return dict(
+            chart_path=chart_path,
+            chart_filename=chart_filename,
+            has_access=has_access,
+            training_round=player.round_number <= 2,
+            had_choice=player.condition == 'treatment' and player.round_type == 'optional_data_fee',
+            paid_for_data=player.pay_for_data if player.round_type == 'optional_data_fee' else None,
             condition=player.condition,
             round_type=player.round_type,
             block_index=block_index,
             block_rule=current_block_name,
             data_available=player.data_available,
+            round_to_display=player.round_number if player.round_number <= 2 else player.round_number - 2,
+        )
+
+
+class RoundFeedback(Page):
+    @staticmethod
+    def is_displayed(player: Player):
+        # Show after every trading decision
+        return True
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        has_access = bool(player.data_available)
+        training_round = player.round_number <= 2
+        data_fee = 4 if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
+        brokerage_fee = 4 if player.round_type == 'brokerage_fee' else 0
+        fee_total = data_fee + brokerage_fee
+
+        forecast_within_band = None
+        if player.realized_return is not None and player.return_forecast is not None:
+            forecast_within_band = abs(player.return_forecast - player.realized_return) <= 1
+        realized_return_present = player.realized_return is not None
+        imbalance_present = player.imbalance_was_informative is not None
+        forecast_checked = forecast_within_band is not None
+        imbalance_label = None
+        forecast_label = None
+        if imbalance_present:
+            imbalance_label = "Yes" if player.imbalance_was_informative else "No"
+        if forecast_checked:
+            forecast_label = "Yes" if forecast_within_band else "No"
+        belief_bonus_display = None
+        if imbalance_present and player.imbalance_informative is not None:
+            belief_bonus_display = 1 if bool(player.imbalance_informative) == bool(player.imbalance_was_informative) else 0
+        forecast_bonus_display = None
+        if forecast_checked:
+            forecast_bonus_display = 1 if forecast_within_band else 0
+        belief_bonus_present = belief_bonus_display is not None
+        forecast_bonus_present = forecast_bonus_display is not None
+        round_to_display = player.round_number if training_round else player.round_number - 2
+
+        return dict(
+            training_round=training_round,
+            investment_amount=player.investment_amount,
+            imbalance_informative=player.imbalance_informative,
+            return_forecast=player.return_forecast,
+            realized_return=player.realized_return,
+            imbalance_was_informative=player.imbalance_was_informative,
+            round_payoff=player.round_payoff,
+            data_fee=data_fee,
+            brokerage_fee=brokerage_fee,
+            fee_total=fee_total,
+            has_access=has_access,
+            forecast_within_band=forecast_within_band,
+            realized_return_present=realized_return_present,
+            imbalance_present=imbalance_present,
+            forecast_checked=forecast_checked,
+            imbalance_label=imbalance_label,
+            forecast_label=forecast_label,
+            belief_bonus_display=belief_bonus_display,
+            forecast_bonus_display=forecast_bonus_display,
+            belief_bonus_present=belief_bonus_present,
+            forecast_bonus_present=forecast_bonus_present,
+            round_to_display=round_to_display,
         )
 
 
@@ -315,6 +501,7 @@ page_sequence = [
     BlockIntro,
     DataFeeDecision,
     Trade,
+    RoundFeedback,
 ]
 
 

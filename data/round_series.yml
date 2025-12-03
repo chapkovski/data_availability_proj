@@ -1,0 +1,49 @@
+# Minimal prototype data; replace with real values.
+# Each entry needs:
+# - round_number: 1-14
+# - next_return: realized next return (%)
+# - imbalance_informative: whether imbalance predicts returns (approx 50/50 across non-training rounds)
+
+rounds:
+  - round_number: 1
+    next_return: 5
+    imbalance_informative: false
+  - round_number: 2
+    next_return: -3
+    imbalance_informative: false
+  - round_number: 3
+    next_return: 12
+    imbalance_informative: true
+  - round_number: 4
+    next_return: 8
+    imbalance_informative: false
+  - round_number: 5
+    next_return: 25
+    imbalance_informative: true
+  - round_number: 6
+    next_return: -7
+    imbalance_informative: false
+  - round_number: 7
+    next_return: 15
+    imbalance_informative: true
+  - round_number: 8
+    next_return: 0
+    imbalance_informative: false
+  - round_number: 9
+    next_return: 34
+    imbalance_informative: true
+  - round_number: 10
+    next_return: -9
+    imbalance_informative: false
+  - round_number: 11
+    next_return: 18
+    imbalance_informative: true
+  - round_number: 12
+    next_return: 4
+    imbalance_informative: false
+  - round_number: 13
+    next_return: 27
+    imbalance_informative: true
+  - round_number: 14
+    next_return: -5
+    imbalance_informative: false

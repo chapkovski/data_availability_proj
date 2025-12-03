@@ -1,0 +1,81 @@
+{% extends "otree/Page.html" %}
+{% load otree %}
+
+{{ block title }}
+{% if training_round %}
+Training round {{ round_to_display }} results
+{% else %}
+Round {{ round_to_display }} results
+{% endif %}
+{% endblock }}
+
+{{ block content }}
+<div class="container mt-4">
+    {% if training_round %}
+    <div class="alert alert-info">Training round: outcomes do not count toward payment.</div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-light"><strong>Your inputs</strong></div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Investment:</strong> {{ investment_amount }} E$</p>
+                    <p class="mb-1">
+                        <strong>Belief on imbalance:</strong>
+                        {% if imbalance_informative %}Informative{% else %}Not informative{% endif %}
+                    </p>
+                    <p class="mb-1"><strong>Return forecast:</strong> {{ return_forecast }}%</p>
+                    <p class="mb-1">
+                        <strong>Data access:</strong>
+                        {{ has_access  }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-light"><strong>Outcome</strong></div>
+                <div class="card-body">
+                    <p class="mb-1">
+                        <strong>Realized return:</strong>
+                        {% if realized_return_present %}{{ realized_return }}%{% else %}Pending{% endif %}
+                    </p>
+                    <p class="mb-1">
+                        <strong>Imbalance truly informative?</strong>
+                        {% if imbalance_present %}{{ imbalance_label }}{% else %}Pending{% endif %}
+                    </p>
+                    <p class="mb-1">
+                        <strong>Forecast within ±1%?</strong>
+                        {% if forecast_checked %}{{ forecast_label }}{% else %}Pending{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-light"><strong>Fees & payoff</strong></div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Data fee:</strong> E${{ data_fee }}</p>
+                    <p class="mb-1"><strong>Brokerage fee:</strong> E${{ brokerage_fee }}</p>
+                    <p class="mb-3"><strong>Total fees:</strong> E${{ fee_total }}</p>
+                    <p class="mb-1"><strong>Belief bonus:</strong>
+                        {% if belief_bonus_present %}E${{ belief_bonus_display }}{% else %}Pending{% endif %}
+                    </p>
+                    <p class="mb-3"><strong>Forecast bonus:</strong>
+                        {% if forecast_bonus_present %}E${{ forecast_bonus_display }}{% else %}Pending{% endif %}
+                    </p>
+                    <p class="mb-1">
+                        <strong>Round payoff:</strong>
+                        {% if round_payoff %}{{ round_payoff }}{% else %}Pending{% endif %}
+                    </p>
+                    <p class="text-muted small mb-0">Final payment draws one paid round at random; training rounds excluded.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ next_button }}
+{{ endblock }}
