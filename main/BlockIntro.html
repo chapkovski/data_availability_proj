@@ -1,9 +1,9 @@
 {% extends "main/Page.html" %}
 {% load otree %}
 
-{{ block title }}Block {{ block_index }} starting{{ endblock }}
+{% block title %}Block {{ block_index }} starting{% endblock %}
 
-{{ block content }}
+{% block content %}
 <div class="container mt-4">
     {% if progress %}
     <div class="progress mb-3" style="height: 10px;">
@@ -27,4 +27,4 @@
     </div>
 </div>
 {{ next_button }}
-{{ endblock }}
+{% endblock %}

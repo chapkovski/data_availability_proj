@@ -1,7 +1,7 @@
 {% extends "main/Page.html" %}
 {% load otree %}
 
-{{ block title }}
+{% block title %}
 {% if training_round %}
 Training round {{ round_to_display }} results
 {% else %}
@@ -9,7 +9,7 @@ Round {{ round_to_display }} results
 {% endif %}
 {% endblock }}
 
-{{ block content }}
+{% block content %}
 <div class="container mt-4">
     {% if training_round %}
     <div class="alert alert-info">Training round: outcomes do not count toward payment.</div>
@@ -78,4 +78,4 @@ Round {{ round_to_display }} results
     </div>
 </div>
 {{ next_button }}
-{{ endblock }}
+{% endblock %}

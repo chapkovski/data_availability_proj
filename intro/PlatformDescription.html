@@ -1,7 +1,7 @@
-{{ block title }}
+{% block title %}
 Platform overview
-{{ endblock }}
-{{ block content }}
+{% endblock %}
+{% block content %}
 {{ if player.user_agent_is_mobile }}
     <img src="{% static 'global/mobile_description.png' %}" alt="platform description" width="300" class="my-3">
 {{ else }}
@@ -14,4 +14,4 @@ Platform overview
 
 {{ next_button }}
 
-{{ endblock }}
+{% endblock %}

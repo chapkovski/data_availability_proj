@@ -1,14 +1,14 @@
 {% extends "main/Page.html" %}
 {% load otree static %}
 
-{{ block title }}
+{% block title %}
 {% if training_round %}
 Training round {{ round_to_display }}
 {% else %}
 Round {{ round_to_display }}
 {% endif %}
 {% endblock %}
-{{ block content }}
+{% block content %}
 <div class="container mt-4">
     <div class="row g-4">
         <div class="col-lg-4">
@@ -100,4 +100,4 @@ Round {{ round_to_display }}
     </div>
 </div>
 {{ next_button }}
-{{ endblock }}
+{% endblock %}

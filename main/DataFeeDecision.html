@@ -1,9 +1,9 @@
 {% extends "main/Page.html" %}
 {% load otree %}
 
-{{ block title }}Data Access Choice{% endblock %}
+{% block title %}Data Access Choice{% endblock %}
 
-{{ block content }}
+{% block content %}
 <div class="container mt-4">
     <div class="card">
         <div class="card-body">
@@ -14,4 +14,4 @@
     </div>
 </div>
 {{ next_button }}
-{{ endblock }}
+{% endblock %}
