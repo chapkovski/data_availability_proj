@@ -1,13 +1,7 @@
 {% extends "main/Page.html" %}
 {% load otree static %}
 
-{% block title %}
-{% if training_round %}
-Training round {{ round_to_display }}
-{% else %}
-Round {{ round_to_display }}
-{% endif %}
-{% endblock %}
+{% block title %}{% endblock %}
 {% block content %}
 <div class="container mt-4">
     <div class="row g-4">
@@ -17,7 +11,7 @@ Round {{ round_to_display }}
                     <strong>Round summary</strong>
                 </div>
                 <div class="card-body">
-                    <p class="mb-1"><strong>Round:</strong> {{ player.round_number }}</p>
+                    <p class="mb-1"><strong>Round:</strong> {{ round_to_display }}</p>
                     <p class="mb-1"><strong>Condition:</strong> {{ condition }}</p>
                     <p class="mb-1"><strong>Round type:</strong> {{ round_type }}</p>
                     {% if block_index %}
@@ -25,48 +19,17 @@ Round {{ round_to_display }}
                     {% else %}
                         <p class="mb-1"><strong>Block:</strong> training phase</p>
                     {% endif %}
-                    <p class="mb-3">
-                        <strong>Data access:</strong>
-                        <span class="fw-bold text-{{ has_access}}">
-                            {{ has_access }}
-                        </span>
-                    </p>
-                    {% if training_round %}
-                        <div class="alert alert-info mb-0">
-                            Training round: data is shown automatically.
-                        </div>
-                    {% elif had_choice %}
-                        {% if paid_for_data %}
-                            <div class="alert alert-success mb-0">
-                                You chose to pay for data this round, so the enhanced chart is shown.
-                            </div>
-                        {% else %}
-                            <div class="alert alert-warning mb-0">
-                                You declined to pay for data this round, so only the no-access view is shown.
-                            </div>
-                        {% endif %}
-                    {% else %}
-                        <div class="alert alert-secondary mb-0">
-                            Data availability is predetermined for this block.
-                        </div>
-                    {% endif %}
                 </div>
             </div>
         </div>
         <div class="col-lg-8">
             <div class="card h-100">
                 <div class="card-header bg-primary text-white">
-                    Round {{ player.round_number }} market path
+                    Market data
                 </div>
                 <div class="card-body text-center">
                     {% if chart_path %}
-                        <p class="text-muted">
-                            {% if has_access %}
-                                Access view (with market data feed)
-                            {% else %}
-                                No-access view (price only)
-                            {% endif %}
-                        </p>
+                        <p class="text-muted">Below is the realization of returns (and order flow imbalance) over a trading day. You are now at 4:30pm.</p>
                         <img src="{% static chart_path %}" alt="Round {{ player.round_number }} chart" class="img-fluid rounded border">
                     {% else %}
                         <div class="alert alert-danger">

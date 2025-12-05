@@ -12,7 +12,7 @@ Round {{ round_to_display }} results
 {% block content %}
 <div class="container mt-4">
     {% if training_round %}
-    <div class="alert alert-info">Training round: outcomes do not count toward payment.</div>
+    <div class="alert alert-warning">Training round: outcomes do not count toward payment.</div>
     {% endif %}
 
     <div class="row g-4">
@@ -26,10 +26,6 @@ Round {{ round_to_display }} results
                         {% if imbalance_informative %}Informative{% else %}Not informative{% endif %}
                     </p>
                     <p class="mb-1"><strong>Return forecast:</strong> {{ return_forecast }}%</p>
-                    <p class="mb-1">
-                        <strong>Data access:</strong>
-                        {{ has_access  }}
-                    </p>
                 </div>
             </div>
         </div>
@@ -40,15 +36,15 @@ Round {{ round_to_display }} results
                 <div class="card-body">
                     <p class="mb-1">
                         <strong>Realized return:</strong>
-                        {% if realized_return_present %}{{ realized_return }}%{% else %}Pending{% endif %}
+                        {{ realized_return }} 
                     </p>
                     <p class="mb-1">
                         <strong>Imbalance truly informative?</strong>
-                        {% if imbalance_present %}{{ imbalance_label }}{% else %}Pending{% endif %}
+                        {{ imbalance_label }}
                     </p>
                     <p class="mb-1">
                         <strong>Forecast within ±1%?</strong>
-                        {% if forecast_checked %}{{ forecast_label }}{% else %}Pending{% endif %}
+                        {{ forecast_label }}
                     </p>
                 </div>
             </div>
@@ -62,14 +58,14 @@ Round {{ round_to_display }} results
                     <p class="mb-1"><strong>Brokerage fee:</strong> E${{ brokerage_fee }}</p>
                     <p class="mb-3"><strong>Total fees:</strong> E${{ fee_total }}</p>
                     <p class="mb-1"><strong>Belief bonus:</strong>
-                        {% if belief_bonus_present %}E${{ belief_bonus_display }}{% else %}Pending{% endif %}
+                        E${{ belief_bonus_display }}
                     </p>
                     <p class="mb-3"><strong>Forecast bonus:</strong>
-                        {% if forecast_bonus_present %}E${{ forecast_bonus_display }}{% else %}Pending{% endif %}
+                        E${{ forecast_bonus_display }}
                     </p>
                     <p class="mb-1">
                         <strong>Round payoff:</strong>
-                        {% if round_payoff %}{{ round_payoff }}{% else %}Pending{% endif %}
+                        {{ round_payoff }}
                     </p>
                     <p class="text-muted small mb-0">Final payment draws one paid round at random; training rounds excluded.</p>
                 </div>
