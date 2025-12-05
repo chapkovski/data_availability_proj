@@ -389,6 +389,8 @@ class Trade(Page):
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
+        print('WE ARE IN PAYOFF CALCULATION!!!!')
+        print('*'*20)
         training_round = player.round_number <= 2
         series_by_round = player.session.vars.get('round_series_by_round', {})
         round_data = series_by_round.get(player.round_number, {}) if isinstance(series_by_round, dict) else {}
