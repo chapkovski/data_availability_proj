@@ -155,6 +155,8 @@ class Page(oTreePage):
         r['pay_for_correct_real'] = pay_for_correct * exchange_rate
         r['fee_amount'] = self.session.config.get('fee_amount', 4)
         r['endowment'] = self.session.config.get('endowment', 100)
+        r['belief_bonus_amount'] = self.session.config.get('belief_bonus_amount', 1)
+        r['forecast_bonus_amount'] = self.session.config.get('forecast_bonus_amount', 1)
         return r
 
 
@@ -418,12 +420,12 @@ class Trade(Page):
 
         belief_bonus = 0
         if informative_flag is not None and player.imbalance_informative is not None:
-            belief_bonus = 1 if bool(player.imbalance_informative) == bool(informative_flag) else 0
+            belief_bonus = player.session.config.get('belief_bonus_amount', 1) if bool(player.imbalance_informative) == bool(informative_flag) else 0
 
         forecast_bonus = 0
         if realized_return is not None and player.return_forecast is not None:
             if abs(player.return_forecast - realized_return) <= 1:
-                forecast_bonus = 1
+                forecast_bonus = player.session.config.get('forecast_bonus_amount', 1)
 
         payoff_val = wealth - fee_total + belief_bonus + forecast_bonus
         if training_round:
@@ -501,8 +503,8 @@ class RoundFeedback(Page):
         forecast_within_band = abs(return_forecast - realized_return) <= 1
         imbalance_label = "Yes" if imbalance_was_informative else "No"
         forecast_label = "Yes" if forecast_within_band else "No"
-        belief_bonus_display = 1 if bool(imbalance_informative) == bool(imbalance_was_informative) else 0
-        forecast_bonus_display = 1 if forecast_within_band else 0
+        belief_bonus_display = player.session.config.get('belief_bonus_amount', 1) if bool(imbalance_informative) == bool(imbalance_was_informative) else 0
+        forecast_bonus_display = player.session.config.get('forecast_bonus_amount', 1) if forecast_within_band else 0
         round_to_display = player.round_number if training_round else player.round_number - 2
 
         return dict(

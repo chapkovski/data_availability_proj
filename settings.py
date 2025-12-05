@@ -6,44 +6,29 @@ SESSION_CONFIGS = [
         display_name='Full Study',
         app_sequence=['intro', 'main', 'post_exp'],
         num_demo_participants=31,
-        tick_frequency=8,
-        midday_quiz_tick=20,
+
         fee_per_correct_answer=30,
-        premium_message="You do not have access to Premium data.",
-        neutral_message="You do not have access to data.",
         for_prolific=True
     ),
     dict(
         name='intro_only',
         app_sequence=['intro'],
         num_demo_participants=31,
-        tick_frequency=8,
-        midday_quiz_tick=20,
         fee_per_correct_answer=30,
-        premium_message="You do not have access to Premium data.",
-        neutral_message="You do not have access to data.",
         for_prolific=True
     ),
     dict(
         name='post_only',
         app_sequence=['post_exp'],
         num_demo_participants=31,
-        tick_frequency=8,
-        midday_quiz_tick=20,
         fee_per_correct_answer=30,
-        premium_message="You do not have access to Premium data.",
-        neutral_message="You do not have access to data.",
         for_prolific=True
     ),
     dict(
         name='main_only',
         app_sequence=['main'],
         num_demo_participants=31,
-        tick_frequency=8,
-        midday_quiz_tick=20,
         fee_per_correct_answer=30,
-        premium_message="You do not have access to Premium data.",
-        neutral_message="You do not have access to data.",
         for_prolific=True
     ),
 ]
@@ -66,6 +51,8 @@ SESSION_CONFIG_DEFAULTS = dict(
     prolific_no_id_code='NO_ID',
     fee_amount=4,
     endowment=100,
+    belief_bonus_amount=1,
+    forecast_bonus_amount=1,
 )
 
 PARTICIPANT_FIELDS = []

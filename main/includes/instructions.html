@@ -19,8 +19,8 @@
   <h3>Payoffs</h3>
   <ul>
     <li>Daily wealth = cash + invested amount × (1 + next return) − applicable fees.</li>
-    <li>Belief bonus: E$1 if your informative/not-informative guess is correct.</li>
-    <li>Forecast bonus: E$1 if your forecast is within ±1% of the realized return.</li>
+    <li>Belief bonus: E${{ belief_bonus_amount }} if your informative/not-informative guess is correct.</li>
+    <li>Forecast bonus: E${{ forecast_bonus_amount }} if your forecast is within ±1% of the realized return.</li>
     <li>One paid day is selected at random for the investment component; bonuses accumulate across paid days. Training days do not pay.</li>
   </ul>
 
