@@ -3,9 +3,12 @@ from otree.api import Page as oTreePage
 import json
 from pprint import pprint
 import logging
+from pathlib import Path
+from functools import lru_cache
 from sqlalchemy import Integer, BigInteger, SmallInteger, String, Text, Boolean, Float, Numeric
 from sqlalchemy.inspection import inspect
 from user_agents import parse
+import yaml
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -13,6 +16,33 @@ logger = logging.getLogger(__name__)
 doc = """
 Introductory, consent, and round-1-only pages.
 """
+
+SURVEY_PATH = Path(__file__).resolve().parent.parent / "data" / "comprehension_questions.yml"
+
+
+def _format_placeholders(obj, context):
+    if isinstance(obj, dict):
+        return {k: _format_placeholders(v, context) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_format_placeholders(v, context) for v in obj]
+    if isinstance(obj, str):
+        try:
+            return obj.format_map(context)
+        except Exception:
+            return obj
+    return obj
+
+
+@lru_cache(maxsize=None)
+def load_comprehension_survey(fee_amount):
+    if yaml is None:
+        raise RuntimeError("PyYAML is required to load comprehension survey.")
+    if not SURVEY_PATH.exists():
+        raise FileNotFoundError(f"Comprehension survey file not found at {SURVEY_PATH}")
+    with SURVEY_PATH.open() as f:
+        data = yaml.safe_load(f) or {}
+    context = {"fee": fee_amount}
+    return _format_placeholders(data, context)
 
 
 def process_survey_data(player, survey_results):
@@ -250,6 +280,13 @@ class Instructions(Page):
 
 class comprehensionQuestions(Page):
     instructions = True
+    @staticmethod
+    def js_vars(player: Player):
+        fee_amount = player.session.config.get('fee_amount', 4)
+        survey = load_comprehension_survey(fee_amount)
+        return dict(
+            survey_json=survey
+        )
 
 
 class selfAssessment(Page):

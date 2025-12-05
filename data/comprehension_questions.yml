@@ -1,0 +1,82 @@
+requiredText: ""
+showPageTitles: false
+title: Investment Game Comprehension Quiz
+showQuestionNumbers: off
+completeText: Next
+showCompletedPage: false
+completedHtml: "<h4>Congratulations! You answered all questions correctly.</h4>"
+pages:
+  - name: page1
+    elements:
+      - type: radiogroup
+        name: data_fee_block
+        title: "1. In a data-fee block, what is true?"
+        validators:
+          - type: expression
+            text: "Please check your answer."
+            expression: "{data_fee_block} = 'You may pay E${fee} to see order flow data; otherwise, you can only see returns.'"
+        choices:
+          - "You always see the order flow data."
+          - "You may pay E${fee} to see order flow data; otherwise, you can only see returns."
+          - "You cannot trade in data-fee blocks."
+          - "Order flow data is always hidden in data-fee blocks."
+      - type: radiogroup
+        name: brokerage_fee_block
+        title: "2. In a brokerage-fee block, what is true?"
+        validators:
+          - type: expression
+            text: "Please check your answer."
+            expression: "{brokerage_fee_block} = 'An automatic E${fee} platform fee is charged each day; order flow data is always shown.'"
+        choices:
+          - "No fees are charged and data is hidden."
+          - "An automatic E${fee} platform fee is charged each day; order flow data is always shown."
+          - "You must opt in each day to pay E${fee} or skip order flow data."
+          - "Fees only apply in training days."
+      - type: radiogroup
+        name: informativeness
+        title: "3. Is the buy/sell order flow imbalance always useful for predicting the next stock return?"
+        validators:
+          - type: expression
+            text: "Please check your answer."
+            expression: "{informativeness} = 'It is informative in some days and uninformative in others.'"
+        choices:
+          - "Yes, it is always informative."
+          - "No, it is never informative."
+          - "It is informative in some days and uninformative in others."
+          - "It depends on your investment choice."
+      - type: radiogroup
+        name: forecast
+        title: "4. When do you earn the forecast bonus?"
+        validators:
+          - type: expression
+            text: "Please check your answer."
+            expression: "{forecast} = 'When it is within ±1% of the realized stock return.'"
+        choices:
+          - "When it is exactly equal to the realized stock return."
+          - "When it is within ±1% of the realized stock return."
+          - "When it is within ±5% of the realized stock return."
+          - "When it is equal to the average stock return of 15%."
+      - type: radiogroup
+        name: endowment
+        title: "5. What happens to the portion of your endowment that you do not invest in the stock?"
+        validators:
+          - type: expression
+            text: "Please check your answer."
+            expression: "{endowment} = 'It remains in cash and stays unchanged.'"
+        choices:
+          - "It earns interest."
+          - "It is lost."
+          - "It remains in cash and stays unchanged."
+          - "It is automatically invested for you."
+      - type: radiogroup
+        name: paid_rounds
+        title: "6. How is the portfolio return paid?"
+        validators:
+          - type: expression
+            text: "Please check your answer."
+            expression: "{paid_rounds} = 'One paid day is randomly selected; bonuses accumulate across paid days.'"
+        choices:
+          - "All 12 paid days are paid in full."
+          - "One paid day is randomly selected; bonuses accumulate across paid days."
+          - "Only the last day is paid."
+          - "Only training days are paid."
