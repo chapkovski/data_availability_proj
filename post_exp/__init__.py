@@ -139,6 +139,7 @@ class Group(BaseGroup):
 class Player(BasePlayer):
     payable_round = models.IntegerField()
     payoff_for_trade = models.CurrencyField()
+    hl_switch_point = models.IntegerField(min=1, max=10, label="Row where you switch to Option B")
 
     # Literacy Quiz Fields
     savings_interest = models.StringField()
@@ -182,6 +183,32 @@ class Player(BasePlayer):
     difficulty = models.LongStringField(label='Did you encounter any difficulty throughout the experiment?', default='')
     open_comment = models.LongStringField(
         label='We value your feedback on the usability of this platform. Please share any technical issues, glitches, bugs, or suggestions for improvement to help us enhance your experience.')
+
+class HoltLaury(Page):
+    form_model = 'player'
+    form_fields = ['hl_switch_point']
+    instructions = False
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        expected_diffs = [1.17, 0.83, 0.50, 0.16, -0.18, -0.51, -0.85, -1.18, -1.52, -1.85]
+        rows = []
+        for i in range(1, 11):
+            rows.append(
+                dict(
+                    number=i,
+                    a_high=f"{i}/10",
+                    a_low=f"{10 - i}/10",
+                    b_high=f"{i}/10",
+                    b_low=f"{10 - i}/10",
+                    expected_diff=f"{expected_diffs[i-1]:.2f}",
+                )
+            )
+        return dict(rows=rows)
 
 
 class literacyQuiz(SurveyJSPage):
@@ -261,6 +288,7 @@ class FinalForProlific(Page):
 
 
 page_sequence = [
+    HoltLaury,
     literacyQuiz,
     Demographics,
     Payoff,
