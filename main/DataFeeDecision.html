@@ -7,9 +7,18 @@
 <div class="container mt-4">
     <div class="card">
         <div class="card-body">
-            <p>This round is in a data-fee block. You may pay E$4 to see the data for this round.</p>
-            <p><strong>Do you want to pay E$4 for data this round?</strong></p>
-            {{ form.pay_for_data }}
+            {% if player.round_type == 'optional_data_fee' %}
+                <p>This round is in a data-fee block. You may pay E${{ fee_amount }} to see the data for this round.</p>
+                <p><strong>Do you want to pay E${{ fee_amount }} for data this round?</strong></p>
+                {{ form.pay_for_data }}
+            {% else %}
+                <p>To access the trading platform this round, a brokerage fee of E${{ fee_amount }} will be automatically deducted from your E${{ endowment }} endowment at the end of the round.</p>
+                <div class="form-check">
+                    <label class="form-check-label">
+                        {{ form.ack_brokerage_fee }} I understand and accept this brokerage fee.
+                    </label>
+                </div>
+            {% endif %}
         </div>
     </div>
 </div>

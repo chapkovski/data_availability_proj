@@ -255,11 +255,12 @@ class Player(BasePlayer):
     payable_round = models.IntegerField()
     data_available = models.BooleanField()
     pay_for_data = models.BooleanField()
+    ack_brokerage_fee = models.BooleanField(widget=widgets.CheckboxInput, label="")
     framing = models.StringField()
     insiders = models.FloatField()
     arrival_rate = models.FloatField()
     round_type = models.StringField()
-    investment_amount = models.FloatField(min=0, max=100, label="Amount to invest (E$)")
+    investment_amount = models.FloatField(min=0, label="Amount to invest (E$)")
     return_forecast = models.FloatField(min=-100, max=100, label="Forecast for next return (%)")
     imbalance_informative = models.BooleanField(label="Do you think order-flow imbalance predicts the next return?")
     # Optional placeholders for realized outcomes; can be populated by upstream process if available
@@ -340,41 +341,50 @@ class BlockIntro(Page):
 
 class DataFeeDecision(Page):
     form_model = 'player'
-    form_fields = ['pay_for_data']
     instructions = True
 
     @staticmethod
+    def get_form_fields(player: Player):
+        training_round = player.round_number <= 2
+        if player.round_type == 'optional_data_fee':
+            return ['pay_for_data']
+        if training_round or player.round_type == 'brokerage_fee':
+            return ['ack_brokerage_fee']
+        return []
+
+    @staticmethod
     def is_displayed(player: Player):
-        return player.condition == 'treatment' and player.round_type == 'optional_data_fee'
+        return bool(DataFeeDecision.get_form_fields(player))
+
+    @staticmethod
+    def error_message(player: Player, values):
+        training_round = player.round_number <= 2
+        if (training_round or player.round_type == 'brokerage_fee') and not values.get('ack_brokerage_fee'):
+            return "Please confirm you understand the brokerage fee for this round."
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
-        player.data_available = bool(player.pay_for_data)
+        if player.round_type == 'optional_data_fee':
+            player.data_available = bool(player.pay_for_data)
+        else:
+            player.data_available = True
+
+
+def investment_amount_max(player):
+    endowment = player.session.config.get('endowment', 100)
+    fee_amount = player.session.config.get('fee_amount', 4)
+    fee_paid = (
+        player.round_number <= 2
+        or player.round_type == 'brokerage_fee'
+        or (player.round_type == 'optional_data_fee' and player.pay_for_data)
+    )
+    return (endowment - fee_amount) if fee_paid else endowment
 
 
 class Trade(Page):
     form_model = 'player'
     form_fields = ['investment_amount', 'return_forecast', 'imbalance_informative']
     instructions = True
-
-    @staticmethod
-    def error_message(player: Player, values):
-        # Enforce that investment is within endowment (E$100)
-        invest = values.get('investment_amount')
-        if invest is None:
-            return
-
-        endowment = player.session.config.get('endowment', 100)
-        fee_amount = player.session.config.get('fee_amount', 4)
-        fee_paid = (
-            player.round_number <= 2
-            or player.round_type == 'brokerage_fee'
-            or (player.round_type == 'optional_data_fee' and player.pay_for_data)
-        )
-        max_invest = (endowment - fee_amount) if fee_paid else endowment
-
-        if invest < 0 or invest > max_invest:
-            return f"Investment must be between 0 and {max_invest} E$ in this round."
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
@@ -478,9 +488,8 @@ class RoundFeedback(Page):
         training_round = player.round_number <= 2
         fee_amount = player.session.config.get('fee_amount', 4)
         data_fee = fee_amount if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
-        brokerage_fee = fee_amount if player.round_type == 'brokerage_fee' else 0
-        training_fee = fee_amount if training_round else 0
-        fee_total = data_fee + brokerage_fee + training_fee
+        brokerage_fee = fee_amount if (training_round or player.round_type == 'brokerage_fee') else 0
+        fee_total = data_fee + brokerage_fee
 
         realized_return = player.field_maybe_none('realized_return')
         return_forecast = player.field_maybe_none('return_forecast')
@@ -535,6 +544,7 @@ class RoundFeedback(Page):
             forecast_bonus_present=forecast_bonus_present,
             round_to_display=round_to_display,
             endowment=player.session.config.get('endowment', 100),
+            round_type=player.round_type,
         )
 
 
@@ -548,44 +558,3 @@ page_sequence = [
     Trade,
     RoundFeedback,
 ]
-
-
-def custom_export(players):
-    # Define the headers for the CSV export
-    yield [
-        'session',
-        'participant',
-        'round_number',
-        'tick_number',
-        'timestamp',
-        'message',
-        'price',
-        'order_type',
-        'order_price',
-        'shares',
-        'cash',
-        'sender',
-    ]
-
-    # Fetch all Event objects
-    events = Event.filter()
-    for event in events:
-        player = event.sender
-        participant = player.participant
-        session = player.session
-
-        # Yield the event data as a list
-        yield [
-            session.code,
-            participant.code,
-            event.round_number,
-            event.tick_number,
-            event.timestamp,
-            event.message,
-            event.price,
-            event.order_type,  # New field
-            event.order_price,  # New field
-            event.shares,  # New field
-            event.cash,  # New field
-            player.id_in_group,  # Replace with the appropriate identifier for the player
-        ]
