@@ -1,11 +1,13 @@
 {% extends "main/Page.html" %}
 {% load otree %}
 
-{% if player.round_type == 'optional_data_fee' %}
-    {% block title %}Purchase Order Flow Imbalance Data{% endblock %}
-{% else %}
-    {% block title %}Pay Brokerage Fee{% endblock %}
-{% endif %}
+{% block title %}
+    {% if player.round_type == 'optional_data_fee' %}
+        Purchase Order Flow Imbalance Data
+    {% else %}
+        Pay Brokerage Fee
+    {% endif %}
+{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
