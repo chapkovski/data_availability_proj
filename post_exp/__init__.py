@@ -4,12 +4,16 @@ import pandas as pd
 import json
 from pprint import pprint
 import logging
+from pathlib import Path
+from functools import lru_cache
 from sqlalchemy import Integer, BigInteger, SmallInteger, String, Text, Boolean, Float, Numeric
 from sqlalchemy.inspection import inspect
 from starlette.responses import RedirectResponse
+import yaml
 
 country_file_path = './data/countries.csv'
 country_df = pd.read_csv(country_file_path)
+holt_laury_path = Path(__file__).resolve().parent.parent / "data" / "holt_laury.yml"
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -17,6 +21,20 @@ logger = logging.getLogger(__name__)
 doc = """
 Post-experimental pages including literacy, demographics, and payout.
 """
+
+
+@lru_cache(maxsize=1)
+def load_holt_laury_rows():
+    if yaml is None:
+        raise RuntimeError("PyYAML is required for Holt-Laury configuration.")
+    if not holt_laury_path.exists():
+        raise FileNotFoundError(f"Holt-Laury YAML not found at {holt_laury_path}")
+    with holt_laury_path.open() as f:
+        data = yaml.safe_load(f) or {}
+    rows = data.get("rows", [])
+    if not rows:
+        raise RuntimeError("Holt-Laury YAML missing 'rows' entries.")
+    return rows
 
 
 def process_survey_data(player, survey_results):
@@ -195,19 +213,7 @@ class HoltLaury(Page):
 
     @staticmethod
     def vars_for_template(player: Player):
-        expected_diffs = [1.17, 0.83, 0.50, 0.16, -0.18, -0.51, -0.85, -1.18, -1.52, -1.85]
-        rows = []
-        for i in range(1, 11):
-            rows.append(
-                dict(
-                    number=i,
-                    a_high=f"{i}/10",
-                    a_low=f"{10 - i}/10",
-                    b_high=f"{i}/10",
-                    b_low=f"{10 - i}/10",
-                    expected_diff=f"{expected_diffs[i-1]:.2f}",
-                )
-            )
+        rows = load_holt_laury_rows()
         return dict(rows=rows)
 
 
