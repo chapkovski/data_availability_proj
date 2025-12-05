@@ -7,10 +7,9 @@ import itertools
 import random
 from functools import lru_cache
 from pathlib import Path
-try:
-    import yaml
-except ImportError:
-    yaml = None
+
+import yaml
+ 
 from sqlalchemy import Integer, BigInteger, SmallInteger, String, Text, Boolean, Float, Numeric
 
 from sqlalchemy.inspection import inspect
@@ -49,17 +48,14 @@ ROUND_SERIES_PATH = Path(__file__).resolve().parent.parent / "data" / "round_ser
 def load_round_series():
     """Load round series data from YAML once per process."""
     if yaml is None:
-        logger.warning("PyYAML not installed; round series data unavailable.")
-        return {}
+        raise RuntimeError("PyYAML is required to load round series data.")
     if not ROUND_SERIES_PATH.exists():
-        logger.warning(f"Round series file not found at {ROUND_SERIES_PATH}")
-        return {}
+        raise FileNotFoundError(f"Round series file not found at {ROUND_SERIES_PATH}")
     with ROUND_SERIES_PATH.open() as f:
         try:
             data = yaml.safe_load(f) or {}
         except Exception as e:
-            logger.error(f"Failed to load round series YAML: {e}")
-            return {}
+            raise RuntimeError(f"Failed to load round series YAML: {e}") from e
     rounds = data.get("rounds", [])
     by_round = {entry.get("round_number"): entry for entry in rounds if "round_number" in entry}
     return by_round
