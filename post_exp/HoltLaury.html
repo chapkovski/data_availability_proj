@@ -101,6 +101,17 @@
                     deep: true,
                     immediate: true,
                 }
+            },
+            mounted() {
+                const form = document.querySelector('form');
+                if (form) {
+                    form.addEventListener('submit', (e) => {
+                        if (this.hasInconsistency) {
+                            e.preventDefault();
+                            alert('Please make one consistent switch from A to B (or never switch) and answer every row.');
+                        }
+                    });
+                }
             }
         }).mount('#hl-app');
     })();
