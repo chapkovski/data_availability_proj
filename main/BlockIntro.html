@@ -12,15 +12,15 @@
     {% endif %}
     <div class="alert alert-info" role="alert">
         {% if block_index %}
-            <p class="mb-2"><strong>Next block ({{ block_index }} of 3) starts now.</strong> Each block has 4 paid rounds.</p>
+            <p class="mb-2"><strong>Next block ({{ block_index }} of 3) starts now.</strong> Each block consists of 4 trading days.</p>
             {% if block_rule == 'optional_data_fee' %}
-                <p class="mb-1">Data-fee block: each round you may pay E$4 to see order-flow data. If you skip the fee, you see the price-only view.</p>
+                <p class="mb-1">Data-fee block: each trading day you may pay E$4 to see order flow imbalance data. If you skip the fee, you will only see return data.</p>
             {% elif block_rule == 'brokerage_fee' %}
-                <p class="mb-1">Brokerage-fee block: an automatic E$4 platform fee each round, and you always see the order-flow data.</p>
+                <p class="mb-1">Brokerage-fee block: each trading day you will pay an automatic E$4 brokerage fee. You will always see the order flow imbalance data.</p>
             {% else %}
                 <p class="mb-1">Block rule: {{ block_rule }}.</p>
             {% endif %}
-            <p class="mb-0 text-muted">Order-flow data is informative in about half of the rounds. One paid round will be randomly selected for payment at the end.</p>
+            <p class="mb-0 text-muted">Order flow data can be used to predict future reutns in about half of the trading days, and is not informative in the other trading days. </p>
         {% else %}
             <p>Next block is starting. Click continue when you are ready.</p>
         {% endif %}
