@@ -387,8 +387,9 @@ class Trade(Page):
     form_fields = ['investment_amount', 'return_forecast', 'imbalance_informative']
     instructions = True
 
-    @staticmethod
-    def before_next_page(player: Player, timeout_happened):
+    
+    def before_next_page(player, timeout_happened):
+        # player=self.player
         print('WE ARE IN PAYOFF CALCULATION!!!!')
         print('*'*20)
         training_round = player.round_number <= 2
