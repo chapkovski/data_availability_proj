@@ -6,6 +6,7 @@
 {% block content %}
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <script id="hl-rows" type="application/json">{{ rows|json }}</script>
+<script id="hl-payoffs" type="application/json">{{ payoffs|json }}</script>
 <div class="container mt-4" id="hl-app">
     <div class="card shadow-sm">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
@@ -31,13 +32,13 @@
                         <tr v-for="row in rows" :key="row.number">
                             <td class="fw-semibold">[[ row.number ]]</td>
                             <td>
-                                <div class="small text-muted mb-1">[[ row.a_high ]] of $2.00, [[ row.a_low ]] of $1.60</div>
+                                <div class="small text-muted mb-1">[[ row.high_prob ]] of $[[ payoffs.option_a_high ]] / [[ row.low_prob ]] of $[[ payoffs.option_a_low ]]</div>
                                 <div class="form-check d-inline-flex justify-content-center">
                                     <input class="form-check-input" type="radio" :name="'row-'+row.number" value="A" v-model="selections[row.number - 1]">
                                 </div>
                             </td>
                             <td>
-                                <div class="small text-muted mb-1">[[ row.b_high ]] of $3.85, [[ row.b_low ]] of $0.10</div>
+                                <div class="small text-muted mb-1">[[ row.high_prob ]] of $[[ payoffs.option_b_high ]] / [[ row.low_prob ]] of $[[ payoffs.option_b_low ]]</div>
                                 <div class="form-check d-inline-flex justify-content-center">
                                     <input class="form-check-input" type="radio" :name="'row-'+row.number" value="B" v-model="selections[row.number - 1]">
                                 </div>
@@ -63,12 +64,14 @@
 <script>
     (function() {
         const rows = JSON.parse(document.getElementById('hl-rows').textContent);
+        const payoffs = JSON.parse(document.getElementById('hl-payoffs').textContent);
         const { createApp } = Vue;
         createApp({
             delimiters: ['[[', ']]'],
             data() {
                 return {
                     rows,
+                    payoffs,
                     selections: Array(rows.length).fill(null),
                 };
             },

@@ -32,9 +32,10 @@ def load_holt_laury_rows():
     with holt_laury_path.open() as f:
         data = yaml.safe_load(f) or {}
     rows = data.get("rows", [])
+    payoffs = data.get("payoffs", {})
     if not rows:
         raise RuntimeError("Holt-Laury YAML missing 'rows' entries.")
-    return rows
+    return rows, payoffs
 
 
 def process_survey_data(player, survey_results):
@@ -213,8 +214,8 @@ class HoltLaury(Page):
 
     @staticmethod
     def vars_for_template(player: Player):
-        rows = load_holt_laury_rows()
-        return dict(rows=rows)
+        rows, payoffs = load_holt_laury_rows()
+        return dict(rows=rows, payoffs=payoffs)
 
 
 class literacyQuiz(SurveyJSPage):
