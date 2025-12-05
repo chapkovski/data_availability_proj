@@ -14,10 +14,11 @@ pages:
         validators:
           - type: expression
             text: "Please check your answer."
-            expression: "{data_fee_block} = 'You may pay E${fee} to see order flow data; otherwise, you can only see returns.'"
+            expression: "{data_fee_block} = 'correct_datafee'"
         choices:
           - "You always see the order flow data."
-          - "You may pay E${fee} to see order flow data; otherwise, you can only see returns."
+          - value: correct_datafee
+            text: "You may pay E${fee} to see order flow data; otherwise, you can only see returns."
           - "You cannot trade in data-fee blocks."
           - "Order flow data is always hidden in data-fee blocks."
       - type: radiogroup
@@ -26,10 +27,11 @@ pages:
         validators:
           - type: expression
             text: "Please check your answer."
-            expression: "{brokerage_fee_block} = 'An automatic E${fee} platform fee is charged each day; order flow data is always shown.'"
+            expression: "{brokerage_fee_block} = 'correct_brokerfee'"
         choices:
           - "No fees are charged and data is hidden."
-          - "An automatic E${fee} platform fee is charged each day; order flow data is always shown."
+          - value: correct_brokerfee
+            text: "An automatic E${fee} platform fee is charged each day; order flow data is always shown."
           - "You must opt in each day to pay E${fee} or skip order flow data."
           - "Fees only apply in training days."
       - type: radiogroup
