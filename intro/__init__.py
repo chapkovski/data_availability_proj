@@ -83,6 +83,8 @@ class Page(oTreePage):
         exchange_rate = self.session.config.get('real_world_currency_per_point', 1)
         pay_for_correct = self.session.config.get('fee_per_correct_answer', 1)
         r['pay_for_correct_real'] = pay_for_correct * exchange_rate
+        r['fee_amount'] = self.session.config.get('fee_amount', 4)
+        r['endowment'] = self.session.config.get('endowment', 100)
         return r
 
 

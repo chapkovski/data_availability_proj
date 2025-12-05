@@ -12,6 +12,12 @@
                 </div>
                 <div class="card-body">
                     <p class="mb-1"><strong>Round:</strong> {{ round_to_display }}</p>
+                    <p class="mb-1"><strong>Endowment:</strong> E${{ endowment }}</p>
+                    {% if fee_paid %}
+                        <p class="mb-1"><strong>Fee paid:</strong> E${{ fee_amount }}</p>
+                    {% else %}
+                        <p class="mb-1"><strong>Fee paid:</strong> E$0</p>
+                    {% endif %}
                     <p class="mb-1"><strong>Condition:</strong> {{ condition }}</p>
                     <p class="mb-1"><strong>Round type:</strong> {{ round_type }}</p>
                     {% if block_index %}
@@ -44,10 +50,12 @@
         <div class="col-lg-6">
             <div class="card">
                 <div class="card-header bg-light">
-                    Your decisions (E$100 endowment)
+                    Your decisions (E${{ endowment }} endowment)
                 </div>
                 <div class="card-body">
-                    <p class="text-muted">Choose how much to invest, state if the imbalance predicts the next return, and provide your return forecast.</p>
+                    <p class="text-muted">
+                        Choose how much to invest (max E${{ max_invest }} this round), state if the imbalance predicts the next return, and provide your return forecast.
+                    </p>
                     <div class="mb-3">
                         {{ formfield 'investment_amount' }}
                     </div>

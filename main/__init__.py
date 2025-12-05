@@ -157,6 +157,8 @@ class Page(oTreePage):
         exchange_rate = self.session.config.get('real_world_currency_per_point', 1)
         pay_for_correct = self.session.config.get('fee_per_correct_answer', 1)
         r['pay_for_correct_real'] = pay_for_correct * exchange_rate
+        r['fee_amount'] = self.session.config.get('fee_amount', 4)
+        r['endowment'] = self.session.config.get('endowment', 100)
         return r
 
 
@@ -358,8 +360,21 @@ class Trade(Page):
     @staticmethod
     def error_message(player: Player, values):
         # Enforce that investment is within endowment (E$100)
-        if values.get('investment_amount') is not None and (values['investment_amount'] < 0 or values['investment_amount'] > 100):
-            return "Investment must be between 0 and 100 E$."
+        invest = values.get('investment_amount')
+        if invest is None:
+            return
+
+        endowment = player.session.config.get('endowment', 100)
+        fee_amount = player.session.config.get('fee_amount', 4)
+        fee_paid = (
+            player.round_number <= 2
+            or player.round_type == 'brokerage_fee'
+            or (player.round_type == 'optional_data_fee' and player.pay_for_data)
+        )
+        max_invest = (endowment - fee_amount) if fee_paid else endowment
+
+        if invest < 0 or invest > max_invest:
+            return f"Investment must be between 0 and {max_invest} E$ in this round."
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
@@ -372,13 +387,18 @@ class Trade(Page):
         player.realized_return = realized_return
         player.imbalance_was_informative = informative_flag
 
-        data_fee = 4 if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
-        brokerage_fee = 4 if player.round_type == 'brokerage_fee' else 0
-        fee_total = data_fee + brokerage_fee
+        fee_amount = player.session.config.get('fee_amount', 4)
+        endowment = player.session.config.get('endowment', 100)
 
-        endowment = 100
+        data_fee = fee_amount if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
+        brokerage_fee = fee_amount if player.round_type == 'brokerage_fee' else 0
+        training_fee = fee_amount if training_round else 0
+        fee_total = data_fee + brokerage_fee + training_fee
+
+        fee_paid = fee_total > 0
+        max_invest = (endowment - fee_amount) if fee_paid else endowment
         invest = player.investment_amount or 0
-        invest = max(0, min(invest, endowment))
+        invest = max(0, min(invest, max_invest))
         cash = endowment - invest
 
         if realized_return is None:
@@ -417,6 +437,14 @@ class Trade(Page):
         except json.JSONDecodeError:
             block_order = []
         current_block_name = block_order[block_index - 1] if block_index and block_order else block_rule
+        fee_paid = (
+            player.round_number <= 2
+            or player.round_type == 'brokerage_fee'
+            or (player.round_type == 'optional_data_fee' and player.pay_for_data)
+        )
+        fee_amount = player.session.config.get('fee_amount', 4)
+        endowment = player.session.config.get('endowment', 100)
+        max_invest = (endowment - fee_amount) if fee_paid else endowment
         return dict(
             chart_path=chart_path,
             chart_filename=chart_filename,
@@ -430,6 +458,10 @@ class Trade(Page):
             block_rule=current_block_name,
             data_available=player.data_available,
             round_to_display=player.round_number if player.round_number <= 2 else player.round_number - 2,
+            max_invest=max_invest,
+            fee_paid=fee_paid,
+            fee_amount=fee_amount,
+            endowment=endowment,
         )
 
 
@@ -444,9 +476,11 @@ class RoundFeedback(Page):
     def vars_for_template(player: Player):
         has_access = bool(player.data_available)
         training_round = player.round_number <= 2
-        data_fee = 4 if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
-        brokerage_fee = 4 if player.round_type == 'brokerage_fee' else 0
-        fee_total = data_fee + brokerage_fee
+        fee_amount = player.session.config.get('fee_amount', 4)
+        data_fee = fee_amount if player.round_type == 'optional_data_fee' and player.pay_for_data else 0
+        brokerage_fee = fee_amount if player.round_type == 'brokerage_fee' else 0
+        training_fee = fee_amount if training_round else 0
+        fee_total = data_fee + brokerage_fee + training_fee
 
         realized_return = player.field_maybe_none('realized_return')
         return_forecast = player.field_maybe_none('return_forecast')
@@ -500,6 +534,7 @@ class RoundFeedback(Page):
             belief_bonus_present=belief_bonus_present,
             forecast_bonus_present=forecast_bonus_present,
             round_to_display=round_to_display,
+            endowment=player.session.config.get('endowment', 100),
         )
 
 

@@ -63,7 +63,9 @@ SESSION_CONFIG_DEFAULTS = dict(
     real_world_currency_per_point=0.003, participation_fee=0.00, doc="",
     prolific_base_return_url='https://app.prolific.com/submissions/complete?cc=',
     prolific_return_code=environ.get('PROLIFIC_RETURN_CODE', 'CTYQNJ0K'),
-    prolific_no_id_code='NO_ID'
+    prolific_no_id_code='NO_ID',
+    fee_amount=4,
+    endowment=100,
 )
 
 PARTICIPANT_FIELDS = []
