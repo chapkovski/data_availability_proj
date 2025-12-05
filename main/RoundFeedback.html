@@ -3,9 +3,9 @@
 
 {% block title %}
 {% if training_round %}
-Training round {{ round_to_display }} results
+Training day {{ round_to_display }} results
 {% else %}
-Round {{ round_to_display }} results
+Day {{ round_to_display }} results
 {% endif %}
 {% endblock }}
 
@@ -74,6 +74,7 @@ Round {{ round_to_display }} results
             </div>
         </div>
     </div>
+    <div class="mt-3">{{ next_button }}</div>
 </div>
-{{ next_button }}
+
 {% endblock %}

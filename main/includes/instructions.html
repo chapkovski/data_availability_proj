@@ -1,10 +1,10 @@
 <div id="instruction_container">
   <h2>Investment Game Instructions</h2>
-  <p>You will complete 14 rounds: 2 training (not paid), then 12 paid rounds. Paid rounds come in 3 blocks of 4; each block is either <strong>Data fee</strong> or <strong>Brokerage fee</strong>. Order-flow imbalance is informative in about half the rounds.</p>
+  <p>You will complete 14 days: 2 training (not paid), then 12 paid days. Paid days come in 3 blocks of 4; each block is either <strong>Data fee</strong> or <strong>Brokerage fee</strong>. Order-flow imbalance is informative in about half the days.</p>
 
-  <h3>Your task each round</h3>
+  <h3>Your task each day</h3>
   <ol>
-    <li>Endowment: E$100.</li>
+    <li>Endowment: E${{ endowment }}.</li>
     <li>Choose how much to invest in the stock (no leverage or shorting).</li>
     <li>State whether you think order-flow imbalance is informative.</li>
     <li>Enter your forecast for the next return (%).</li>
@@ -12,17 +12,17 @@
 
   <h3>Data and fees</h3>
   <ul>
-    <li><strong>Data fee block:</strong> You may pay E$4 to see order-flow data; otherwise you see price-only.</li>
-    <li><strong>Brokerage fee block:</strong> Automatic E$4 platform fee each round; data is always shown.</li>
+    <li><strong>Data fee block:</strong> You may pay E${{ fee_amount }} to see order-flow data; otherwise you see price-only.</li>
+    <li><strong>Brokerage fee block:</strong> Automatic E${{ fee_amount }} platform fee each day; data is always shown.</li>
   </ul>
 
   <h3>Payoffs</h3>
   <ul>
-    <li>Round wealth = cash + invested amount × (1 + next return) − applicable fees.</li>
+    <li>Daily wealth = cash + invested amount × (1 + next return) − applicable fees.</li>
     <li>Belief bonus: E$1 if your informative/not-informative guess is correct.</li>
     <li>Forecast bonus: E$1 if your forecast is within ±1% of the realized return.</li>
-    <li>One paid round is selected at random for the investment component; bonuses accumulate across paid rounds. Training rounds do not pay.</li>
+    <li>One paid day is selected at random for the investment component; bonuses accumulate across paid days. Training days do not pay.</li>
   </ul>
 
-  <p>After each round you will see feedback showing the realized return, whether imbalance was informative, any bonuses, fees, and the round payoff.</p>
+  <p>After each day you will see feedback showing the realized return, whether imbalance was informative, any bonuses, fees, and the day payoff.</p>
 </div>

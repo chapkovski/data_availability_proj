@@ -8,11 +8,11 @@
     <div class="card">
         <div class="card-body">
             {% if player.round_type == 'optional_data_fee' %}
-                <p>This round is in a data-fee block. You may pay E${{ fee_amount }} to see the data for this round.</p>
-                <p><strong>Do you want to pay E${{ fee_amount }} for data this round?</strong></p>
+                <p>This day is in a data-fee block. You may pay E${{ fee_amount }} to see the data for this day.</p>
+                <p><strong>Do you want to pay E${{ fee_amount }} for data this day?</strong></p>
                 {{ form.pay_for_data }}
             {% else %}
-                <p>To access the trading platform this round, a brokerage fee of E${{ fee_amount }} will be automatically deducted from your E${{ endowment }} endowment at the end of the round.</p>
+                <p>To access the trading platform this day, a brokerage fee of E${{ fee_amount }} will be automatically deducted from your E${{ endowment }} endowment at the end of the day.</p>
                 <div class="form-check">
                     <label class="form-check-label">
                         {{ form.ack_brokerage_fee }} I understand and accept this brokerage fee.
@@ -21,6 +21,7 @@
             {% endif %}
         </div>
     </div>
+     <div class="mt-3">{{ next_button }}</div>
 </div>
-{{ next_button }}
+
 {% endblock %}

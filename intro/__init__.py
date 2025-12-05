@@ -176,7 +176,7 @@ class Player(BasePlayer):
         choices=[
             ('a', "It has no effect."),
             ('b', "You pay interest on borrowed amounts."),
-            ('c', "Any negative balance is subtracted from your end-of-round portfolio value."),
+            ('c', "Any negative balance is subtracted from your end-of-day portfolio value."),
             ('d', "Borrowing is not allowed."),
         ],
     )

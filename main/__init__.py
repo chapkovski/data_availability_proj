@@ -262,7 +262,8 @@ class Player(BasePlayer):
     round_type = models.StringField()
     investment_amount = models.FloatField(min=0, label="Amount to invest (E$)")
     return_forecast = models.FloatField(min=-100, max=100, label="Forecast for next return (%)")
-    imbalance_informative = models.BooleanField(label="Do you think order-flow imbalance predicts the next return?")
+    imbalance_informative = models.BooleanField(label="Do you think order-flow imbalance predicts the next return?",
+                                                widget=widgets.RadioSelectHorizontal)
     # Optional placeholders for realized outcomes; can be populated by upstream process if available
     realized_return = models.FloatField(blank=True)
     imbalance_was_informative = models.BooleanField(blank=True)
