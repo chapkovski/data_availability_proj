@@ -1,3 +1,4 @@
+import random
 from otree.api import Currency as cu, SubmissionMustFail, Bot, Submission
 from . import *
 
@@ -9,7 +10,7 @@ class PlayerBot(Bot):
             yield BlockIntro
 
         # Data access choice / acknowledgement
-        pay_for_data = (self.round_number % 2 == 0)
+        pay_for_data = random.choice([True, False])
         if self.player.round_type == 'optional_data_fee':
             yield DataFeeDecision, dict(pay_for_data=pay_for_data)
         else:
@@ -24,16 +25,16 @@ class PlayerBot(Bot):
         fee_amount = self.session.config.get('fee_amount', 4)
         endowment = self.session.config.get('endowment', 100)
         max_invest = (endowment - fee_amount) if fee_paid else endowment
-        invest = min(max_invest, 40 + self.round_number)
+        invest = random.randint(0, int(max_invest))
 
         form_data = dict(
             investment_amount=invest,
-            return_forecast=10,
+            return_forecast=random.randint(-20, 20),
         )
         # Imbalance question is shown when data is available
         show_imbalance = fee_paid
         if show_imbalance:
-            form_data['imbalance_informative'] = True
+            form_data['imbalance_informative'] = random.choice([True, False])
         yield Trade, form_data
 
         # Feedback page has no form
