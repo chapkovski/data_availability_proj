@@ -77,11 +77,13 @@
                         {{ formfield 'investment_amount' }}
                     </div>
                 </div>
-                <div class="col-lg-4">
-                    <div class="form-group">
-                        {{ formfield 'imbalance_informative' }}
+                {% if show_imbalance_question %}
+                    <div class="col-lg-4">
+                        <div class="form-group">
+                            {{ formfield 'imbalance_informative' }}
+                        </div>
                     </div>
-                </div>
+                {% endif %}
                 <div class="col-lg-4">
                     <div class="form-group">
                         {{ formfield 'return_forecast' }}

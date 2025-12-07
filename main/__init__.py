@@ -385,6 +385,19 @@ class Trade(Page):
     form_fields = ['investment_amount', 'return_forecast', 'imbalance_informative']
     instructions = True
 
+    @staticmethod
+    def get_form_fields(player: Player):
+        fields = ['investment_amount', 'return_forecast']
+        # Only ask imbalance belief if data is shown (training, brokerage, or paid access)
+        show_imbalance = (
+            player.round_number <= 2
+            or player.round_type == 'brokerage_fee'
+            or (player.round_type == 'optional_data_fee' and player.pay_for_data)
+        )
+        if show_imbalance:
+            fields.append('imbalance_informative')
+        return fields
+
     
     def before_next_page(player, timeout_happened):
         # player=self.player
@@ -419,12 +432,14 @@ class Trade(Page):
             wealth = cash + invest * (1 + realized_return / 100)
 
         belief_bonus = 0
-        if informative_flag is not None and player.imbalance_informative is not None:
-            belief_bonus = player.session.config.get('belief_bonus_amount', 1) if bool(player.imbalance_informative) == bool(informative_flag) else 0
+        player_guess = player.field_maybe_none('imbalance_informative')
+        if informative_flag is not None and player_guess is not None:
+            belief_bonus = player.session.config.get('belief_bonus_amount', 1) if bool(player_guess) == bool(informative_flag) else 0
 
         forecast_bonus = 0
-        if realized_return is not None and player.return_forecast is not None:
-            if abs(player.return_forecast - realized_return) <= 1:
+        player_forecast = player.field_maybe_none('return_forecast')
+        if realized_return is not None and player_forecast is not None:
+            if abs(player_forecast - realized_return) <= 1:
                 forecast_bonus = player.session.config.get('forecast_bonus_amount', 1)
 
         payoff_val = wealth - fee_total + belief_bonus + forecast_bonus
@@ -457,6 +472,7 @@ class Trade(Page):
         fee_amount = player.session.config.get('fee_amount', 4)
         endowment = player.session.config.get('endowment', 100)
         max_invest = (endowment - fee_amount) if fee_paid else endowment
+        show_imbalance_question = fee_paid or (player.round_type == 'optional_data_fee' and player.pay_for_data)
         return dict(
             chart_path=chart_path,
             chart_filename=chart_filename,
@@ -474,6 +490,7 @@ class Trade(Page):
             fee_paid=fee_paid,
             fee_amount=fee_amount,
             endowment=endowment,
+            show_imbalance_question=show_imbalance_question,
         )
 
 
@@ -493,17 +510,17 @@ class RoundFeedback(Page):
         brokerage_fee = fee_amount if (training_round or player.round_type == 'brokerage_fee') else 0
         fee_total = data_fee + brokerage_fee
 
-        realized_return = player.realized_return
-        return_forecast = player.return_forecast
-        imbalance_was_informative = player.imbalance_was_informative
-        imbalance_informative = player.imbalance_informative
-        investment_amount = player.investment_amount
-        round_payoff = player.round_payoff
+        realized_return = player.field_maybe_none('realized_return')
+        return_forecast = player.field_maybe_none('return_forecast')
+        imbalance_was_informative = player.field_maybe_none('imbalance_was_informative')
+        imbalance_informative = player.field_maybe_none('imbalance_informative')
+        investment_amount = player.field_maybe_none('investment_amount')
+        round_payoff = player.field_maybe_none('round_payoff')
 
-        forecast_within_band = abs(return_forecast - realized_return) <= 1
+        forecast_within_band = abs(return_forecast - realized_return) <= 1 if (realized_return is not None and return_forecast is not None) else None
         imbalance_label = "Yes" if imbalance_was_informative else "No"
         forecast_label = "Yes" if forecast_within_band else "No"
-        belief_bonus_display = player.session.config.get('belief_bonus_amount', 1) if bool(imbalance_informative) == bool(imbalance_was_informative) else 0
+        belief_bonus_display = player.session.config.get('belief_bonus_amount', 1) if (imbalance_was_informative is not None and imbalance_informative is not None and bool(imbalance_informative) == bool(imbalance_was_informative)) else 0
         forecast_bonus_display = player.session.config.get('forecast_bonus_amount', 1) if forecast_within_band else 0
         round_to_display = player.round_number if training_round else player.round_number - 2
 
