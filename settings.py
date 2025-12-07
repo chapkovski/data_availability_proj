@@ -49,6 +49,7 @@ SESSION_CONFIG_DEFAULTS = dict(
     belief_bonus_amount=1,
     forecast_bonus_amount=1,
     fee_per_correct_answer=30,
+    use_browser_bots=True
 )
 
 PARTICIPANT_FIELDS = []

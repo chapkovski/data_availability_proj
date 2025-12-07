@@ -9,22 +9,29 @@ class PlayerBot(Bot):
             yield BlockIntro
 
         # Data access choice / acknowledgement
+        pay_for_data = (self.round_number % 2 == 0)
         if self.player.round_type == 'optional_data_fee':
-            yield DataFeeDecision, dict(pay_for_data=True)
+            yield DataFeeDecision, dict(pay_for_data=pay_for_data)
         else:
             yield DataFeeDecision, dict(ack_brokerage_fee=True)
 
         # Trading decision
+        fee_paid = (
+            self.round_number <= 2
+            or self.player.round_type == 'brokerage_fee'
+            or (self.player.round_type == 'optional_data_fee' and pay_for_data)
+        )
+        fee_amount = self.session.config.get('fee_amount', 4)
+        endowment = self.session.config.get('endowment', 100)
+        max_invest = (endowment - fee_amount) if fee_paid else endowment
+        invest = min(max_invest, 40 + self.round_number)
+
         form_data = dict(
-            investment_amount=50,
+            investment_amount=invest,
             return_forecast=10,
         )
         # Imbalance question is shown when data is available
-        show_imbalance = (
-            self.round_number <= 2
-            or self.player.round_type == 'brokerage_fee'
-            or (self.player.round_type == 'optional_data_fee' and self.player.pay_for_data)
-        )
+        show_imbalance = fee_paid
         if show_imbalance:
             form_data['imbalance_informative'] = True
         yield Trade, form_data
