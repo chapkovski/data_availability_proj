@@ -41,10 +41,27 @@ class PlayerBot(Bot):
             check_html=False,
         )
 
-        # Demographics (send empty payload)
+        # Demographics (randomized survey payload)
+        demo_payload = {
+            "gender": random.choice(["Male", "Female", "Other"]),
+            "age": random.randint(18, 70),
+            "nationality": random.choice(["USA", "Canada", "Other"]),
+            "education": random.choice(["High school", "College", "Graduate"]),
+            "study_major": random.choice(["Economics", "Finance", "Other"]),
+            "course_financial": random.choice([True, False]),
+            "experiment_before": random.choice([True, False]),
+            "trading_experience": random.choice([True, False]),
+            "online_trading_experience": random.choice([True, False]),
+            "trading_frequency": random.choice(["Daily", "Weekly", "Monthly"]),
+            "portfolio_frequency": random.choice(["Daily", "Weekly", "Monthly"]),
+            "asset_class": random.choice(["Stocks", "Bonds", "Crypto"]),
+            "use_leverage": random.choice([True, False]),
+            "purpose": "Test purpose text",
+            "difficulty": "No issues",
+        }
         yield Submission(
             Demographics,
-            dict(surveyResults=json.dumps({})),
+            dict(surveyResults=json.dumps(demo_payload)),
             check_html=False,
         )
 
