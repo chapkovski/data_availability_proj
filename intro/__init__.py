@@ -231,24 +231,6 @@ class Player(BasePlayer):
     )
 
     # WTP Certainty field
-    certainty = models.IntegerField()
-
-    # WTP Individual price fields
-    wtp_price_10 = models.StringField()
-    wtp_price_25 = models.StringField()
-    wtp_price_50 = models.StringField()
-    wtp_price_75 = models.StringField()
-    wtp_price_100 = models.StringField()
-    wtp_price_150 = models.StringField()
-    wtp_price_200 = models.StringField()
-    wtp_price_250 = models.StringField()
-    wtp_price_300 = models.StringField()
-    wtp_price_400 = models.StringField()
-    wtp_price_500 = models.StringField()
-
-    wtp_prices = models.LongStringField(blank=True)
-
-
 class Consent(Page):
     form_model = 'player'
     form_fields = ['consent']

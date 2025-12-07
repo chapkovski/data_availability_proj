@@ -218,9 +218,6 @@ def creating_session(subsession):
         p.session_name = ''
         p.condition = participant.vars.get('condition', 'control')
         p.payable_round = participant.vars.get('payable_round', 3)
-        p.framing = ''
-        p.insiders = 0
-        p.arrival_rate = 0
         p.round_type = round_types[subsession.round_number - 1] if round_types else 'training'
         p.data_available = visibility[subsession.round_number - 1] if visibility else False
         p.trade_payoff = cu(0)
@@ -248,16 +245,11 @@ class Player(BasePlayer):
     condition = models.StringField()
     block_order = models.LongStringField(blank=True)
     trade_payoff = models.CurrencyField()
-    stock_probability = models.IntegerField()
-    confidence_rating = models.IntegerField()
 
     payable_round = models.IntegerField()
     data_available = models.BooleanField()
     pay_for_data = models.BooleanField()
     ack_brokerage_fee = models.BooleanField(widget=widgets.CheckboxInput, label="")
-    framing = models.StringField()
-    insiders = models.FloatField()
-    arrival_rate = models.FloatField()
     round_type = models.StringField()
     investment_amount = models.FloatField(min=0, label="Amount to invest (E$)")
     return_forecast = models.FloatField(min=-100, max=100, label="Forecast for next return (%)")
@@ -269,7 +261,6 @@ class Player(BasePlayer):
     round_payoff = models.CurrencyField(blank=True)
 
     # WTP Certainty field
-    certainty = models.IntegerField()
     # Self-assessment field
     self_assesment = models.IntegerField(
         label='On a scale from zero to ten, where zero is not at all knowledgeable about personal finance and ten is very knowledgeable about personal finance, what number would you be on the scale?',
@@ -277,29 +268,6 @@ class Player(BasePlayer):
         widget=widgets.RadioSelect
 
     )
-
-    # WTP Individual price fields
-    wtp_price_10 = models.StringField()
-    wtp_price_25 = models.StringField()
-    wtp_price_50 = models.StringField()
-    wtp_price_75 = models.StringField()
-    wtp_price_100 = models.StringField()
-    wtp_price_150 = models.StringField()
-    wtp_price_200 = models.StringField()
-    wtp_price_250 = models.StringField()
-    wtp_price_300 = models.StringField()
-    wtp_price_400 = models.StringField()
-    wtp_price_500 = models.StringField()
-
-    # WTP DUMP:
-    wtp_prices = models.LongStringField(blank=True)
-
-    # NASA TLX Fields
-    effort = models.IntegerField()
-    frustration = models.IntegerField()
-    mental_demand = models.IntegerField()
-    performance = models.IntegerField()
-    temporal_demand = models.IntegerField()
 
 class Event(ExtraModel):
     sender = models.Link(Player)

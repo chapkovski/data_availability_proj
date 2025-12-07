@@ -1,9 +1,10 @@
 import json
 import csv
+import random
 from pathlib import Path
 
 from otree.api import Currency as cu, Submission, Bot
-from . import * 
+from . import *
 
 
 QUIZ_ANSWERS = Path(__file__).resolve().parent.parent / "data" / "fin_quiz_answers.csv"
@@ -25,13 +26,18 @@ class PlayerBot(Bot):
         self.participant.vars.setdefault('payable_round', 5)
 
         # Holt-Laury choice
-        yield Submission(HoltLaury, dict(hl_switch_point=5), check_html=False)
+        hl_choice = random.randint(1, 10)
+        yield Submission(HoltLaury, dict(hl_switch_point=hl_choice), check_html=False)
 
         # Literacy quiz with correct answers to exercise payoff calc
         quiz_answers = load_quiz_answers()
+        randomized_answers = {
+            key: (val if random.choice([True, False]) else "Incorrect")
+            for key, val in quiz_answers.items()
+        }
         yield Submission(
             literacyQuiz,
-            dict(surveyResults=json.dumps(quiz_answers)),
+            dict(surveyResults=json.dumps(randomized_answers)),
             check_html=False,
         )
 
@@ -43,6 +49,6 @@ class PlayerBot(Bot):
         )
 
         # Payoff page: verify aggregation
-        # yield Payoff
-        # total = self.participant.vars.get('total_bonus')
-        # assert total >= cu(10)
+        yield Payoff
+        total = self.participant.vars.get('total_bonus')
+        assert total >= cu(10)
