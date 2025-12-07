@@ -6,29 +6,24 @@ SESSION_CONFIGS = [
         display_name='Full Study',
         app_sequence=['intro', 'main', 'post_exp'],
         num_demo_participants=31,
-
-        fee_per_correct_answer=30,
         for_prolific=True
     ),
     dict(
         name='intro_only',
         app_sequence=['intro'],
         num_demo_participants=31,
-        fee_per_correct_answer=30,
         for_prolific=True
     ),
     dict(
         name='post_only',
         app_sequence=['post_exp'],
         num_demo_participants=31,
-        fee_per_correct_answer=30,
         for_prolific=True
     ),
     dict(
         name='main_only',
         app_sequence=['main'],
         num_demo_participants=31,
-        fee_per_correct_answer=30,
         for_prolific=True
     ),
 ]
@@ -53,6 +48,7 @@ SESSION_CONFIG_DEFAULTS = dict(
     endowment=100,
     belief_bonus_amount=1,
     forecast_bonus_amount=1,
+    fee_per_correct_answer=30,
 )
 
 PARTICIPANT_FIELDS = []

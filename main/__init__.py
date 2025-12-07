@@ -208,7 +208,8 @@ def creating_session(subsession):
             participant.vars['block_order'] = paid_blocks
             participant.vars['round_types'] = training_rounds + paid_types
             participant.vars['data_visibility'] = training_visibility + paid_visibility
-            participant.vars['payable_round'] = 3  # first paid round
+            payable = random.choice(range(3, C.NUM_ROUNDS + 1))
+            participant.vars['payable_round'] = payable
     for p in subsession.get_players():
         participant = p.participant
         visibility = participant.vars.get('data_visibility', [False] * C.NUM_ROUNDS)
@@ -448,6 +449,8 @@ class Trade(Page):
 
         player.round_payoff = cu(payoff_val)
         player.payoff = player.round_payoff
+        if player.round_number == player.payable_round:
+            player.participant.vars['payoff_for_trade'] = player.round_payoff
 
     @staticmethod
     def vars_for_template(player: Player):

@@ -3,6 +3,7 @@ payoffs:
   option_a_low: 1.60
   option_b_high: 3.85
   option_b_low: 0.10
+  payoff_draw: 0.5  # probability draw for illustrative payoff; override in tests if needed
 
 rows:
   - number: 1

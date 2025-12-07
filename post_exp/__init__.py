@@ -35,6 +35,8 @@ def load_holt_laury_rows():
     payoffs = data.get("payoffs", {})
     if not rows:
         raise RuntimeError("Holt-Laury YAML missing 'rows' entries.")
+    if not payoffs:
+        raise RuntimeError("Holt-Laury YAML missing 'payoffs' entries.")
     return rows, payoffs
 
 
@@ -217,6 +219,25 @@ class HoltLaury(Page):
         rows, payoffs = load_holt_laury_rows()
         return dict(rows=rows, payoffs=payoffs)
 
+    @staticmethod
+    def before_next_page(player: Player, timeout_happened):
+        # Simple random draw: compare random number to high probability for the chosen row
+        import random
+
+        rows, payoffs = load_holt_laury_rows()
+        switch_row = player.hl_switch_point or 1
+        chosen_option = 'A' if switch_row > len(rows) else 'B'  # default to B at/after switch
+        # If switch at N, rows before N are A, row N and after are B
+        # For payout, pick one row at random from 1..10
+        row = random.choice(rows)
+        high_prob = float(row['high_prob'].split('/')[0]) / float(row['high_prob'].split('/')[1])
+        draw = random.random()
+        if chosen_option == 'A':
+            outcome = payoffs['option_a_high'] if draw < high_prob else payoffs['option_a_low']
+        else:
+            outcome = payoffs['option_b_high'] if draw < high_prob else payoffs['option_b_low']
+        player.participant.vars['payoff_for_holt_laury'] = cu(outcome)
+
 
 class literacyQuiz(SurveyJSPage):
     instructions = False
@@ -263,6 +284,40 @@ class Payoff(Page):
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        trade_payoff = player.participant.vars.get('payoff_for_trade', cu(0))
+        quiz_payoff = player.payoff_for_quiz or cu(0)
+        total_points = trade_payoff + quiz_payoff
+        exchange_rate = player.session.config.get('real_world_currency_per_point', 1)
+        participation_fee = player.session.config.get('participation_fee', 0)
+        cash_bonus = total_points * exchange_rate
+        total_real = cash_bonus + participation_fee
+        paid_day_label = player.payable_round - 2 if player.payable_round and player.payable_round > 2 else player.payable_round
+        hl_draw = player.participant.vars.get('payoff_for_holt_laury')
+        return dict(
+            trade_payoff=trade_payoff,
+            quiz_payoff=quiz_payoff,
+            total_points=total_points,
+            cash_bonus=cash_bonus,
+            total_real=total_real,
+            exchange_rate=exchange_rate,
+            participation_fee=participation_fee,
+            paid_day_label=paid_day_label,
+            hl_choice=player.hl_switch_point,
+            hl_draw=hl_draw,
+        )
+
+    @staticmethod
+    def before_next_page(player: Player, timeout_happened):
+        trade_payoff = player.participant.vars.get('payoff_for_trade', cu(0))
+        quiz_payoff = player.payoff_for_quiz or cu(0)
+        hl_payoff = player.participant.vars.get('payoff_for_holt_laury', cu(0))
+        total = trade_payoff + quiz_payoff + hl_payoff
+        player.payoff = total
+        player.participant.payoff = total
+        player.participant.vars['total_bonus'] = total
 
 
 class CommentPage(Page):

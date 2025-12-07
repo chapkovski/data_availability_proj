@@ -12,11 +12,25 @@ Payoff
                 <div class="card-body">
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item">
-                            <strong>Random trading day chosen to pay:</strong> {{ player.payable_round }}
+                            <strong>Random trading day chosen to pay:</strong>
+                            {% if paid_day_label %}
+                                Day {{ paid_day_label }} of 12
+                            {% else %}
+                                Not set
+                            {% endif %}
                         </li>
-                         <li class="list-group-item">
-                            <strong>Payoff for trade:</strong> {{ participant.vars.payoff_for_trade }}
+                        <li class="list-group-item">
+                            <strong>Payoff for trade:</strong> {{ trade_payoff }}
                         </li>
+                        <li class="list-group-item">
+                            <strong>Payoff from lottery draw:</strong>
+                            {% if hl_draw  %}
+                                {{ hl_draw }}
+                            {% else %}
+                                Not drawn
+                            {% endif %}
+                        </li>
+                        
                         <li class="list-group-item">
                             <strong>Number of correct answers in quiz:</strong> {{ player.num_correct_answers }}/{{player.num_quiz_questions}}
                         </li>
@@ -27,10 +41,19 @@ Payoff
                             <strong>Payoff for quiz:</strong> {{ player.payoff_for_quiz }}
                         </li>
                         <li class="list-group-item">
-                            <strong>Your payoff:</strong> {{ participant.payoff }}
+                            <strong>Your payoff (points):</strong> {{ total_points }}
                         </li>
                         <li class="list-group-item">
-                            <strong>Your total bonus in real money:</strong> {{ participant.payoff_plus_participation_fee }}
+                            <strong>Exchange rate:</strong> 1 point = {{ exchange_rate }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Cash bonus (points × rate):</strong> {{ cash_bonus }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Participation fee:</strong> {{ participation_fee }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Your total bonus in real money:</strong> {{ total_real }}
                         </li>
                     </ul>
                 </div>
