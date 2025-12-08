@@ -14,9 +14,9 @@
         {% if block_index %}
             <p class="mb-2"><strong>Next block ({{ block_index }} of 3) starts now.</strong> Each block consists of 4 trading days.</p>
             {% if block_rule == 'optional_data_fee' %}
-                <p class="mb-1">Data-fee block: each trading day you may pay E$4 to see order flow imbalance data. If you skip the fee, you will only see return data.</p>
+                <p class="mb-1">Data-fee block: each trading day you may pay E${{ fee_amount }}  to see order flow imbalance data. If you skip the fee, you will only see return data.</p>
             {% elif block_rule == 'brokerage_fee' %}
-                <p class="mb-1">Brokerage-fee block: each trading day you will pay an automatic E$4 brokerage fee. You will always see the order flow imbalance data.</p>
+                <p class="mb-1">Brokerage-fee block: each trading day you will pay an automatic E${{ fee_amount }} brokerage fee. You will always see the order flow imbalance data.</p>
             {% else %}
                 <p class="mb-1">Block rule: {{ block_rule }}.</p>
             {% endif %}
