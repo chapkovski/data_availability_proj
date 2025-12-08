@@ -407,7 +407,7 @@ class Trade(Page):
         belief_bonus = 0
         player_guess = player.field_maybe_none('imbalance_informative')
         if informative_flag is not None and player_guess is not None:
-            belief_bonus = player.session.config.get('belief_bonus_amount', 1) if bool(player_guess) == bool(informative_flag) else 0
+            belief_bonus = player.session.config.get('belief_bonus_amount', 1) if (bool(player_guess) == bool(informative_flag) and player.data_available) else 0
 
         forecast_bonus = 0
         player_forecast = player.field_maybe_none('return_forecast')
@@ -506,7 +506,11 @@ class RoundFeedback(Page):
         forecast_within_band = abs(return_forecast - realized_return) <= 1 if (realized_return is not None and return_forecast is not None) else None
         imbalance_label = "Yes" if imbalance_was_informative else "No"
         forecast_label = "Yes" if forecast_within_band else "No"
-        belief_bonus_display = player.session.config.get('belief_bonus_amount', 1) if (imbalance_was_informative is not None and imbalance_informative is not None and bool(imbalance_informative) == bool(imbalance_was_informative)) else 0
+        belief_bonus_display = (
+            player.session.config.get('belief_bonus_amount', 1)
+            if (imbalance_was_informative is not None and imbalance_informative is not None and bool(imbalance_informative) == bool(imbalance_was_informative) and has_access)
+            else 0
+        )
         forecast_bonus_display = player.session.config.get('forecast_bonus_amount', 1) if forecast_within_band else 0
         round_to_display = player.round_number if training_round else player.round_number - 2
         cumulative_bonuses = player.field_maybe_none('cumulative_bonuses') or cu(0)
