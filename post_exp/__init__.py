@@ -3,6 +3,7 @@ from otree.api import Page as oTreePage
 import pandas as pd
 import json
 from pprint import pprint
+import random
 import logging
 from pathlib import Path
 from functools import lru_cache
@@ -38,6 +39,34 @@ def load_holt_laury_rows():
     if not payoffs:
         raise RuntimeError("Holt-Laury YAML missing 'payoffs' entries.")
     return rows, payoffs
+
+
+def draw_holt_laury_outcome(switch_row: int, rng: random.Random | None = None):
+    """Perform Holt-Laury lottery draw and return outcome plus draw details."""
+    rng = rng or random
+    rows, payoffs = load_holt_laury_rows()
+    # Default switch row to after final row if missing
+    effective_switch = switch_row if switch_row is not None else len(rows) + 1
+    drawn_row = rng.choice(rows)
+    row_number = drawn_row.get('number')
+    option = 'A' if row_number < effective_switch else 'B'
+    high_prob_str = drawn_row.get('high_prob', '0/1')
+    num, den = high_prob_str.split('/')
+    high_prob = float(num) / float(den) if float(den) != 0 else 0.0
+    draw_value = rng.random()
+
+    if option == 'A':
+        outcome = payoffs['option_a_high'] if draw_value < high_prob else payoffs['option_a_low']
+    else:
+        outcome = payoffs['option_b_high'] if draw_value < high_prob else payoffs['option_b_low']
+
+    details = dict(
+        row_number=row_number,
+        option=option,
+        draw_value=draw_value,
+        high_prob=high_prob,
+    )
+    return outcome, details
 
 
 def process_survey_data(player, survey_results):
@@ -162,6 +191,9 @@ class Player(BasePlayer):
     payable_round = models.IntegerField()
     payoff_for_trade = models.CurrencyField()
     hl_switch_point = models.IntegerField(min=1, max=10, label="Row where you switch to Option B")
+    hl_draw_row = models.IntegerField(blank=True)
+    hl_draw_option = models.StringField(blank=True)
+    hl_draw_random = models.FloatField(blank=True)
 
     # Literacy Quiz Fields
     savings_interest = models.StringField()
@@ -222,21 +254,11 @@ class HoltLaury(Page):
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
-        # Simple random draw: compare random number to high probability for the chosen row
-        import random
-
-        rows, payoffs = load_holt_laury_rows()
-        switch_row = player.hl_switch_point or 1
-        chosen_option = 'A' if switch_row > len(rows) else 'B'  # default to B at/after switch
-        # If switch at N, rows before N are A, row N and after are B
-        # For payout, pick one row at random from 1..10
-        row = random.choice(rows)
-        high_prob = float(row['high_prob'].split('/')[0]) / float(row['high_prob'].split('/')[1])
-        draw = random.random()
-        if chosen_option == 'A':
-            outcome = payoffs['option_a_high'] if draw < high_prob else payoffs['option_a_low']
-        else:
-            outcome = payoffs['option_b_high'] if draw < high_prob else payoffs['option_b_low']
+        outcome, details = draw_holt_laury_outcome(player.hl_switch_point)
+        player.hl_draw_row = details['row_number']
+        player.hl_draw_option = details['option']
+        player.hl_draw_random = details['draw_value']
+        player.participant.vars['holt_laury_draw'] = details
         player.participant.vars['payoff_for_holt_laury'] = cu(outcome)
 
 
@@ -291,25 +313,28 @@ class Payoff(Page):
         trade_payoff = player.participant.vars.get('payoff_for_trade', cu(0))
         quiz_payoff = player.payoff_for_quiz or cu(0)
         bonus_total = player.participant.vars.get('cumulative_bonuses', cu(0))
-        total_points = trade_payoff + quiz_payoff + bonus_total
+        hl_payoff = player.participant.vars.get('payoff_for_holt_laury', cu(0))
+        nonlottery_points = trade_payoff + quiz_payoff + bonus_total
+        total_points = nonlottery_points + hl_payoff
         exchange_rate = player.session.config.get('real_world_currency_per_point', 1)
         participation_fee = player.session.config.get('participation_fee', 0)
         cash_bonus = total_points * exchange_rate
         total_real = cash_bonus + participation_fee
         paid_day_label = player.payable_round - 2 if player.payable_round and player.payable_round > 2 else player.payable_round
-        hl_draw = player.participant.vars.get('payoff_for_holt_laury')
         return dict(
             trade_payoff=trade_payoff,
             quiz_payoff=quiz_payoff,
             total_points=total_points,
+            nonlottery_points=nonlottery_points,
             cash_bonus=cash_bonus,
             total_real=total_real,
             exchange_rate=exchange_rate,
             participation_fee=participation_fee,
             paid_day_label=paid_day_label,
             hl_choice=player.hl_switch_point,
-            hl_draw=hl_draw,
+            hl_draw=hl_payoff,
             bonus_total=bonus_total,
+            hl_payoff=hl_payoff,
         )
 
     @staticmethod
@@ -318,6 +343,7 @@ class Payoff(Page):
         quiz_payoff = player.payoff_for_quiz or cu(0)
         bonus_total = player.participant.vars.get('cumulative_bonuses', cu(0))
         hl_payoff = player.participant.vars.get('payoff_for_holt_laury', cu(0))
+        print(f'INNER COMPONENTS: trade {trade_payoff}, quiz {quiz_payoff}, bonus {bonus_total}, holt laury {hl_payoff}')
         total = trade_payoff + quiz_payoff + bonus_total + hl_payoff
         player.payoff = total
         player.participant.payoff = total

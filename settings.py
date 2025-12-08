@@ -5,25 +5,25 @@ SESSION_CONFIGS = [
         name="full_study",
         display_name="Full Study",
         app_sequence=["intro", "main", "post_exp"],
-        num_demo_participants=31,
+        num_demo_participants=1,
         for_prolific=True,
     ),
     dict(
         name="intro_only",
         app_sequence=["intro"],
-        num_demo_participants=31,
+        num_demo_participants=1,
         for_prolific=True,
     ),
     dict(
         name="post_only",
         app_sequence=["post_exp"],
-        num_demo_participants=31,
+        num_demo_participants=1,
         for_prolific=True,
     ),
     dict(
         name="main_only",
         app_sequence=["main"],
-        num_demo_participants=31,
+        num_demo_participants=1,
         for_prolific=True,
     ),
 ]
@@ -54,7 +54,11 @@ SESSION_CONFIG_DEFAULTS = dict(
     use_browser_bots=False,
 )
 
-PARTICIPANT_FIELDS = []
+PARTICIPANT_FIELDS = [
+    "payoff_for_trade",
+    "cumulative_bonuses",
+    "payoff_for_holt_laury",
+]
 SESSION_FIELDS = []
 
 # ISO-639 code

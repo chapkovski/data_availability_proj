@@ -27,8 +27,8 @@ Payoff
                         </li>
                         <li class="list-group-item">
                             <strong>Payoff from lottery draw:</strong>
-                            {% if hl_draw  %}
-                                {{ hl_draw }}
+                            {% if hl_payoff  %}
+                                {{ hl_payoff }}
                             {% else %}
                                 Not drawn
                             {% endif %}
@@ -44,7 +44,10 @@ Payoff
                             <strong>Payoff for quiz:</strong> {{ player.payoff_for_quiz }}
                         </li>
                         <li class="list-group-item">
-                            <strong>Your payoff (points):</strong> {{ total_points }}
+                            <strong>Total points (trade + bonuses + quiz):</strong> {{ nonlottery_points }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Total points including lottery:</strong> {{ total_points }}
                         </li>
                         <li class="list-group-item">
                             <strong>Exchange rate:</strong> 1 point = {{ exchange_rate }}
