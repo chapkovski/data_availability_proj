@@ -1,49 +1,43 @@
-# Minimal prototype data; replace with real values.
-# Each entry needs:
-# - round_number: 1-14
-# - next_return: realized next return (%)
-# - imbalance_informative: whether imbalance predicts returns (approx 50/50 across non-training rounds)
-
 rounds:
   - round_number: 1
-    next_return: 5
-    imbalance_informative: false
+    next_return: 29.7625447699681
+    imbalance_informative: true
   - round_number: 2
-    next_return: -3
-    imbalance_informative: false
+    next_return: 10.9465251116429
+    imbalance_informative: true
   - round_number: 3
-    next_return: 12
+    next_return: 11.8936778560018
     imbalance_informative: true
   - round_number: 4
-    next_return: 8
-    imbalance_informative: false
+    next_return: 7.71708225676856
+    imbalance_informative: true
   - round_number: 5
-    next_return: 25
+    next_return: 22.0771797811744
     imbalance_informative: true
   - round_number: 6
-    next_return: -7
-    imbalance_informative: false
-  - round_number: 7
-    next_return: 15
+    next_return: 9.79071704878857
     imbalance_informative: true
-  - round_number: 8
-    next_return: 0
+  - round_number: 7
+    next_return: 16.2241467682678
     imbalance_informative: false
+  - round_number: 8
+    next_return: 27.2586554281825
+    imbalance_informative: true
   - round_number: 9
-    next_return: 34
+    next_return: 5.67594590076985
     imbalance_informative: true
   - round_number: 10
-    next_return: -9
+    next_return: -2.86297242693207
     imbalance_informative: false
   - round_number: 11
-    next_return: 18
-    imbalance_informative: true
+    next_return: 20.8485847322204
+    imbalance_informative: false
   - round_number: 12
-    next_return: 4
+    next_return: -3.044953941097
     imbalance_informative: false
   - round_number: 13
-    next_return: 27
-    imbalance_informative: true
+    next_return: 7.45550661474446
+    imbalance_informative: false
   - round_number: 14
-    next_return: -5
+    next_return: 6.84938919260437
     imbalance_informative: false
