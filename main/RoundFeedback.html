@@ -65,11 +65,17 @@ Day {{ round_to_display }} results
                     <p class="mb-3"><strong>Forecast bonus:</strong>
                         E${{ forecast_bonus_display }}
                     </p>
+                    <p class="mb-1"><strong>Investment payoff (eligible for random draw):</strong>
+                        {{ investment_payoff }}
+                    </p>
                     <p class="mb-1">
-                        <strong>Round payoff:</strong>
+                        <strong>Round payoff (investment + bonuses):</strong>
                         {{ round_payoff }}
                     </p>
-                    <p class="text-muted small mb-0">Final payment draws one paid round at random; training rounds excluded.</p>
+                    <p class="mb-1"><strong>Accumulated bonuses so far:</strong>
+                        {{ cumulative_bonuses }}
+                    </p>
+                    <p class="text-muted small mb-0">Investment component is paid from one random paid round; bonuses accumulate across paid rounds.</p>
                 </div>
             </div>
         </div>

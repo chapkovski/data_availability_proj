@@ -23,6 +23,9 @@ Payoff
                             <strong>Payoff for trade:</strong> {{ trade_payoff }}
                         </li>
                         <li class="list-group-item">
+                            <strong>Accumulated belief/forecast bonuses:</strong> {{ bonus_total }}
+                        </li>
+                        <li class="list-group-item">
                             <strong>Payoff from lottery draw:</strong>
                             {% if hl_draw  %}
                                 {{ hl_draw }}

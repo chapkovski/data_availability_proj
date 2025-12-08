@@ -190,6 +190,7 @@ def creating_session(subsession):
         for participant in subsession.session.get_participants():
             condition = next(condition_cycle)
             participant.vars['condition'] = condition
+            participant.vars.setdefault('cumulative_bonuses', cu(0))
             training_rounds = ['training'] * 2
             training_visibility = [True] * 2
 
@@ -220,6 +221,8 @@ def creating_session(subsession):
         p.payable_round = participant.vars.get('payable_round', 3)
         p.round_type = round_types[subsession.round_number - 1] if round_types else 'training'
         p.data_available = visibility[subsession.round_number - 1] if visibility else False
+        p.investment_payoff = cu(0)
+        p.cumulative_bonuses = cu(participant.vars.get('cumulative_bonuses', cu(0)))
         p.trade_payoff = cu(0)
         p.block_order = json.dumps(block_order) if block_order else ''
 
@@ -257,6 +260,8 @@ class Player(BasePlayer):
     # Optional placeholders for realized outcomes; can be populated by upstream process if available
     realized_return = models.FloatField(blank=True)
     imbalance_was_informative = models.BooleanField(blank=True)
+    investment_payoff = models.CurrencyField(blank=True)
+    cumulative_bonuses = models.CurrencyField(blank=True)
     round_payoff = models.CurrencyField(blank=True)
 
     # WTP Certainty field
@@ -410,14 +415,24 @@ class Trade(Page):
             if abs(player_forecast - realized_return) <= 1:
                 forecast_bonus = player.session.config.get('forecast_bonus_amount', 1)
 
-        payoff_val = wealth - fee_total + belief_bonus + forecast_bonus
+        investment_payoff = wealth - fee_total
+        investment_payoff_currency = cu(investment_payoff)
+        round_bonus_total = belief_bonus + forecast_bonus
         if training_round:
-            payoff_val = 0
+            investment_payoff = 0
+            investment_payoff_currency = cu(0)
+            round_bonus_total = 0
 
-        player.round_payoff = cu(payoff_val)
+        player.investment_payoff = investment_payoff_currency
+        player.round_payoff = cu(investment_payoff + round_bonus_total)
         player.payoff = player.round_payoff
         if player.round_number == player.payable_round:
-            player.participant.vars['payoff_for_trade'] = player.round_payoff
+            player.participant.vars['payoff_for_trade'] = investment_payoff_currency
+
+        cumulative = player.participant.vars.get('cumulative_bonuses', cu(0))
+        cumulative_updated = cumulative + cu(round_bonus_total)
+        player.cumulative_bonuses = cumulative_updated
+        player.participant.vars['cumulative_bonuses'] = cumulative_updated
 
     @staticmethod
     def vars_for_template(player: Player):
@@ -486,6 +501,7 @@ class RoundFeedback(Page):
         imbalance_informative = player.field_maybe_none('imbalance_informative')
         investment_amount = player.field_maybe_none('investment_amount')
         round_payoff = player.field_maybe_none('round_payoff')
+        investment_payoff = player.field_maybe_none('investment_payoff')
 
         forecast_within_band = abs(return_forecast - realized_return) <= 1 if (realized_return is not None and return_forecast is not None) else None
         imbalance_label = "Yes" if imbalance_was_informative else "No"
@@ -493,6 +509,7 @@ class RoundFeedback(Page):
         belief_bonus_display = player.session.config.get('belief_bonus_amount', 1) if (imbalance_was_informative is not None and imbalance_informative is not None and bool(imbalance_informative) == bool(imbalance_was_informative)) else 0
         forecast_bonus_display = player.session.config.get('forecast_bonus_amount', 1) if forecast_within_band else 0
         round_to_display = player.round_number if training_round else player.round_number - 2
+        cumulative_bonuses = player.field_maybe_none('cumulative_bonuses') or cu(0)
 
         return dict(
             training_round=training_round,
@@ -514,6 +531,8 @@ class RoundFeedback(Page):
             round_to_display=round_to_display,
             endowment=player.session.config.get('endowment', 100),
             round_type=player.round_type,
+            cumulative_bonuses=cumulative_bonuses,
+            investment_payoff=investment_payoff,
         )
 
 

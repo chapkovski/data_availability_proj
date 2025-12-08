@@ -137,6 +137,8 @@ def creating_session(subsession):
         p.payable_round = p.participant.vars.get('payable_round', 1)
         trade_payoff = p.participant.vars.get('payoff_for_trade', cu(0))
         p.payoff_for_trade = trade_payoff
+        bonus_total = p.participant.vars.get('cumulative_bonuses', cu(0))
+        p.participant.vars.setdefault('cumulative_bonuses', bonus_total)
         p.participant.vars.setdefault('payable_round', p.payable_round)
         p.participant.vars.setdefault('payoff_for_trade', trade_payoff)
 
@@ -288,7 +290,8 @@ class Payoff(Page):
     def vars_for_template(player: Player):
         trade_payoff = player.participant.vars.get('payoff_for_trade', cu(0))
         quiz_payoff = player.payoff_for_quiz or cu(0)
-        total_points = trade_payoff + quiz_payoff
+        bonus_total = player.participant.vars.get('cumulative_bonuses', cu(0))
+        total_points = trade_payoff + quiz_payoff + bonus_total
         exchange_rate = player.session.config.get('real_world_currency_per_point', 1)
         participation_fee = player.session.config.get('participation_fee', 0)
         cash_bonus = total_points * exchange_rate
@@ -306,14 +309,16 @@ class Payoff(Page):
             paid_day_label=paid_day_label,
             hl_choice=player.hl_switch_point,
             hl_draw=hl_draw,
+            bonus_total=bonus_total,
         )
 
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
         trade_payoff = player.participant.vars.get('payoff_for_trade', cu(0))
         quiz_payoff = player.payoff_for_quiz or cu(0)
+        bonus_total = player.participant.vars.get('cumulative_bonuses', cu(0))
         hl_payoff = player.participant.vars.get('payoff_for_holt_laury', cu(0))
-        total = trade_payoff + quiz_payoff + hl_payoff
+        total = trade_payoff + quiz_payoff + bonus_total + hl_payoff
         player.payoff = total
         player.participant.payoff = total
         player.participant.vars['total_bonus'] = total
