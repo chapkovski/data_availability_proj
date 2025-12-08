@@ -142,7 +142,6 @@ def creating_session(subsession):
 
 
 class C(BaseConstants):
-    fee_per_correct_answer = Currency(1)
     COUNTRIES = country_df['Country'].tolist()
     NAME_IN_URL = 'post_exp'
     PLAYERS_PER_GROUP = None

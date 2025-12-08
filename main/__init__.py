@@ -225,7 +225,6 @@ def creating_session(subsession):
 
 
 class C(BaseConstants):
-    fee_per_correct_answer = Currency(1)
     NAME_IN_URL = 'main'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 14  # 2 training + 12 paid
