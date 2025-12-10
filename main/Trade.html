@@ -105,7 +105,7 @@
         page: "Trade",
         participant: "{{ player.participant.code }}",
         roundNumber: {{ player.round_number }},
-        hasDataAccess: {{ has_access }}
+        hasDataAccess: {{ js_vars.has_access }}
     });
     const form = document.querySelector("form");
     const hidden = document.getElementById("telemetry_payload");

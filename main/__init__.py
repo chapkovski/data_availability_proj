@@ -399,7 +399,9 @@ class Trade(Page):
         if show_imbalance:
             fields.append("imbalance_informative")
         return fields
-
+    def js_vars(player: Player):
+        
+        return dict(has_access= bool(player.data_available))
     def before_next_page(player, timeout_happened):
         # player=self.player
         print("WE ARE IN PAYOFF CALCULATION!!!!")
