@@ -1,0 +1,76 @@
+// Simple telemetry helper to log user interaction signals on the Trade page.
+class TelemetryCollector {
+  constructor(meta = {}) {
+    this.meta = meta;
+    this.events = [];
+    this.boundHandlers = [];
+    this.lastEvent = null;
+    this.dedupeMs = 250;
+  }
+
+  record(type, detail = {}) {
+    const now = Date.now();
+    if (
+      this.lastEvent &&
+      this.lastEvent.type === type &&
+      JSON.stringify(this.lastEvent.detail) === JSON.stringify(detail) &&
+      now - this.lastEvent.timestamp < this.dedupeMs
+    ) {
+      return;
+    }
+
+    const entry = {
+      type,
+      detail,
+      meta: this.meta,
+      ts: new Date().toISOString(),
+    };
+    this.lastEvent = { type, detail, timestamp: now };
+    this.events.push(entry);
+    // Keep a small rolling buffer available for debugging in DevTools
+    if (this.events.length > 2000) {
+      this.events.shift();
+    }
+  }
+
+  on(event, target, handler, opts) {
+    target.addEventListener(event, handler, opts);
+    this.boundHandlers.push([event, target, handler, opts]);
+  }
+
+  attach() {
+    this.on('visibilitychange', document, () => {
+      this.record('visibilitychange', { state: document.visibilityState });
+    });
+
+    this.on('focus', window, () => this.record('window-focus'), true);
+    this.on('blur', window, () => this.record('window-blur'), true);
+
+    this.on('contextmenu', document, (e) => {
+      this.record('contextmenu', { x: e.clientX, y: e.clientY, target: e.target?.tagName });
+    });
+
+    this.on('pointerdown', document, (e) => {
+      if (e.button === 2) {
+        this.record('right-click', { x: e.clientX, y: e.clientY, target: e.target?.tagName });
+      }
+    });
+
+    const handleClipboard = (e, kind) => {
+      const types = Array.from(e.clipboardData?.types || []);
+      const hasImage = types.some((t) => t.startsWith('image/'));
+      const hasFiles = types.includes('Files');
+      this.record(kind, { types, hasImage, hasFiles });
+    };
+
+    this.on('copy', document, (e) => handleClipboard(e, 'copy'));
+    this.on('cut', document, (e) => handleClipboard(e, 'cut'));
+    this.on('paste', document, (e) => handleClipboard(e, 'paste'));
+  }
+}
+
+export function startTelemetry(meta = {}) {
+  const collector = new TelemetryCollector(meta);
+  collector.attach();
+  return collector;
+}

@@ -279,6 +279,7 @@ class Player(BasePlayer):
     return_forecast = models.FloatField(
         min=-100, max=100, label="Forecast for next return (%)"
     )
+    telemetry_payload = models.LongStringField(blank=True)
     imbalance_informative = models.BooleanField(
         label="Do you think order-flow imbalance predicts the next return?",
         widget=widgets.RadioSelectHorizontal,
@@ -383,12 +384,12 @@ def investment_amount_max(player):
 
 class Trade(Page):
     form_model = "player"
-    form_fields = ["investment_amount", "return_forecast", "imbalance_informative"]
+    form_fields = ["investment_amount", "return_forecast", "imbalance_informative", "telemetry_payload"]
     instructions = True
 
     @staticmethod
     def get_form_fields(player: Player):
-        fields = ["investment_amount", "return_forecast"]
+        fields = ["investment_amount", "return_forecast", "telemetry_payload"]
         # Only ask imbalance belief if data is shown (training, brokerage, or paid access)
         show_imbalance = (
             player.round_number <= 2

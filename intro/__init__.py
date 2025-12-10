@@ -129,6 +129,9 @@ class SurveyJSPage(Page):
             survey_results = json.loads(self._form_data.get('surveyResults'))
             pprint(survey_results)
             process_survey_data(self.player, survey_results)
+            self.player.attention_check_passed = self.player.attention_check == "third_option"
+
+            
         except json.JSONDecodeError as e:
             logger.error(f'Invalid JSON data: {e}')
         except Exception as e:
@@ -166,6 +169,8 @@ class Player(BasePlayer):
     user_agent_is_pc = models.BooleanField()
 
     # comprehension quiz fields
+    attention_check = models.StringField(blank=True)
+    attention_check_passed = models.BooleanField(blank=True)
     q1 = models.StringField(
         label="When you receive market data about other traders, which of the following is true?",
         widget=widgets.RadioSelect,
@@ -262,7 +267,7 @@ class Instructions(Page):
     pass
 
 
-class comprehensionQuestions(Page):
+class comprehensionQuestions(SurveyJSPage):
     instructions = True
     @staticmethod
     def js_vars(player: Player):

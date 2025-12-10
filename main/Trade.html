@@ -93,5 +93,34 @@
         </div>
     </div>
 </div>
+<input type="hidden" name="telemetry_payload" id="telemetry_payload" value="">
 {{ next_button }}
+{% endblock %}
+
+{% block scripts %}
+{{ super }}
+<script type="module">
+    import { startTelemetry } from "{% static 'global/telemetry.js' %}";
+    const telemetry = startTelemetry({
+        page: "Trade",
+        participant: "{{ player.participant.code }}",
+        roundNumber: {{ player.round_number }},
+        hasDataAccess: {{ has_access }}
+    });
+    const form = document.querySelector("form");
+    const hidden = document.getElementById("telemetry_payload");
+    const serialize = () => {
+        try {
+            return JSON.stringify(telemetry.events || []);
+        } catch (e) {
+            return "[]";
+        }
+    };
+    if (form && hidden) {
+        form.addEventListener("submit", () => {
+            hidden.value = serialize();
+        });
+    }
+    window.tradeTelemetry = telemetry;
+</script>
 {% endblock %}

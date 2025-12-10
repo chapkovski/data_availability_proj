@@ -71,6 +71,16 @@ pages:
           - "It remains in cash and stays unchanged."
           - "It is automatically invested for you."
       - type: radiogroup
+        name: attention_check
+        title: "Some participants skim instructions. To show you read this, pick the third option below."
+        # description: "Please take a moment to read carefully. The option order matters."
+        choices:
+          - "I skimmed this question."
+          - "I did not read the instructions above."
+          - value: third_option
+            text: "I read this and am selecting the third option as instructed."
+          - "I prefer not to answer."
+      - type: radiogroup
         name: paid_rounds
         title: "6. How is the portfolio return paid?"
         validators:
