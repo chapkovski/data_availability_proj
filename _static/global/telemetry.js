@@ -5,7 +5,8 @@ class TelemetryCollector {
     this.events = [];
     this.boundHandlers = [];
     this.lastEvent = null;
-    this.dedupeMs = 250;
+    this.dedupeMs = 500;
+    this.windowFocused = document.hasFocus();
   }
 
   record(type, detail = {}) {
@@ -43,8 +44,20 @@ class TelemetryCollector {
       this.record('visibilitychange', { state: document.visibilityState });
     });
 
-    this.on('focus', window, () => this.record('window-focus'), true);
-    this.on('blur', window, () => this.record('window-blur'), true);
+    this.on('focus', window, (e) => {
+      if (e.target !== window) return; // ignore element-level focus
+      if (!this.windowFocused) {
+        this.windowFocused = true;
+        this.record('window-focus');
+      }
+    });
+    this.on('blur', window, (e) => {
+      if (e.target !== window) return; // ignore element-level blur
+      if (this.windowFocused) {
+        this.windowFocused = false;
+        this.record('window-blur');
+      }
+    });
 
     this.on('contextmenu', document, (e) => {
       this.record('contextmenu', { x: e.clientX, y: e.clientY, target: e.target?.tagName });
@@ -56,13 +69,21 @@ class TelemetryCollector {
       }
     });
 
+    const selectionHasImage = () => {
+      const sel = window.getSelection && window.getSelection();
+      if (!sel || sel.rangeCount === 0) return false;
+      const range = sel.getRangeAt(0).cloneContents();
+      return !!range.querySelector && !!range.querySelector('img');
+    };
+
     const handleClipboard = (e, kind) => {
       const data = e.clipboardData;
       const types = Array.from(data?.types || []);
       const items = Array.from(data?.items || []);
       const hasImage =
         items.some((i) => i.type && i.type.startsWith('image/')) ||
-        types.some((t) => t.startsWith('image/'));
+        types.some((t) => t.startsWith('image/')) ||
+        selectionHasImage();
       const hasFiles =
         (data && data.files && data.files.length > 0) ||
         items.some((i) => i.kind === 'file') ||
