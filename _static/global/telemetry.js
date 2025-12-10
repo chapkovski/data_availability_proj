@@ -1,7 +1,6 @@
 // Simple telemetry helper to log user interaction signals on the Trade page.
 class TelemetryCollector {
-  constructor(meta = {}) {
-    this.meta = meta;
+  constructor() {
     this.events = [];
     this.boundHandlers = [];
     this.lastEvent = null;
@@ -23,7 +22,6 @@ class TelemetryCollector {
     const entry = {
       type,
       detail,
-      meta: this.meta,
       ts: new Date().toISOString(),
     };
     this.lastEvent = { type, detail, timestamp: now };
@@ -97,8 +95,8 @@ class TelemetryCollector {
   }
 }
 
-export function startTelemetry(meta = {}) {
-  const collector = new TelemetryCollector(meta);
+export function startTelemetry() {
+  const collector = new TelemetryCollector();
   collector.attach();
   return collector;
 }

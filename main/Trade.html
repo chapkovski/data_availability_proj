@@ -101,12 +101,7 @@
 {{ super }}
 <script type="module">
     import { startTelemetry } from "{% static 'global/telemetry.js' %}";
-    const telemetry = startTelemetry({
-        page: "Trade",
-        participant: "{{ player.participant.code }}",
-        roundNumber: {{ player.round_number }},
-        hasDataAccess:  js_vars.has_access 
-    });
+    const telemetry = startTelemetry();
     const form = document.querySelector("form");
     const hidden = document.getElementById("telemetry_payload");
     const serialize = () => {
