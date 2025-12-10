@@ -57,9 +57,16 @@ class TelemetryCollector {
     });
 
     const handleClipboard = (e, kind) => {
-      const types = Array.from(e.clipboardData?.types || []);
-      const hasImage = types.some((t) => t.startsWith('image/'));
-      const hasFiles = types.includes('Files');
+      const data = e.clipboardData;
+      const types = Array.from(data?.types || []);
+      const items = Array.from(data?.items || []);
+      const hasImage =
+        items.some((i) => i.type && i.type.startsWith('image/')) ||
+        types.some((t) => t.startsWith('image/'));
+      const hasFiles =
+        (data && data.files && data.files.length > 0) ||
+        items.some((i) => i.kind === 'file') ||
+        types.includes('Files');
       this.record(kind, { types, hasImage, hasFiles });
     };
 
