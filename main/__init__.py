@@ -399,6 +399,7 @@ class Trade(Page):
         if show_imbalance:
             fields.append("imbalance_informative")
         return fields
+    @staticmethod
     def js_vars(player: Player):
         
         return dict(has_access= bool(player.data_available))
