@@ -29,14 +29,12 @@
   <p>After each round, you will see the realized stock return, whether the buy/sell order flow imbalance was actually informative, the accuracy of your forecast, and the total wealth you earned in that round.</p>
 
   <h3>Your payoff</h3>
-  <p>Your final payoff comprises {% if condition == "treatment" %}four{% else %}three{% endif %} parts:</p>
+  <p>Your final payoff comprises four parts:</p>
   <ol>
     <li>The value of your portfolio (stocks plus cash) plus any bonus earned, from one randomly selected round.</li>
-    {% if condition == "treatment" %}
-      <li>E${{ belief_bonus_amount }} for every correct assessment of whether the order-flow imbalance can predict returns.</li>
-    {% endif %}
+    <li>E${{ belief_bonus_amount }} for every correct assessment of whether the order-flow imbalance can predict returns.</li>
     <li>E${{ forecast_bonus_amount }} for every precise forecast (within ±1% of the actual stock return).</li>
     <li>E${{ session.config.fee_per_correct_answer }} for each correct answer in a financial literacy quiz which you will complete after the main rounds.</li>
   </ol>
-  <p>At the end of the experiment, one of the twelve main rounds will be randomly selected to determine your investment payoff (component 1). Your total payoff in ECU is the sum of (1) from the selected round{% if condition == "treatment" %}, plus (2) accumulated across all rounds{% endif %}, plus (3), plus (4) from the financial literacy quiz. Your final payment in EUR is your payoff in ECU divided by 20.</p>
+  <p>At the end of the experiment, one of the twelve main rounds will be randomly selected to determine your investment payoff (component 1). Your total payoff in ECU is the sum of (1) from the selected round, plus (2) and (3) accumulated across all rounds, plus (4) from the financial literacy quiz. Your final payment in EUR is your payoff in ECU divided by 20.</p>
 </div>
