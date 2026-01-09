@@ -278,7 +278,10 @@ class C(BaseConstants):
     ROUND_TYPE_TRAINING = "training"
     ROUND_TYPE_PAID = "paid_data"
     ROUND_TYPE_FREE = "free_data"
-    TREATMENT_ROUND_ORDER = [ROUND_TYPE_PAID, ROUND_TYPE_PAID, ROUND_TYPE_FREE] * 4
+    TREATMENT_ROUND_ORDER = [ROUND_TYPE_PAID, ROUND_TYPE_FREE, ROUND_TYPE_PAID,
+                             ROUND_TYPE_PAID, ROUND_TYPE_PAID, ROUND_TYPE_FREE,
+                             ROUND_TYPE_FREE, ROUND_TYPE_PAID, ROUND_TYPE_PAID,
+                             ROUND_TYPE_PAID, ROUND_TYPE_FREE, ROUND_TYPE_PAID]
     CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
 
 
