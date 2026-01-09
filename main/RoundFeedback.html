@@ -54,11 +54,7 @@ Day {{ round_to_display }} results
             <div class="card h-100">
                 <div class="card-header bg-light"><strong>Fees & payoff</strong></div>
                 <div class="card-body">
-                    {% if round_type == 'optional_data_fee' %}
-                        <p class="mb-1"><strong>Data fee:</strong> E${{ data_fee }}</p>
-                    {% else %}
-                        <p class="mb-1"><strong>Brokerage fee:</strong> E${{ brokerage_fee }}</p>
-                    {% endif %}
+                    <p class="mb-1"><strong>Data fee:</strong> E${{ data_fee }}</p>
                     <p class="mb-1"><strong>Belief bonus:</strong>
                         E${{ belief_bonus_display }}
                     </p>

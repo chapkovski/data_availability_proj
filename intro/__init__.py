@@ -7,6 +7,7 @@ from pathlib import Path
 from functools import lru_cache
 from sqlalchemy import Integer, BigInteger, SmallInteger, String, Text, Boolean, Float, Numeric
 from sqlalchemy.inspection import inspect
+import itertools
 from user_agents import parse
 import yaml
 
@@ -117,6 +118,7 @@ class Page(oTreePage):
         r['endowment'] = self.session.config.get('endowment', 100)
         r['belief_bonus_amount'] = self.session.config.get('belief_bonus_amount', 1)
         r['forecast_bonus_amount'] = self.session.config.get('forecast_bonus_amount', 1)
+        r['condition'] = self.participant.vars.get('condition', 'control')
         return r
 
 
@@ -144,6 +146,7 @@ class C(BaseConstants):
     NAME_IN_URL = 'intro'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
+    CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
 
 
 class Subsession(BaseSubsession):
@@ -154,8 +157,21 @@ class Group(BaseGroup):
     pass
 
 
+def creating_session(subsession):
+    if subsession.round_number != 1:
+        return
+    condition_cycle = itertools.cycle(C.CONDITION_PATTERN)
+    for participant in subsession.session.get_participants():
+        if "condition" in participant.vars:
+            continue
+        participant.vars["condition"] = next(condition_cycle)
+    for player in subsession.get_players():
+        player.condition = player.participant.vars.get("condition", "control")
+
+
 class Player(BasePlayer):
     consent = models.BooleanField()
+    condition = models.StringField()
 
     # BLOCK OF USER AGENT INFO
     user_agent_browser = models.StringField()

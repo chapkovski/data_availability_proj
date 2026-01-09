@@ -81,6 +81,39 @@ def get_chart_filename(round_number: int, has_access: bool) -> str | None:
     return f"round_{round_number:02d}_{access_flag}_seed_{seed}.png"
 
 
+def build_round_schedule(condition: str) -> list[str]:
+    training_rounds = [C.ROUND_TYPE_TRAINING] * C.NUM_TRAINING_ROUNDS
+    if condition == "control":
+        paid_rounds = [C.ROUND_TYPE_FREE] * C.NUM_PAID_ROUNDS
+    else:
+        paid_rounds = list(C.TREATMENT_ROUND_ORDER)
+        if len(paid_rounds) != C.NUM_PAID_ROUNDS:
+            raise RuntimeError(
+                "TREATMENT_ROUND_ORDER must have length "
+                f"{C.NUM_PAID_ROUNDS}, got {len(paid_rounds)}."
+            )
+    return training_rounds + paid_rounds
+
+
+def compute_data_available(player) -> bool:
+    if player.round_number <= C.NUM_TRAINING_ROUNDS:
+        return True
+    if player.condition == "control":
+        return True
+    if player.round_type == C.ROUND_TYPE_FREE:
+        return True
+    return bool(player.field_maybe_none('pay_for_data'))
+
+
+def data_fee_paid(player) -> bool:
+    return (
+        player.condition == "treatment"
+        and player.round_number > C.NUM_TRAINING_ROUNDS
+        and player.round_type == C.ROUND_TYPE_PAID
+        and bool(player.field_maybe_none('pay_for_data'))
+    )
+
+
 def process_survey_data(player, survey_results):
     # Get the SQLAlchemy mapper for the Player model
     mapper = inspect(player.__class__)
@@ -168,6 +201,7 @@ class Page(oTreePage):
         r["endowment"] = self.session.config.get("endowment", 100)
         r["belief_bonus_amount"] = self.session.config.get("belief_bonus_amount", 1)
         r["forecast_bonus_amount"] = self.session.config.get("forecast_bonus_amount", 1)
+        r["condition"] = self.participant.vars.get("condition", "control")
         return r
 
 
@@ -198,61 +232,53 @@ def creating_session(subsession):
         and "round_series_by_round" not in subsession.session.vars
     ):
         subsession.session.vars["round_series_by_round"] = load_round_series()
-    subsession.training = subsession.round_number == 1
+    subsession.training = subsession.round_number <= C.NUM_TRAINING_ROUNDS
     if subsession.round_number == 1:
         condition_cycle = itertools.cycle(C.CONDITION_PATTERN)
         for participant in subsession.session.get_participants():
-            condition = next(condition_cycle)
-            participant.vars["condition"] = condition
+            condition = participant.vars.get("condition")
+            if condition is None:
+                condition = next(condition_cycle)
+                participant.vars["condition"] = condition
             participant.vars.setdefault("cumulative_bonuses", cu(0))
-            training_rounds = ["training"] * 2
-            training_visibility = [True] * 2
-
-            if condition == "control":
-                paid_blocks = ["brokerage_fee", "brokerage_fee", "brokerage_fee"]
-            else:
-                paid_blocks = [
-                    "brokerage_fee",
-                    "optional_data_fee",
-                    "optional_data_fee",
-                ]
-                random.shuffle(paid_blocks)
-
-            paid_types = []
-            paid_visibility = []
-            for block_type in paid_blocks:
-                paid_types.extend([block_type] * 4)
-                paid_visibility.extend([block_type == "brokerage_fee"] * 4)
-
-            participant.vars["block_order"] = paid_blocks
-            participant.vars["round_types"] = training_rounds + paid_types
-            participant.vars["data_visibility"] = training_visibility + paid_visibility
-            payable = random.choice(range(3, C.NUM_ROUNDS + 1))
+            participant.vars["round_types"] = build_round_schedule(condition)
+            participant.vars["paid_round_order"] = participant.vars["round_types"][
+                C.NUM_TRAINING_ROUNDS :
+            ]
+            payable = random.choice(
+                range(C.NUM_TRAINING_ROUNDS + 1, C.NUM_ROUNDS + 1)
+            )
             participant.vars["payable_round"] = payable
     for p in subsession.get_players():
         participant = p.participant
-        visibility = participant.vars.get("data_visibility", [False] * C.NUM_ROUNDS)
-        round_types = participant.vars.get("round_types", ["training"] * C.NUM_ROUNDS)
-        block_order = participant.vars.get("block_order", [])
+        round_types = participant.vars.get(
+            "round_types", [C.ROUND_TYPE_TRAINING] * C.NUM_ROUNDS
+        )
         p.session_name = ""
         p.condition = participant.vars.get("condition", "control")
         p.payable_round = participant.vars.get("payable_round", 3)
         p.round_type = (
-            round_types[subsession.round_number - 1] if round_types else "training"
+            round_types[subsession.round_number - 1]
+            if round_types
+            else C.ROUND_TYPE_TRAINING
         )
-        p.data_available = (
-            visibility[subsession.round_number - 1] if visibility else False
-        )
+        p.data_available = compute_data_available(p)
         p.investment_payoff = cu(0)
         p.cumulative_bonuses = cu(participant.vars.get("cumulative_bonuses", cu(0)))
         p.trade_payoff = cu(0)
-        p.block_order = json.dumps(block_order) if block_order else ""
+        p.block_order = ""
 
 
 class C(BaseConstants):
     NAME_IN_URL = "main"
     PLAYERS_PER_GROUP = None
-    NUM_ROUNDS = 14  # 2 training + 12 paid
+    NUM_TRAINING_ROUNDS = 2
+    NUM_PAID_ROUNDS = 12
+    NUM_ROUNDS = NUM_TRAINING_ROUNDS + NUM_PAID_ROUNDS
+    ROUND_TYPE_TRAINING = "training"
+    ROUND_TYPE_PAID = "paid_data"
+    ROUND_TYPE_FREE = "free_data"
+    TREATMENT_ROUND_ORDER = [ROUND_TYPE_PAID, ROUND_TYPE_PAID, ROUND_TYPE_FREE] * 4
     CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
 
 
@@ -344,59 +370,37 @@ class DataFeeDecision(Page):
 
     @staticmethod
     def get_form_fields(player: Player):
-        training_round = player.round_number <= 2
-        if player.round_type == "optional_data_fee":
-            return ["pay_for_data"]
-        if training_round or player.round_type == "brokerage_fee":
-            return ["ack_brokerage_fee"]
-        return []
+        if player.condition != "treatment":
+            return []
+        if player.round_number <= C.NUM_TRAINING_ROUNDS:
+            return []
+        return ["pay_for_data"]
 
     @staticmethod
     def is_displayed(player: Player):
         return bool(DataFeeDecision.get_form_fields(player))
 
     @staticmethod
-    def error_message(player: Player, values):
-        training_round = player.round_number <= 2
-        if (training_round or player.round_type == "brokerage_fee") and not values.get(
-            "ack_brokerage_fee"
-        ):
-            return "Please confirm you understand the brokerage fee for this round."
-
-    @staticmethod
     def before_next_page(player: Player, timeout_happened):
-        if player.round_type == "optional_data_fee":
-            player.data_available = bool(player.pay_for_data)
-        else:
-            player.data_available = True
+        player.data_available = compute_data_available(player)
 
 
 def investment_amount_max(player):
     endowment = player.session.config.get("endowment", 100)
     fee_amount = player.session.config.get("fee_amount", 4)
-    fee_paid = (
-        player.round_number <= 2
-        or player.round_type == "brokerage_fee"
-        or (player.round_type == "optional_data_fee" and player.pay_for_data)
-    )
+    fee_paid = data_fee_paid(player)
     return (endowment - fee_amount) if fee_paid else endowment
 
 
 class Trade(Page):
     form_model = "player"
-    form_fields = ["investment_amount", "return_forecast", "imbalance_informative", "telemetry_payload"]
+    form_fields = ["investment_amount", "return_forecast", "telemetry_payload"]
     instructions = True
 
     @staticmethod
     def get_form_fields(player: Player):
         fields = ["investment_amount", "return_forecast", "telemetry_payload"]
-        # Only ask imbalance belief if data is shown (training, brokerage, or paid access)
-        show_imbalance = (
-            player.round_number <= 2
-            or player.round_type == "brokerage_fee"
-            or (player.round_type == "optional_data_fee" and player.pay_for_data)
-        )
-        if show_imbalance:
+        if player.data_available:
             fields.append("imbalance_informative")
         return fields
     @staticmethod
@@ -407,7 +411,8 @@ class Trade(Page):
         # player=self.player
         print("WE ARE IN PAYOFF CALCULATION!!!!")
         print("*" * 20)
-        training_round = player.round_number <= 2
+        training_round = player.round_number <= C.NUM_TRAINING_ROUNDS
+        player.data_available = compute_data_available(player)
         series_by_round = player.session.vars.get("round_series_by_round", {})
         round_data = (
             series_by_round.get(player.round_number, {})
@@ -423,16 +428,9 @@ class Trade(Page):
         fee_amount = player.session.config.get("fee_amount", 4)
         endowment = player.session.config.get("endowment", 100)
 
-        data_fee = (
-            fee_amount
-            if player.round_type == "optional_data_fee" and player.pay_for_data
-            else 0
-        )
-        brokerage_fee = fee_amount if player.round_type == "brokerage_fee" else 0
-        training_fee = fee_amount if training_round else 0
-        fee_total = data_fee + brokerage_fee + training_fee
-
-        fee_paid = fee_total > 0
+        data_fee = fee_amount if data_fee_paid(player) else 0
+        fee_total = data_fee
+        fee_paid = data_fee > 0
         max_invest = (endowment - fee_amount) if fee_paid else endowment
         invest = player.investment_amount or 0
         invest = max(0, min(invest, max_invest))
@@ -485,56 +483,38 @@ class Trade(Page):
         has_access = bool(player.data_available)
         chart_filename = get_chart_filename(player.round_number, has_access)
         chart_path = f"paths/{chart_filename}" if chart_filename else None
-        block_index = None
-        block_rule = "training"
-        if player.round_number > 2:
-            block_index = ((player.round_number - 3) // 4) + 1
-            block_rule = player.round_type
-        try:
-            block_order = json.loads(player.block_order) if player.block_order else []
-        except json.JSONDecodeError:
-            block_order = []
-        current_block_name = (
-            block_order[block_index - 1] if block_index and block_order else block_rule
-        )
-        fee_paid = (
-            player.round_number <= 2
-            or player.round_type == "brokerage_fee"
-            or (player.round_type == "optional_data_fee" and player.pay_for_data)
-        )
+        training_round = player.round_number <= C.NUM_TRAINING_ROUNDS
+        fee_paid = data_fee_paid(player)
         fee_amount = player.session.config.get("fee_amount", 4)
         endowment = player.session.config.get("endowment", 100)
         max_invest = (endowment - fee_amount) if fee_paid else endowment
-        show_imbalance_question = fee_paid or (
-            player.round_type == "optional_data_fee" and player.pay_for_data
-        )
         return dict(
             chart_path=chart_path,
             chart_filename=chart_filename,
             has_access=has_access,
-            training_round=player.round_number <= 2,
+            training_round=training_round,
             had_choice=player.condition == "treatment"
-            and player.round_type == "optional_data_fee",
+            and player.round_number > C.NUM_TRAINING_ROUNDS,
             paid_for_data=(
                 player.pay_for_data
-                if player.round_type == "optional_data_fee"
+                if player.condition == "treatment"
+                and player.round_number > C.NUM_TRAINING_ROUNDS
                 else None
             ),
             condition=player.condition,
             round_type=player.round_type,
-            block_index=block_index,
-            block_rule=current_block_name,
             data_available=player.data_available,
             round_to_display=(
                 player.round_number
-                if player.round_number <= 2
-                else player.round_number - 2
+                if training_round
+                else player.round_number - C.NUM_TRAINING_ROUNDS
             ),
+            paid_rounds=C.NUM_PAID_ROUNDS,
             max_invest=max_invest,
             fee_paid=fee_paid,
             fee_amount=fee_amount,
             endowment=endowment,
-            show_imbalance_question=show_imbalance_question,
+            show_imbalance_question=bool(player.data_available),
         )
 
 
@@ -549,19 +529,10 @@ class RoundFeedback(Page):
     @staticmethod
     def vars_for_template(player: Player):
         has_access = bool(player.data_available)
-        training_round = player.round_number <= 2
+        training_round = player.round_number <= C.NUM_TRAINING_ROUNDS
         fee_amount = player.session.config.get("fee_amount", 4)
-        data_fee = (
-            fee_amount
-            if player.round_type == "optional_data_fee" and player.pay_for_data
-            else 0
-        )
-        brokerage_fee = (
-            fee_amount
-            if (training_round or player.round_type == "brokerage_fee")
-            else 0
-        )
-        fee_total = data_fee + brokerage_fee
+        data_fee = fee_amount if data_fee_paid(player) else 0
+        fee_total = data_fee
 
         realized_return = player.field_maybe_none("realized_return")
         return_forecast = player.field_maybe_none("return_forecast")
@@ -594,7 +565,9 @@ class RoundFeedback(Page):
             else 0
         )
         round_to_display = (
-            player.round_number if training_round else player.round_number - 2
+            player.round_number
+            if training_round
+            else player.round_number - C.NUM_TRAINING_ROUNDS
         )
         cumulative_bonuses = player.field_maybe_none("cumulative_bonuses") or cu(0)
 
@@ -607,7 +580,6 @@ class RoundFeedback(Page):
             imbalance_was_informative=imbalance_was_informative,
             round_payoff=round_payoff,
             data_fee=data_fee,
-            brokerage_fee=brokerage_fee,
             fee_total=fee_total,
             has_access=has_access,
             forecast_within_band=forecast_within_band,
@@ -628,7 +600,6 @@ class wtpPage2(SurveyJSPage):
 
 
 page_sequence = [
-    BlockIntro,
     DataFeeDecision,
     Trade,
     RoundFeedback,

@@ -1,50 +1,42 @@
 <div id="instruction_container">
-  <p> You will make a sequence of investment decisions. Read these rules carefully; your payment depends on your choices. </p>
-  
-  <h3> Overview </h3>
-  <p> In each trading day (round), you will see a graph showing past data for a traded stock, measured over half-hour intervals. </p>
-  <p> The graph displays:</p>
+  <p>Welcome to this trading experiment! Please read these instructions carefully.</p>
+
+  <h3>Overview</h3>
+  <p>In each round, you will see a graph showing past data for a traded stock, measured over half-hour intervals within a single trading day. The graph displays:</p>
   <ul>
-    <li><strong> The stock return </strong>, expressed in percentage terms. </li>
-    <li><strong> The buy/sell imbalance (order flow imbalance)</strong>, a measure of order flow that captures buying versus selling pressure, 
-                expressed in percentage terms. <br> It is positive when buy order flow exceeds sell order flow, and negative when sell order flow exceeds buy order flow.</li>
+    <li><strong>The stock return</strong>, expressed in percentage terms.</li>
+    <li><strong>The buy/sell imbalance (order flow imbalance)</strong>, a measure of order flow that captures buying versus selling pressure, expressed in percentage terms. It is positive when buy order flow exceeds sell order flow, and negative when sell order flow exceeds buy order flow.</li>
   </ul>
-  <p> In about half the trading days, the buy/sell imbalance is informative and helps predict the next stock return. </p>
-  <p> In the other trading days, the two variables are independent, and the imbalance does <strong>not</strong> help predict returns. </p>
+  <p>In some rounds, the buy/sell imbalance is informative and helps predict the next stock return. In other rounds, the two variables are independent, and the imbalance does not help predict returns.</p>
 
-  <h3> Days and blocks </h3>
-      <ul>
-          <li>There are 14 trading days in total: 2 training days (not paid), followed by 12 paid trading days.</li>
-          <li> All trading days are independent, and the average stock return per 30-minute period is 15%. </li>
-          <li>The 12 paid trading days come in three blocks of 4 days each.</li>
-          <li>Each block is either a <strong>Data fee</strong> block or a <strong>Brokerage fee</strong> block. Block order is randomized.</li>
-      </ul>
-
-  <h3> Block conditions: Data and fees </h3>
+  <h3>Your task</h3>
+  <p>In each round, you are endowed with E${{ endowment }}. Your tasks are:</p>
+  <ol>
+    {% if condition == "treatment" %}
+      <li>At the start of each round, you choose whether to purchase access to the buy/sell imbalance data for E${{ fee_amount }}. After you make your choice, the computer randomly determines the round type:
         <ul>
-            <li><strong>Data fee block:</strong> At the start of each day you may pay E${{ fee_amount }}  to see buy/sell order flow imbalance data. <br> If you do not pay the fee, you will only see return data.</li>
-            <li><strong>Brokerage fee block:</strong> You pay an automatic E${{ fee_amount }} fee each day and you can always see the buy/sell order flow imbalance data.</li>
+          <li><strong>Paid data round (probability 2/3):</strong> Your choice is binding. If you chose to purchase data, E${{ fee_amount }} is deducted from your cash account and you see the imbalance data. If you declined, you pay nothing but do not see the imbalance data.</li>
+          <li><strong>Free data round (probability 1/3):</strong> You see the imbalance data at no cost, regardless of your initial choice.</li>
         </ul>
+      </li>
+    {% endif %}
+    <li>{% if condition == "treatment" %}If you see order imbalance data,{% else %}Assess{% endif %} whether the imbalance can be used to predict the next stock return.</li>
+    <li>Provide a forecast for the next stock return.</li>
+    <li>Choose how much of your endowment you would like to invest in the stock.</li>
+  </ol>
 
-  <h3>Your task each day</h3>
-    <ol>
-      <li>At the start of the day, you are endowed with E${{ endowment }}.</li>
-      <li>In trading days within <strong>Data fee</strong> blocks, decide whether you want to purchase access to the buy/sell imbalance data. </li>
-      <li>Choose how much of your wealth you would like to invest in the stock. The remainder stays in cash: you cannot borrow or short-sell.</li>
-      <li>State whether you think the buy/sell imbalance can be used to predict the next stock return.</li>
-      <li> Provide a forecast for the next stock return.</li>
-    </ol>
+  <p>There are twelve main rounds in the experiment. All rounds are independent, and the average stock return is 15%. Before the main rounds begin, you will complete two practice rounds to familiarize yourself with the interface.</p>
+  <p>After each round, you will see the realized stock return, whether the buy/sell order flow imbalance was actually informative, the accuracy of your forecast, and the total wealth you earned in that round.</p>
 
-  <h3>Payment</h3>
-    <p> Your final payoff comprises of four parts: </p>
-    <ul>
-        <li>Your portfolio value at the end of each day = cash + invested amount × (1 + next return) − applicable fees.</li>
-        <li>Belief bonus: E${{ belief_bonus_amount }} if your informative/not-informative guess is correct.</li>
-        <li>Forecast bonus: E${{ forecast_bonus_amount }} if your forecast is within ±1% of the realized return.</li>
-    <li>Financial quiz bonus: E${{ session.config.fee_per_correct_answer }} for each correct answer in a financial literacy quiz which you will complete after the main trading days.</li>
-        <li>One paid trading day will be selected at random for the investment component. Bonuses accumulate across paid trading days.</li>
-        <li>Training trading days are for practice only.</li>
-    </ul>
-
-  <p>After each day you will see feedback showing the realized return, whether imbalance was informative, any bonuses, fees, and the day payoff.</p>
+  <h3>Your payoff</h3>
+  <p>Your final payoff comprises {% if condition == "treatment" %}four{% else %}three{% endif %} parts:</p>
+  <ol>
+    <li>The value of your portfolio (stocks plus cash) plus any bonus earned, from one randomly selected round.</li>
+    {% if condition == "treatment" %}
+      <li>E${{ belief_bonus_amount }} for every correct assessment of whether the order-flow imbalance can predict returns.</li>
+    {% endif %}
+    <li>E${{ forecast_bonus_amount }} for every precise forecast (within ±1% of the actual stock return).</li>
+    <li>E${{ session.config.fee_per_correct_answer }} for each correct answer in a financial literacy quiz which you will complete after the main rounds.</li>
+  </ol>
+  <p>At the end of the experiment, one of the twelve main rounds will be randomly selected to determine your investment payoff (component 1). Your total payoff in ECU is the sum of (1) from the selected round{% if condition == "treatment" %}, plus (2) accumulated across all rounds{% endif %}, plus (3), plus (4) from the financial literacy quiz. Your final payment in EUR is your payoff in ECU divided by 20.</p>
 </div>

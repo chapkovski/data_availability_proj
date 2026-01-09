@@ -10,7 +10,7 @@ pages:
     elements:
       - type: radiogroup
         name: data_fee_block
-        title: "1. In a data-fee block, what is true?"
+        title: "1. In a paid data day, what is true?"
         validators:
           - type: expression
             text: "Please check your answer."
@@ -18,12 +18,12 @@ pages:
         choices:
           - "You always see the order flow data."
           - value: correct_datafee
-            text: "You may pay E${fee} to see order flow data; otherwise, you can only see returns."
-          - "You cannot trade in data-fee blocks."
-          - "Order flow data is always hidden in data-fee blocks."
+            text: "Your choice is binding: if you purchase, E${fee} is deducted and you see the data; if you decline, you see returns only."
+          - "You cannot trade in paid data days."
+          - "Order flow data is always hidden in paid data days."
       - type: radiogroup
         name: brokerage_fee_block
-        title: "2. In a brokerage-fee block, what is true?"
+        title: "2. In a free data day, what is true?"
         validators:
           - type: expression
             text: "Please check your answer."
@@ -31,7 +31,7 @@ pages:
         choices:
           - "No fees are charged and data is hidden."
           - value: correct_brokerfee
-            text: "An automatic E${fee} platform fee is charged each day; order flow data is always shown."
+            text: "You see the order flow data at no cost, regardless of your initial choice."
           - "You must opt in each day to pay E${fee} or skip order flow data."
           - "Fees only apply in training days."
       - type: radiogroup

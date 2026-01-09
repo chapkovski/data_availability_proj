@@ -13,11 +13,11 @@
                     {% if training_round %}
                         Training day {{ round_to_display }}
                     {% else %}
-                        Day {{ round_to_display }} of 12
+                        Day {{ round_to_display }} of {{ paid_rounds }}
                     {% endif %}
                 </h5>
             </div>
-                <div class="d-flex align-items-center gap-4 flex-wrap">
+            <div class="d-flex align-items-center gap-4 flex-wrap">
                     <div>
                         <div class="text-uppercase small text-muted mb-1">Endowment</div>
                         <div class="fw-semibold">E${{ endowment }}</div>
@@ -31,15 +31,14 @@
                         <div class="text-uppercase small text-muted mb-1">Fee paid</div>
                         <div class="fw-semibold">
                             {% if fee_paid %}E${{ fee_amount }}{% else %}E$0{% endif %}
+                        </div>
                     </div>
-                </div>
-                <div class="border-start ps-4">
-                    <div class="text-uppercase small text-muted mb-1">Block</div>
-                    {% if block_index %}
-                        <div class="fw-semibold">Block {{ block_index }} of 3 </div>
-                    {% else %}
-                        <div class="fw-semibold text-muted">Training phase</div>
-                    {% endif %}
+                    <div class="border-start ps-4">
+                        <div class="text-uppercase small text-muted mb-1">Imbalance data</div>
+                        <div class="fw-semibold">
+                            {% if has_access %}Available{% else %}Not shown{% endif %}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
