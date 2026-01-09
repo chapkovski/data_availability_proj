@@ -158,6 +158,7 @@ class Page(oTreePage):
         r["endowment"] = self.session.config.get("endowment", 100)
         r["belief_bonus_amount"] = self.session.config.get("belief_bonus_amount", 1)
         r["forecast_bonus_amount"] = self.session.config.get("forecast_bonus_amount", 1)
+        r["condition"] = self.participant.vars.get("condition", "control")
         return r
 
 
