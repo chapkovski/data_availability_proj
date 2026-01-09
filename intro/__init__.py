@@ -35,7 +35,7 @@ def _format_placeholders(obj, context):
 
 
 @lru_cache(maxsize=None)
-def load_comprehension_survey(fee_amount):
+def load_comprehension_survey(fee_amount, condition):
     if yaml is None:
         raise RuntimeError("PyYAML is required to load comprehension survey.")
     if not SURVEY_PATH.exists():
@@ -43,7 +43,17 @@ def load_comprehension_survey(fee_amount):
     with SURVEY_PATH.open() as f:
         data = yaml.safe_load(f) or {}
     context = {"fee": fee_amount}
-    return _format_placeholders(data, context)
+    formatted = _format_placeholders(data, context)
+    if condition != "treatment":
+        pages = formatted.get("pages", [])
+        if pages:
+            elements = pages[0].get("elements", [])
+            pages[0]["elements"] = [
+                el
+                for el in elements
+                if el.get("name") not in {"data_fee_block", "brokerage_fee_block"}
+            ]
+    return formatted
 
 
 def process_survey_data(player, survey_results):
@@ -288,7 +298,8 @@ class comprehensionQuestions(SurveyJSPage):
     @staticmethod
     def js_vars(player: Player):
         fee_amount = player.session.config.get('fee_amount', 4)
-        survey = load_comprehension_survey(fee_amount)
+        condition = player.participant.vars.get('condition', 'control')
+        survey = load_comprehension_survey(fee_amount, condition)
         return dict(
             survey_json=survey
         )

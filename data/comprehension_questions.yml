@@ -10,33 +10,33 @@ pages:
     elements:
       - type: radiogroup
         name: data_fee_block
-        title: "1. In a paid data day, what is true?"
+        title: "If you choose to purchase data and the round is a paid data round, what happens?"
         validators:
           - type: expression
             text: "Please check your answer."
             expression: "{data_fee_block} = 'correct_datafee'"
         choices:
-          - "You always see the order flow data."
           - value: correct_datafee
-            text: "Your choice is binding: if you purchase, E${fee} is deducted and you see the data; if you decline, you see returns only."
-          - "You cannot trade in paid data days."
-          - "Order flow data is always hidden in paid data days."
+            text: "You see the imbalance data and E${fee} is deducted from your balance."
+          - "You see the imbalance data at no cost."
+          - "You do not see the imbalance data and E${fee} is deducted."
+          - "You receive E${fee} as a bonus."
       - type: radiogroup
         name: brokerage_fee_block
-        title: "2. In a free data day, what is true?"
+        title: "If you decline to purchase data and the round is a free data round, what happens?"
         validators:
           - type: expression
             text: "Please check your answer."
             expression: "{brokerage_fee_block} = 'correct_brokerfee'"
         choices:
-          - "No fees are charged and data is hidden."
+          - "You do not see the imbalance data."
+          - "You see the imbalance data and E${fee} is deducted from your balance."
           - value: correct_brokerfee
-            text: "You see the order flow data at no cost, regardless of your initial choice."
-          - "You must opt in each day to pay E${fee} or skip order flow data."
-          - "Fees only apply in training days."
+            text: "You see the imbalance data at no cost."
+          - "You must pay E$8 to see the data."
       - type: radiogroup
         name: informativeness
-        title: "3. Is the buy/sell order flow imbalance always useful for predicting the next stock return?"
+        title: "Is the buy/sell order flow imbalance always useful for predicting the next stock return?"
         validators:
           - type: expression
             text: "Please check your answer."
@@ -48,7 +48,7 @@ pages:
           - "It depends on your investment choice."
       - type: radiogroup
         name: forecast
-        title: "4. When do you earn the forecast bonus?"
+        title: "When do you earn the forecast bonus?"
         validators:
           - type: expression
             text: "Please check your answer."
@@ -60,7 +60,7 @@ pages:
           - "When it is equal to the average stock return of 15%."
       - type: radiogroup
         name: endowment
-        title: "5. What happens to the portion of your endowment that you do not invest in the stock?"
+        title: "What happens to the portion of your endowment that you do not invest in the stock?"
         validators:
           - type: expression
             text: "Please check your answer."
@@ -82,7 +82,7 @@ pages:
           - "I prefer not to answer."
       - type: radiogroup
         name: paid_rounds
-        title: "6. How is the portfolio return paid?"
+        title: "How is the portfolio return paid?"
         validators:
           - type: expression
             text: "Please check your answer."
