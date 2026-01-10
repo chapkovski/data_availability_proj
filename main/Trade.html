@@ -13,7 +13,7 @@
                     {% if training_round %}
                         Training day {{ round_to_display }}
                     {% else %}
-                        Day {{ round_to_display }} of {{ paid_rounds }}
+                        Day {{ round_to_display }} of {{ paid_rounds }} {% if condition == "treatment" %}( {% if round_type == "paid_data" %} Paid data {% else %} Free data {% endif %}){% endif %}
                     {% endif %}
                 </h5>
             </div>
