@@ -268,9 +268,20 @@ class Player(BasePlayer):
     difficulty = models.LongStringField(
         label="Did you encounter any difficulty throughout the experiment?", default=""
     )
-    open_comment = models.LongStringField(
-        label="We value your feedback on the usability of this platform. Please share any technical issues, glitches, bugs, or suggestions for improvement to help us enhance your experience."
-    )
+
+    # Pilot feedback questions
+    pilot_difficulty = models.IntegerField()
+    pilot_instruction_clarity = models.IntegerField()
+    pilot_unclear_open = models.LongStringField()
+    pilot_payoff_understanding = models.IntegerField()
+    pilot_interface_clarity = models.IntegerField()
+    pilot_tech_issues = models.StringField()
+    pilot_tech_issues_desc = models.LongStringField()
+    pilot_flow_unsure_steps = models.LongStringField()
+    pilot_one_change = models.LongStringField()
+    pilot_surprises_mismatch = models.LongStringField()
+    pilot_missing_info = models.LongStringField()
+    pilot_confusing_wording = models.LongStringField()
 
 
 class HoltLaury(Page):
@@ -400,10 +411,7 @@ class Payoff(Page):
         player.participant.vars["total_bonus"] = total
 
 
-class CommentPage(Page):
-    form_model = "player"
-    form_fields = ["open_comment"]
-
+class PilotFeedback(SurveyJSPage):
     @staticmethod
     def is_displayed(player: Player):
         return player.round_number == C.NUM_ROUNDS
@@ -436,6 +444,6 @@ page_sequence = [
     literacyQuiz,
     Demographics,
     Payoff,
-    CommentPage,
+    PilotFeedback,
     FinalForProlific,
 ]
