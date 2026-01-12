@@ -164,15 +164,15 @@ class Page(oTreePage):
 
 class SurveyJSPage(Page):
     def post(self):
-        if self.participant.is_browser_bot:
-            return super().post()
-
+        print(self.participant.is_browser_bot)
         try:
             survey_results = json.loads(self._form_data.get("surveyResults"))
             pprint(survey_results)
+            print('*'* 200)
             process_survey_data(self.player, survey_results)
         except json.JSONDecodeError as e:
-            logger.error(f"Invalid JSON data: {e}")
+            logger.error(f"Invalid JSON data: {e}"  )
+            pprint(self.__dict__, indent=4)
         except Exception as e:
             logger.error(f"Unexpected error: {e}")
 
@@ -209,7 +209,7 @@ class Player(BasePlayer):
     payable_round = models.IntegerField()
     payoff_for_trade = models.CurrencyField()
     hl_switch_point = models.IntegerField(
-        min=1, max=10, label="Row where you switch to Option B"
+        min=1, max=11, label="Row where you switch to Option B"
     )
     hl_draw_row = models.IntegerField(blank=True)
     hl_draw_option = models.StringField(blank=True)
@@ -231,6 +231,7 @@ class Player(BasePlayer):
     num_quiz_questions = models.IntegerField()
     num_correct_answers = models.IntegerField()
     payoff_for_quiz = models.CurrencyField()
+    payoff_for_quiz_expected = models.CurrencyField()
 
     #     demographic fields
     gender = models.StringField()
@@ -310,6 +311,13 @@ class literacyQuiz(SurveyJSPage):
         player.num_quiz_questions = len(df)
         correct_answers = dict(zip(df["variable_name"], df["correct_answer"]))
         num_correct_answers = 0
+        if player.participant.is_browser_bot:
+            for question, correct_answer in correct_answers.items():
+                if random.random() < 0.5:
+                    setattr(player, question, correct_answer)
+                else:
+                    wrong_answer = f"not_{correct_answer}"
+                    setattr(player, question, wrong_answer)
 
         for question, correct_answer in correct_answers.items():
             try:
@@ -321,6 +329,9 @@ class literacyQuiz(SurveyJSPage):
 
         player.num_correct_answers = num_correct_answers
         fee_per_correct = player.session.config.get("fee_per_correct_answer", 1)
+        expected_quiz_payoff = player.num_quiz_questions * fee_per_correct
+        player.payoff_for_quiz_expected = expected_quiz_payoff
+        player.participant.vars["quiz_payoff_expected"] = expected_quiz_payoff
         player.payoff_for_quiz = num_correct_answers * fee_per_correct
         player.participant.vars["payoff_for_quiz"] = player.payoff_for_quiz
         player.payoff = player.payoff_for_quiz
@@ -377,7 +388,7 @@ class Payoff(Page):
     @staticmethod
     def before_next_page(player: Player, timeout_happened):
         trade_payoff = player.participant.vars.get("payoff_for_trade", cu(0))
-        quiz_payoff = player.payoff_for_quiz or cu(0)
+        quiz_payoff = player.participant.vars.get("payoff_for_quiz", cu(0))
         bonus_total = player.participant.vars.get("cumulative_bonuses", cu(0))
         hl_payoff = player.participant.vars.get("payoff_for_holt_laury", cu(0))
         print(

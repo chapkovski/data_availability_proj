@@ -51,7 +51,7 @@
                 <div class="alert alert-warning py-2 mb-3" v-if="hasInconsistency">
                     Please choose A in early rows and switch to B at most once; no A choices after switching to B. Also select an option for every row.
                 </div>
-                <div class="text-muted small">Detected switch point: <strong v-if="switchPoint">[[ switchPoint ]]</strong><span v-else>none yet</span></div>
+                <div class="text-muted small">Detected switch point: <strong v-if="switchPoint">[[ switchPointLabel ]]</strong><span v-else>none yet</span></div>
                 <div class="d-none">
                     {{ formfield 'hl_switch_point' }}
                 </div>
@@ -78,7 +78,13 @@
             computed: {
                 switchPoint() {
                     const idx = this.selections.findIndex(s => s === 'B');
-                    return idx === -1 ? null : idx + 1;
+                    if (idx === -1) {
+                        return this.selections.every(s => s !== null) ? this.rows.length + 1 : null;
+                    }
+                    return idx + 1;
+                },
+                switchPointLabel() {
+                    return this.switchPoint === this.rows.length + 1 ? 'no switch (all A)' : this.switchPoint;
                 },
                 hasInconsistency() {
                     let seenB = false;

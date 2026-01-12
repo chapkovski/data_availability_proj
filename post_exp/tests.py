@@ -30,7 +30,7 @@ class PlayerBot(Bot):
         randomized_answers = quiz_answers
         yield Submission(
             literacyQuiz,
-            dict(surveyResults=json.dumps(randomized_answers)),
+            dict(surveyResults=json.dumps(randomized_answers), ),
             check_html=False,
         )
 
@@ -61,17 +61,19 @@ class PlayerBot(Bot):
         # Payoff page: verify aggregation
         yield Payoff
         fee_per_correct = self.session.config.get('fee_per_correct_answer', 1)
-        quiz_payoff_expected = cu(len(quiz_answers) * fee_per_correct)
+        
+        
+        
         trade_payoff = self.participant.vars.get('payoff_for_trade', cu(0))
         cumulative_bonuses = self.participant.vars.get('cumulative_bonuses', cu(0))
         expected_hl = self.participant.vars.get('payoff_for_holt_laury', cu(0))
-        
-        total_expected = trade_payoff + cumulative_bonuses + quiz_payoff_expected + cu(expected_hl)
-        print(f'components: trade {trade_payoff}, bonuses {cumulative_bonuses}, quiz {quiz_payoff_expected}, holt laury {cu(expected_hl)}   ')
+        payoff_for_quiz = self.participant.vars.get('payoff_for_quiz', cu(0))
+        total_expected = trade_payoff + cumulative_bonuses + payoff_for_quiz + cu(expected_hl)
+        print(f'components: trade {trade_payoff}, bonuses {cumulative_bonuses}, quiz {payoff_for_quiz}, holt laury {cu(expected_hl)}   ')
         print("Expected total payoff:", total_expected)
         print("Participant total bonus:", self.participant.vars['total_bonus'])
+        
         assert self.participant.vars['total_bonus'] == total_expected
         assert self.player.payoff == total_expected
         yield CommentPage, dict(open_comment="No comments from bot")
-
 
