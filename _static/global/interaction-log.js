@@ -1,11 +1,12 @@
 // Simple telemetry helper to log user interaction signals on the Trade page.
 class TelemetryCollector {
-  constructor() {
+  constructor(opts = {}) {
     this.events = [];
     this.boundHandlers = [];
     this.lastEvent = null;
     this.dedupeMs = 500;
     this.windowFocused = document.hasFocus();
+    this.onRecord = typeof opts.onRecord === 'function' ? opts.onRecord : null;
   }
 
   record(type, detail = {}) {
@@ -30,6 +31,13 @@ class TelemetryCollector {
     if (this.events.length > 2000) {
       this.events.shift();
     }
+    if (this.onRecord) {
+      try {
+        this.onRecord(entry, this.events);
+      } catch (e) {
+        // avoid breaking telemetry on callback errors
+      }
+    }
   }
 
   on(event, target, handler, opts) {
@@ -38,6 +46,8 @@ class TelemetryCollector {
   }
 
   attach() {
+    this.record('page-load', { path: location.pathname });
+
     this.on('visibilitychange', document, () => {
       this.record('visibilitychange', { state: document.visibilityState });
     });
@@ -65,6 +75,26 @@ class TelemetryCollector {
       if (e.button === 2) {
         this.record('right-click', { x: e.clientX, y: e.clientY, target: e.target?.tagName });
       }
+    });
+
+    const trackTags = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'LABEL']);
+    const targetInfo = (target) => ({
+      tag: target?.tagName || null,
+      name: target?.name || null,
+      id: target?.id || null,
+      type: target?.type || null,
+    });
+
+    this.on('click', document, (e) => {
+      const target = e.target;
+      if (!target || !trackTags.has(target.tagName)) return;
+      this.record('click', targetInfo(target));
+    });
+
+    this.on('input', document, (e) => {
+      const target = e.target;
+      if (!target || !trackTags.has(target.tagName)) return;
+      this.record('input', targetInfo(target));
     });
 
     const selectionHasImage = () => {
@@ -95,8 +125,8 @@ class TelemetryCollector {
   }
 }
 
-export function startTelemetry() {
-  const collector = new TelemetryCollector();
+export function startTelemetry(opts = {}) {
+  const collector = new TelemetryCollector(opts);
   collector.attach();
   return collector;
 }

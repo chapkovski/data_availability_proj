@@ -92,17 +92,26 @@
         </div>
     </div>
 </div>
-<input type="hidden" name="telemetry_payload" id="telemetry_payload" value="">
-{{ next_button }}
+<input type="hidden" name="telemetry_payload" id="telemetry_payload" value="[]">
+<div class="my-3">
+    {{ next_button }}
+</div>
 {% endblock %}
 
 {% block scripts %}
 {{ super }}
 <script type="module">
-    import { startTelemetry } from "{% static 'global/telemetry.js' %}";
-    const telemetry = startTelemetry();
     const form = document.querySelector("form");
     const hidden = document.getElementById("telemetry_payload");
+    const ensureHidden = () => {
+        if (hidden && !hidden.value) {
+            hidden.value = "[]";
+        }
+    };
+    let telemetry = {
+        events: [],
+        record: () => {},
+    };
     const serialize = () => {
         try {
             return JSON.stringify(telemetry.events || []);
@@ -110,11 +119,68 @@
             return "[]";
         }
     };
-    if (form && hidden) {
-        form.addEventListener("submit", () => {
+    const updateHidden = () => {
+        if (hidden) {
             hidden.value = serialize();
+        }
+    };
+    const fallbackTelemetry = () => {
+        const events = [];
+        const record = (type, detail = {}) => {
+            events.push({ type, detail, ts: new Date().toISOString() });
+            if (events.length > 2000) {
+                events.shift();
+            }
+        };
+        record("page-load", { path: location.pathname });
+        const trackTags = new Set(["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA", "LABEL"]);
+        document.addEventListener("click", (e) => {
+            const target = e.target;
+            if (!target || !trackTags.has(target.tagName)) return;
+            record("click", {
+                tag: target.tagName,
+                name: target.name || null,
+                id: target.id || null,
+                type: target.type || null,
+            });
+        });
+        document.addEventListener("input", (e) => {
+            const target = e.target;
+            if (!target || !trackTags.has(target.tagName)) return;
+            record("input", {
+                tag: target.tagName,
+                name: target.name || null,
+                id: target.id || null,
+                type: target.type || null,
+            });
+        });
+        document.addEventListener("visibilitychange", () => {
+            record("visibilitychange", { state: document.visibilityState });
+        });
+        return { events, record };
+    };
+    const setTelemetry = (nextTelemetry) => {
+        telemetry = nextTelemetry;
+        window.tradeTelemetry = telemetry;
+        updateHidden();
+    };
+    ensureHidden();
+    if (form) {
+        form.addEventListener("submit", () => {
+            if (telemetry && typeof telemetry.record === "function") {
+                telemetry.record("form-submit");
+            }
+            updateHidden();
         });
     }
-    window.tradeTelemetry = telemetry;
+    window.addEventListener("pagehide", updateHidden);
+    import("{% static 'global/interaction-log.js' %}")
+        .then((mod) => {
+            setTelemetry(mod.startTelemetry({ onRecord: updateHidden }));
+        })
+        .catch((err) => {
+            console.warn("Telemetry module failed to load, using fallback.", err);
+            setTelemetry(fallbackTelemetry());
+        });
 </script>
 {% endblock %}

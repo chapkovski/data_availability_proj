@@ -250,6 +250,7 @@ def creating_session(subsession):
             )
             participant.vars["payable_round"] = payable
     for p in subsession.get_players():
+        p.inner_round_number = subsession.round_number
         participant = p.participant
         round_types = participant.vars.get(
             "round_types", [C.ROUND_TYPE_TRAINING] * C.NUM_ROUNDS
@@ -294,6 +295,7 @@ class Group(BaseGroup):
 
 
 class Player(BasePlayer):
+    inner_round_number = models.IntegerField()
     session_name = models.StringField()
     condition = models.StringField()
     block_order = models.LongStringField(blank=True)
