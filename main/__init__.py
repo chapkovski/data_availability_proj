@@ -308,8 +308,8 @@ class Player(BasePlayer):
     round_type = models.StringField()
     investment_amount = models.FloatField(min=0, label="Amount to invest (E$)")
     return_forecast = models.FloatField(
-        min=-100, max=100, label="Forecast for next return (%)"
-    )
+        min=-20, max=50, label="Forecast for next return (%)"
+    ) # 3 standard deviation CI
     telemetry_payload = models.LongStringField(blank=True)
     imbalance_informative = models.BooleanField(
         label="Do you think order-flow imbalance predicts the next return?",
