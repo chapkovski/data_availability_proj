@@ -548,7 +548,7 @@ class RoundFeedback(Page):
         investment_payoff = player.field_maybe_none("investment_payoff")
 
         forecast_within_band = (
-            abs(return_forecast - realized_return) <= 1
+            abs(return_forecast - realized_return) <= 5
             if (realized_return is not None and return_forecast is not None)
             else None
         )

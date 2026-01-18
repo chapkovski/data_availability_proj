@@ -15,7 +15,7 @@ class PlayerBot(Bot):
         condition = self.participant.vars.get("condition", "control")
         survey_payload = {
             "informativeness": "It is informative in some days and uninformative in others.",
-            "forecast": "When it is within ±1% of the realized stock return.",
+            "forecast": "When it is within ±5% of the realized stock return.",
             "endowment": "It remains in cash and stays unchanged.",
             "attention_check": "third_option",
             "paid_rounds": "One paid day is randomly selected; bonuses accumulate across paid days.",
