@@ -411,10 +411,9 @@ class Payoff(Page):
         player.participant.vars["total_bonus"] = total
 
 
-class PilotFeedback(SurveyJSPage):
-    @staticmethod
-    def is_displayed(player: Player):
-        return player.round_number == C.NUM_ROUNDS
+class CommentPage(Page):
+    form_model = "player"
+    form_fields = ["open_comment"]
 
 
 class FinalForProlific(Page):
