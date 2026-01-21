@@ -76,22 +76,22 @@ class PlayerBot(Bot):
         assert self.participant.vars["quiz_payoff_expected"] == quiz_payoff_expected
         assert self.participant.vars['total_bonus'] == total_expected
         assert self.player.payoff == total_expected
-        pilot_payload = {
-            "pilot_difficulty": random.randint(1, 7),
-            "pilot_instruction_clarity": random.randint(1, 7),
-            "pilot_unclear_open": "Nothing was unclear.",
-            "pilot_payoff_understanding": random.randint(1, 7),
-            "pilot_interface_clarity": random.randint(1, 7),
-            "pilot_tech_issues": "No",
-            "pilot_tech_issues_desc": "No issues.",
-            "pilot_flow_unsure_steps": "I was never unsure.",
-            "pilot_one_change": "No changes.",
-            "pilot_surprises_mismatch": "Nothing differed.",
-            "pilot_missing_info": "No.",
-            "pilot_confusing_wording": "No.",
-        }
-        yield Submission(
-            PilotFeedback,
-            dict(surveyResults=json.dumps(pilot_payload)),
-            check_html=False,
-        )
+        # pilot_payload = {
+        #     "pilot_difficulty": random.randint(1, 7),
+        #     "pilot_instruction_clarity": random.randint(1, 7),
+        #     "pilot_unclear_open": "Nothing was unclear.",
+        #     "pilot_payoff_understanding": random.randint(1, 7),
+        #     "pilot_interface_clarity": random.randint(1, 7),
+        #     "pilot_tech_issues": "No",
+        #     "pilot_tech_issues_desc": "No issues.",
+        #     "pilot_flow_unsure_steps": "I was never unsure.",
+        #     "pilot_one_change": "No changes.",
+        #     "pilot_surprises_mismatch": "Nothing differed.",
+        #     "pilot_missing_info": "No.",
+        #     "pilot_confusing_wording": "No.",
+        # }
+        # yield Submission(
+        #     PilotFeedback,
+        #     dict(surveyResults=json.dumps(pilot_payload)),
+        #     check_html=False,
+        # )
