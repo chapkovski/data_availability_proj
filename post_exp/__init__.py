@@ -268,10 +268,6 @@ class Player(BasePlayer):
     difficulty = models.LongStringField(
         label="Did you encounter any difficulty throughout the experiment?", default=""
     )
-    
-    open_comment = models.LongStringField(
-        label="We value your feedback on the usability of this platform. Please share any technical issues, glitches, bugs, or suggestions for improvement to help us enhance your experience."
-    )
 
     # Pilot feedback questions
     pilot_difficulty = models.IntegerField()
