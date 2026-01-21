@@ -444,6 +444,6 @@ page_sequence = [
     literacyQuiz,
     Demographics,
     Payoff,
-    PilotFeedback,
+    CommentPage,
     FinalForProlific,
 ]
