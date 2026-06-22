@@ -155,7 +155,10 @@ class C(BaseConstants):
     NAME_IN_URL = 'intro'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
-    CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
+    # To reintroduce control participants, add "control" entries to this list
+    # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
+    # every participant is assigned to treatment (zero control participants).
+    CONDITION_PATTERN = ["treatment"]
 
 
 class Subsession(BaseSubsession):
