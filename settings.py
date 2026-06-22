@@ -48,7 +48,6 @@ SESSION_CONFIG_DEFAULTS = dict(
     prolific_no_id_code="NO_ID",
     fee_amount=5,
     endowment=100,
-    belief_bonus_amount=1,
     forecast_bonus_amount=1,
     fee_per_correct_answer=0.25,
     use_browser_bots=False,
