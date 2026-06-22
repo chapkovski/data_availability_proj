@@ -21,10 +21,6 @@ Day {{ round_to_display }} results
                 <div class="card-header bg-light"><strong>Your inputs</strong></div>
                 <div class="card-body">
                     <p class="mb-1"><strong>Investment:</strong> {{ investment_amount }} E$</p>
-                    <p class="mb-1">
-                        <strong>Belief on imbalance:</strong>
-                        {% if imbalance_informative %}Informative{% else %}Not informative{% endif %}
-                    </p>
                     <p class="mb-1"><strong>Return forecast:</strong> {{ return_forecast }}%</p>
                 </div>
             </div>
@@ -39,10 +35,6 @@ Day {{ round_to_display }} results
                         {{ realized_return | to2 }}%
                     </p>
                     <p class="mb-1">
-                        <strong>Imbalance truly informative?</strong>
-                        {{ imbalance_label }}
-                    </p>
-                    <p class="mb-1">
                         <strong>Forecast within ±5%?</strong>
                         {{ forecast_label }}
                     </p>
@@ -55,9 +47,6 @@ Day {{ round_to_display }} results
                 <div class="card-header bg-light"><strong>Fees & payoff</strong></div>
                 <div class="card-body">
                     <p class="mb-1"><strong>Data fee:</strong> E${{ data_fee }}</p>
-                    <p class="mb-1"><strong>Belief bonus:</strong>
-                        E${{ belief_bonus_display }}
-                    </p>
                     <p class="mb-3"><strong>Forecast bonus:</strong>
                         E${{ forecast_bonus_display }}
                     </p>

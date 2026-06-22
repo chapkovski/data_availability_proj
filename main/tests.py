@@ -23,9 +23,6 @@ class PlayerBot(Bot):
             investment_amount=invest,
             return_forecast=random.randint(-20, 20),
         )
-        # Imbalance question is shown when data is available
-        if self.player.data_available:
-            form_data['imbalance_informative'] = random.choice([True, False])
         yield Trade, form_data
 
         # Feedback page has no form
