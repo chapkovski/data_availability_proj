@@ -10,25 +10,14 @@
         100% { opacity: 1; transform: scale(1); }
     }
     .day-announce__result.is-revealing { animation: dayRevealPop 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.28) both; }
-    .day-announce__suspense .spinner-border { width: 1.5rem; height: 1.5rem; }
-    .day-announce__cycler { display: inline-block; min-width: 8.5em; }
     @media (prefers-reduced-motion: reduce) {
         .day-announce__result.is-revealing { animation: none; }
     }
 </style>
 <div class="container-fluid py-3">
     {% if condition == "treatment" and not training_round %}
-    <div id="day-announce" class="day-announce mb-3" data-round-type="{{ round_type }}">
-        <!-- Suspense: revealed by JS, hidden by default so no-JS users see the result -->
-        <div class="day-announce__suspense alert alert-secondary border-2 d-flex align-items-center gap-3 py-3" role="status" hidden>
-            <div class="spinner-border text-secondary" role="presentation" aria-hidden="true"></div>
-            <div>
-                <h5 class="alert-heading mb-1">The computer is determining today's data terms…</h5>
-                <p class="mb-0"><span class="day-announce__cycler fw-bold">Paid data day</span></p>
-            </div>
-        </div>
-        <!-- Result -->
-        <div class="day-announce__result">
+    <div class="day-announce mb-3">
+        <div class="day-announce__result is-revealing">
             {% if round_type == "paid_data" %}
             <div class="alert alert-warning border-2 border-warning shadow-sm d-flex align-items-center gap-3 py-3" role="alert">
                 <span class="fs-2">💳</span>
@@ -149,41 +138,6 @@
 
 {% block scripts %}
 {{ super }}
-<script>
-    (function () {
-        const wrap = document.getElementById("day-announce");
-        if (!wrap) return;
-        const suspense = wrap.querySelector(".day-announce__suspense");
-        const result = wrap.querySelector(".day-announce__result");
-        const cycler = wrap.querySelector(".day-announce__cycler");
-        const reduceMotion = window.matchMedia
-            && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        // No-JS / reduced-motion users already see the result; skip the suspense.
-        if (!suspense || !result || reduceMotion) return;
-
-        const isFree = wrap.dataset.roundType === "free_data";
-        const labels = ["Paid data day", "Free data day"];
-        // Start suspense, hide the final result.
-        result.hidden = true;
-        suspense.hidden = false;
-        let i = 0;
-        const spin = setInterval(() => {
-            i = (i + 1) % labels.length;
-            if (cycler) cycler.textContent = labels[i];
-        }, 140);
-
-        setTimeout(() => {
-            clearInterval(spin);
-            // Land on the true outcome for a beat before revealing.
-            if (cycler) cycler.textContent = isFree ? "Free data day" : "Paid data day";
-            setTimeout(() => {
-                suspense.hidden = true;
-                result.hidden = false;
-                result.classList.add("is-revealing");
-            }, 350);
-        }, 1600);
-    })();
-</script>
 <script type="module">
     const form = document.querySelector("form");
     const hidden = document.getElementById("telemetry_payload");
