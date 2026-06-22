@@ -282,7 +282,10 @@ class C(BaseConstants):
                              ROUND_TYPE_PAID, ROUND_TYPE_PAID, ROUND_TYPE_FREE,
                              ROUND_TYPE_FREE, ROUND_TYPE_PAID, ROUND_TYPE_PAID,
                              ROUND_TYPE_PAID, ROUND_TYPE_FREE, ROUND_TYPE_PAID]
-    CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
+    # To reintroduce control participants, add "control" entries to this list
+    # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
+    # every participant is assigned to treatment (zero control participants).
+    CONDITION_PATTERN = ["treatment"]
 
 
 class Subsession(BaseSubsession):
