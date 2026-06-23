@@ -199,7 +199,6 @@ class Page(oTreePage):
         r["pay_for_correct_real"] = pay_for_correct * exchange_rate
         r["fee_amount"] = self.session.config.get("fee_amount", 4)
         r["endowment"] = self.session.config.get("endowment", 100)
-        r["belief_bonus_amount"] = self.session.config.get("belief_bonus_amount", 1)
         r["forecast_bonus_amount"] = self.session.config.get("forecast_bonus_amount", 1)
         r["condition"] = self.participant.vars.get("condition", "control")
         return r
@@ -283,7 +282,10 @@ class C(BaseConstants):
                              ROUND_TYPE_PAID, ROUND_TYPE_PAID, ROUND_TYPE_FREE,
                              ROUND_TYPE_FREE, ROUND_TYPE_PAID, ROUND_TYPE_PAID,
                              ROUND_TYPE_PAID, ROUND_TYPE_FREE, ROUND_TYPE_PAID]
-    CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
+    # To reintroduce control participants, add "control" entries to this list
+    # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
+    # every participant is assigned to treatment (zero control participants).
+    CONDITION_PATTERN = ["treatment"]
 
 
 class Subsession(BaseSubsession):
@@ -311,13 +313,8 @@ class Player(BasePlayer):
         min=-20, max=50, label="Forecast for next return (%)"
     ) # 3 standard deviation CI
     telemetry_payload = models.LongStringField(blank=True)
-    imbalance_informative = models.BooleanField(
-        label="Do you think order-flow imbalance predicts the next return?",
-        widget=widgets.RadioSelectHorizontal,
-    )
     # Optional placeholders for realized outcomes; can be populated by upstream process if available
     realized_return = models.FloatField(blank=True)
-    imbalance_was_informative = models.BooleanField(blank=True)
     investment_payoff = models.CurrencyField(blank=True)
     cumulative_bonuses = models.CurrencyField(blank=True)
     round_payoff = models.CurrencyField(blank=True)
@@ -404,10 +401,7 @@ class Trade(Page):
 
     @staticmethod
     def get_form_fields(player: Player):
-        fields = ["investment_amount", "return_forecast", "telemetry_payload"]
-        if player.data_available:
-            fields.append("imbalance_informative")
-        return fields
+        return ["investment_amount", "return_forecast", "telemetry_payload"]
     @staticmethod
     def js_vars(player: Player):
         
@@ -426,9 +420,7 @@ class Trade(Page):
         )
 
         realized_return = round_data.get("next_return")
-        informative_flag = round_data.get("imbalance_informative")
         player.realized_return = realized_return
-        player.imbalance_was_informative = informative_flag
 
         fee_amount = player.session.config.get("fee_amount", 4)
         endowment = player.session.config.get("endowment", 100)
@@ -446,18 +438,6 @@ class Trade(Page):
         else:
             wealth = cash + invest * (1 + realized_return / 100)
 
-        belief_bonus = 0
-        player_guess = player.field_maybe_none("imbalance_informative")
-        if informative_flag is not None and player_guess is not None:
-            belief_bonus = (
-                player.session.config.get("belief_bonus_amount", 1)
-                if (
-                    bool(player_guess) == bool(informative_flag)
-                    and player.data_available
-                )
-                else 0
-            )
-
         forecast_bonus = 0
         player_forecast = player.field_maybe_none("return_forecast")
         if realized_return is not None and player_forecast is not None:
@@ -466,7 +446,7 @@ class Trade(Page):
 
         investment_payoff = wealth - fee_total
         investment_payoff_currency = cu(investment_payoff)
-        round_bonus_total = belief_bonus + forecast_bonus
+        round_bonus_total = forecast_bonus
         if training_round:
             investment_payoff = 0
             investment_payoff_currency = cu(0)
@@ -519,7 +499,6 @@ class Trade(Page):
             fee_paid=fee_paid,
             fee_amount=fee_amount,
             endowment=endowment,
-            show_imbalance_question=bool(player.data_available),
         )
 
 
@@ -541,8 +520,6 @@ class RoundFeedback(Page):
 
         realized_return = player.field_maybe_none("realized_return")
         return_forecast = player.field_maybe_none("return_forecast")
-        imbalance_was_informative = player.field_maybe_none("imbalance_was_informative")
-        imbalance_informative = player.field_maybe_none("imbalance_informative")
         investment_amount = player.field_maybe_none("investment_amount")
         round_payoff = player.field_maybe_none("round_payoff")
         investment_payoff = player.field_maybe_none("investment_payoff")
@@ -552,18 +529,7 @@ class RoundFeedback(Page):
             if (realized_return is not None and return_forecast is not None)
             else None
         )
-        imbalance_label = "Yes" if imbalance_was_informative else "No"
         forecast_label = "Yes" if forecast_within_band else "No"
-        belief_bonus_display = (
-            player.session.config.get("belief_bonus_amount", 1)
-            if (
-                imbalance_was_informative is not None
-                and imbalance_informative is not None
-                and bool(imbalance_informative) == bool(imbalance_was_informative)
-                and has_access
-            )
-            else 0
-        )
         forecast_bonus_display = (
             player.session.config.get("forecast_bonus_amount", 1)
             if forecast_within_band
@@ -579,18 +545,14 @@ class RoundFeedback(Page):
         return dict(
             training_round=training_round,
             investment_amount=investment_amount,
-            imbalance_informative=imbalance_informative,
             return_forecast=return_forecast,
             realized_return=realized_return,
-            imbalance_was_informative=imbalance_was_informative,
             round_payoff=round_payoff,
             data_fee=data_fee,
             fee_total=fee_total,
             has_access=has_access,
             forecast_within_band=forecast_within_band,
-            imbalance_label=imbalance_label,
             forecast_label=forecast_label,
-            belief_bonus_display=belief_bonus_display,
             forecast_bonus_display=forecast_bonus_display,
             round_to_display=round_to_display,
             endowment=player.session.config.get("endowment", 100),

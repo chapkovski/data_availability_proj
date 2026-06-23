@@ -126,7 +126,6 @@ class Page(oTreePage):
         r['pay_for_correct_real'] = pay_for_correct * exchange_rate
         r['fee_amount'] = self.session.config.get('fee_amount', 4)
         r['endowment'] = self.session.config.get('endowment', 100)
-        r['belief_bonus_amount'] = self.session.config.get('belief_bonus_amount', 1)
         r['forecast_bonus_amount'] = self.session.config.get('forecast_bonus_amount', 1)
         r['condition'] = self.participant.vars.get('condition', 'control')
         return r
@@ -156,7 +155,10 @@ class C(BaseConstants):
     NAME_IN_URL = 'intro'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
-    CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
+    # To reintroduce control participants, add "control" entries to this list
+    # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
+    # every participant is assigned to treatment (zero control participants).
+    CONDITION_PATTERN = ["treatment"]
 
 
 class Subsession(BaseSubsession):

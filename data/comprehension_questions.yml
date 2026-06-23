@@ -35,18 +35,6 @@ pages:
             text: "You see the imbalance data at no cost."
           - "You must pay E$8 to see the data."
       - type: radiogroup
-        name: informativeness
-        title: "Is the buy/sell order flow imbalance always useful for predicting the next stock return?"
-        validators:
-          - type: expression
-            text: "Please check your answer."
-            expression: "{informativeness} = 'It is informative in some days and uninformative in others.'"
-        choices:
-          - "Yes, it is always informative."
-          - "No, it is never informative."
-          - "It is informative in some days and uninformative in others."
-          - "It depends on your investment choice."
-      - type: radiogroup
         name: forecast
         title: "When do you earn the forecast bonus?"
         validators:
