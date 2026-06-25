@@ -322,7 +322,7 @@ class Player(BasePlayer):
             [4, "Very confident"],
             [5, "Extremely confident"],
         ],
-        widget=widgets.RadioSelect,
+        widget=widgets.RadioSelectHorizontal,
     )
     telemetry_payload = models.LongStringField(blank=True)
     # Optional placeholders for realized outcomes; can be populated by upstream process if available

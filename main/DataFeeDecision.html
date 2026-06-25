@@ -13,7 +13,6 @@
         100% { opacity: 1; transform: scale(1); }
     }
     #purchase-outcome.is-revealing { animation: dayRevealPop 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.28) both; }
-    .draw-spinner { width: 1.5rem; height: 1.5rem; }
     @media (prefers-reduced-motion: reduce) {
         #purchase-outcome.is-revealing { animation: none; }
     }
@@ -40,14 +39,10 @@
         </div>
     </div>
 
-    <!-- Drawing / outcome card (revealed after confirmation) -->
+    <!-- Outcome card (revealed after confirmation) -->
     <div id="purchase-draw" class="card border-2" hidden>
         <div class="card-body">
-            <div id="purchase-drawing" class="d-flex align-items-center gap-3 py-2">
-                <div class="spinner-border text-secondary draw-spinner" role="status" aria-hidden="true"></div>
-                <h5 class="mb-0">The computer is determining today's data terms…</h5>
-            </div>
-            <div id="purchase-outcome" hidden></div>
+            <div id="purchase-outcome"></div>
             <div id="purchase-continue" class="mt-3" hidden>{{ next_button }}</div>
         </div>
     </div>
@@ -64,14 +59,10 @@
 
         const decision = document.getElementById("purchase-decision");
         const drawCard = document.getElementById("purchase-draw");
-        const drawing = document.getElementById("purchase-drawing");
         const outcome = document.getElementById("purchase-outcome");
         const continueBox = document.getElementById("purchase-continue");
         const confirmBtn = document.getElementById("confirm-choice");
         const warning = document.getElementById("choice-warning");
-
-        const reduceMotion = window.matchMedia
-            && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         const getChoice = () => {
             const checked = document.querySelector('input[name="pay_for_data"]:checked');
@@ -98,9 +89,7 @@
         };
 
         const reveal = (purchased) => {
-            drawing.hidden = true;
             outcome.innerHTML = outcomeHtml(purchased);
-            outcome.hidden = false;
             outcome.classList.add("is-revealing");
             continueBox.hidden = false;
         };
@@ -115,13 +104,7 @@
             const purchased = choice === "True" || choice === "true" || choice === "1";
             decision.hidden = true;
             drawCard.hidden = false;
-            if (reduceMotion) {
-                reveal(purchased);
-            } else {
-                drawing.hidden = false;
-                outcome.hidden = true;
-                setTimeout(() => reveal(purchased), 1500);
-            }
+            reveal(purchased);
         });
     })();
 </script>

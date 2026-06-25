@@ -3,6 +3,12 @@
 
 {% block title %}{% endblock %}
 {% block content %}
+<style>
+    /* Compact, horizontal 5-point confidence bar next to the forecast input. */
+    .confidence-compact .form-check-inline { margin-right: .6rem; }
+    .confidence-compact .form-check-label { font-size: .8rem; line-height: 1.1; }
+    .confidence-compact .form-check-input { margin-top: .15rem; }
+</style>
 <div class="container-fluid py-3">
     <!-- Top trading summary bar -->
     <div class="card mb-3 shadow-sm">
@@ -77,14 +83,14 @@
             <p class="text-muted mb-4">
                 Provide your forecast for the next return and how confident you are in it, then choose how much to invest (up to E${{ max_invest }}) this trading day.
             </p>
-            <div class="row g-4">
-                <div class="col-lg-6">
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-4">
                     <div class="form-group">
                         {{ formfield 'return_forecast' }}
                     </div>
                 </div>
-                <div class="col-lg-6">
-                    <div class="form-group">
+                <div class="col-lg-8">
+                    <div class="form-group confidence-compact">
                         {{ formfield 'forecast_confidence' }}
                     </div>
                 </div>
