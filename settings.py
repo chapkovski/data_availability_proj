@@ -50,6 +50,7 @@ SESSION_CONFIG_DEFAULTS = dict(
     endowment=100,
     forecast_bonus_amount=1,
     fee_per_correct_answer=0.25,
+    raven_bonus_amount=0.25,
     use_browser_bots=False,
 )
 

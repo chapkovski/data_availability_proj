@@ -1,35 +1,37 @@
-import os
-import pandas as pd
+# rename_plots.py
+#
+# Copy the rendered simulation charts into the app's static folder, renaming
+# them to the round-based filenames the oTree app expects
+# (round_XX_access_seed_<seed>.png / round_XX_noaccess_seed_<seed>.png).
+#
+# The round->seed mapping is read from round_metadata.csv (no hardcoded dict),
+# so it always matches whatever select_seeds.R produced.
+#
+# Run after merge_roundnumber_seed.py, from simulations/generated_data:
+#     python rename_plots.py
+
 import shutil
 from pathlib import Path
+import pandas as pd
 
-roundnumber_seed = {
-    1: 22,
-    2: 33,
-    3: 154,
-    4: 260,
-    5: 49,
-    6: 58,
-    7: 320,
-    8: 60,
-    9: 101,
-    10: 334,
-    11: 174,
-    12: 418,
-    13: 429,
-    14: 190,
-}
+HERE = Path(__file__).resolve().parent              # simulations/generated_data
+STATIC_PATHS = HERE.parent.parent / "_static" / "paths"
+STATIC_PATHS.mkdir(parents=True, exist_ok=True)
 
-# load main file with seeds and rounds.
-metadata=pd.read_csv("round_metadata.csv")
+metadata = pd.read_csv(HERE / "round_metadata.csv")
 
-for round in range(1,15):
-    seed=roundnumber_seed[round]
-    print(round, seed)
-    source_access = Path(f"plot_paths/sim_seed-{seed}_info-1_access.png")
-    destination_access = Path(f"../../_static/paths/round_{round:02d}_access_seed_{seed}.png")
-    shutil.copy(source_access, destination_access)
+# Clear stale round charts (e.g. from a previous seed set) so only the current
+# seeds remain referenced by the app.
+for old in STATIC_PATHS.glob("round_*_*.png"):
+    old.unlink()
 
-    source_noaccess = Path(f"plot_paths/sim_seed-{seed}_info-1_noaccess.png")
-    destination_noaccess = Path(f"../../_static/paths/round_{round:02d}_noaccess_seed_{seed}.png")
-    shutil.copy(source_noaccess, destination_noaccess)
+for _, row in metadata.iterrows():
+    rnd = int(row["round_number"])
+    seed = int(row["seed"])
+    print(rnd, seed)
+    for access in ("access", "noaccess"):
+        source = HERE / "plot_paths" / f"sim_seed-{seed}_info-1_{access}.png"
+        destination = STATIC_PATHS / f"round_{rnd:02d}_{access}_seed_{seed}.png"
+        shutil.copy(source, destination)
+
+print("Copied", len(metadata), "rounds to", STATIC_PATHS)

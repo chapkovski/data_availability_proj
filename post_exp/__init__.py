@@ -157,7 +157,9 @@ class Page(oTreePage):
         r["fee_amount"] = self.session.config.get("fee_amount", 4)
         r["endowment"] = self.session.config.get("endowment", 100)
         r["forecast_bonus_amount"] = self.session.config.get("forecast_bonus_amount", 1)
-        r["condition"] = self.participant.vars.get("condition", "control")
+        r["raven_bonus_amount"] = self.session.config.get("raven_bonus_amount", 1)
+        r["raven_num_items"] = RAVEN_NUM_ITEMS
+        r["condition"] = self.participant.vars.get("condition", "treatment")
         return r
 
 
@@ -187,6 +189,18 @@ def creating_session(subsession):
         p.participant.vars.setdefault("cumulative_bonuses", bonus_total)
         p.participant.vars.setdefault("payable_round", p.payable_round)
         p.participant.vars.setdefault("payoff_for_trade", trade_payoff)
+
+
+# ---- Raven pattern puzzles --------------------------------------------------
+# Puzzles kept from the original set (1, 6, 7, 8, 10), renumbered 1-5; the
+# static assets are _static/raven/raven_0N_{matrix,opt1..opt6}.png.
+RAVEN_NUM_ITEMS = 5
+RAVEN_NUM_OPTIONS = 6
+# Correct option (1-6) for each puzzle, by new number 1-5.
+# Puzzles 1-4 kept from the original set (verified). Puzzle 5 was regenerated so
+# it no longer duplicates puzzle 1: per column the middle row = top + bottom row
+# (1+2=3, 2+1=3, 2+?=5 => ?=3), requiring comparison across rows. Small counts.
+RAVEN_CORRECT = {1: 3, 2: 3, 3: 6, 4: 2, 5: 4}
 
 
 class C(BaseConstants):
@@ -231,6 +245,16 @@ class Player(BasePlayer):
     num_correct_answers = models.IntegerField()
     payoff_for_quiz = models.CurrencyField()
     payoff_for_quiz_expected = models.CurrencyField()
+
+    # Raven pattern-puzzle fields (selected option 1-6 per puzzle)
+    raven_1 = models.IntegerField(blank=True)
+    raven_2 = models.IntegerField(blank=True)
+    raven_3 = models.IntegerField(blank=True)
+    raven_4 = models.IntegerField(blank=True)
+    raven_5 = models.IntegerField(blank=True)
+    num_raven_questions = models.IntegerField()
+    num_raven_correct = models.IntegerField()
+    payoff_for_raven = models.CurrencyField()
 
     #     demographic fields
     gender = models.StringField()
@@ -347,6 +371,62 @@ class literacyQuiz(SurveyJSPage):
         player.payoff = player.payoff_for_quiz
 
 
+class RavenIntro(Page):
+    instructions = False
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
+
+
+class Raven(Page):
+    form_model = "player"
+    form_fields = [f"raven_{i}" for i in range(1, RAVEN_NUM_ITEMS + 1)]
+    instructions = False
+
+    @staticmethod
+    def is_displayed(player: Player):
+        return player.round_number == C.NUM_ROUNDS
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        items = []
+        for n in range(1, RAVEN_NUM_ITEMS + 1):
+            items.append(
+                dict(
+                    field=f"raven_{n}",
+                    number=n,
+                    matrix_url=f"raven/raven_{n:02d}_matrix.png",
+                    options=[
+                        dict(value=k, url=f"raven/raven_{n:02d}_opt{k}.png")
+                        for k in range(1, RAVEN_NUM_OPTIONS + 1)
+                    ],
+                )
+            )
+        return dict(items=items, num_items=RAVEN_NUM_ITEMS)
+
+    @staticmethod
+    def before_next_page(player: Player, timeout_happened):
+        # Browser bots: fill any unanswered puzzle at random.
+        if player.participant.is_browser_bot:
+            for n in range(1, RAVEN_NUM_ITEMS + 1):
+                if player.field_maybe_none(f"raven_{n}") is None:
+                    setattr(player, f"raven_{n}", random.randint(1, RAVEN_NUM_OPTIONS))
+
+        correct = 0
+        for n in range(1, RAVEN_NUM_ITEMS + 1):
+            answer = player.field_maybe_none(f"raven_{n}")
+            key = RAVEN_CORRECT.get(n)
+            if answer is not None and key is not None and int(answer) == key:
+                correct += 1
+
+        player.num_raven_questions = RAVEN_NUM_ITEMS
+        player.num_raven_correct = correct
+        bonus_per_correct = player.session.config.get("raven_bonus_amount", 1)
+        player.payoff_for_raven = cu(correct * bonus_per_correct)
+        player.participant.vars["payoff_for_raven"] = player.payoff_for_raven
+
+
 class Demographics(SurveyJSPage):
     @staticmethod
     def js_vars(player: Player):
@@ -366,9 +446,10 @@ class Payoff(Page):
     def vars_for_template(player: Player):
         trade_payoff = player.participant.vars.get("payoff_for_trade", cu(0))
         quiz_payoff = player.payoff_for_quiz or cu(0)
+        raven_payoff = player.participant.vars.get("payoff_for_raven", cu(0))
         bonus_total = player.participant.vars.get("cumulative_bonuses", cu(0))
         hl_payoff = player.participant.vars.get("payoff_for_holt_laury", cu(0))
-        nonlottery_points = trade_payoff + quiz_payoff + bonus_total
+        nonlottery_points = trade_payoff + quiz_payoff + raven_payoff + bonus_total
         total_points = nonlottery_points + hl_payoff
         exchange_rate = player.session.config.get("real_world_currency_per_point", 1)
         participation_fee = player.session.config.get("participation_fee", 0)
@@ -382,6 +463,9 @@ class Payoff(Page):
         return dict(
             trade_payoff=trade_payoff,
             quiz_payoff=quiz_payoff,
+            raven_payoff=raven_payoff,
+            num_raven_correct=player.field_maybe_none("num_raven_correct"),
+            num_raven_questions=player.field_maybe_none("num_raven_questions"),
             total_points=total_points,
             nonlottery_points=nonlottery_points,
             cash_bonus=cash_bonus,
@@ -399,12 +483,13 @@ class Payoff(Page):
     def before_next_page(player: Player, timeout_happened):
         trade_payoff = player.participant.vars.get("payoff_for_trade", cu(0))
         quiz_payoff = player.participant.vars.get("payoff_for_quiz", cu(0))
+        raven_payoff = player.participant.vars.get("payoff_for_raven", cu(0))
         bonus_total = player.participant.vars.get("cumulative_bonuses", cu(0))
         hl_payoff = player.participant.vars.get("payoff_for_holt_laury", cu(0))
         print(
-            f"INNER COMPONENTS: trade {trade_payoff}, quiz {quiz_payoff}, bonus {bonus_total}, holt laury {hl_payoff}"
+            f"INNER COMPONENTS: trade {trade_payoff}, quiz {quiz_payoff}, raven {raven_payoff}, bonus {bonus_total}, holt laury {hl_payoff}"
         )
-        total = trade_payoff + quiz_payoff + bonus_total + hl_payoff
+        total = trade_payoff + quiz_payoff + raven_payoff + bonus_total + hl_payoff
         player.payoff = total
         player.participant.payoff = total
         player.participant.vars["total_bonus"] = total
@@ -440,6 +525,8 @@ class FinalForProlific(Page):
 page_sequence = [
     HoltLaury,
     literacyQuiz,
+    RavenIntro,
+    Raven,
     Demographics,
     Payoff,
     FinalForProlific,
