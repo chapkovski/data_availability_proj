@@ -1,0 +1,73 @@
+{% extends "post_exp/Page.html" %}
+{% load otree %}
+
+{% block title %}Pattern puzzles{% endblock %}
+{% block content %}
+<style>
+    .raven-matrix { max-width: 320px; width: 100%; }
+    .raven-opt { cursor: pointer; }
+    .raven-opt input { display: none; }
+    .raven-opt img {
+        width: 84px; height: 84px; border: 2px solid #ccc; border-radius: 8px; padding: 4px;
+        background: #fff; transition: border-color .15s, box-shadow .15s;
+    }
+    .raven-opt input:checked + img {
+        border-color: #0d6efd; box-shadow: 0 0 0 3px rgba(13,110,253,.2);
+    }
+</style>
+
+<div class="container my-4" style="max-width: 820px;">
+    <p class="text-muted">Pick the tile that completes each pattern. Please answer all
+        {{ num_items }} puzzles.</p>
+
+    {% for item in items %}
+    <div class="card shadow-sm mb-4" id="card-{{ item.field }}">
+        <div class="card-header bg-light d-flex justify-content-between">
+            <strong>Puzzle {{ item.number }} of {{ num_items }}</strong>
+            <span class="text-muted small">choose one option</span>
+        </div>
+        <div class="card-body text-center">
+            <img src="{{ item.matrix_url }}" alt="Puzzle {{ item.number }}" class="raven-matrix mb-3 border rounded">
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                {% for opt in item.options %}
+                <label class="raven-opt">
+                    <input type="radio" name="{{ item.field }}" value="{{ opt.value }}" class="raven-input">
+                    <img src="{{ opt.url }}" alt="Option {{ opt.value }}">
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="alert alert-warning py-2 d-none" id="raven-warning">Please answer every puzzle before continuing.</div>
+    <div class="my-3">{{ next_button }}</div>
+</div>
+
+<script>
+    (function () {
+        var fields = [];
+        {% for item in items %}fields.push("{{ item.field }}");{% endfor %}
+        var form = document.querySelector("form");
+        var warning = document.getElementById("raven-warning");
+        function allAnswered() {
+            return fields.every(function (f) {
+                return document.querySelector('input[name="' + f + '"]:checked');
+            });
+        }
+        if (form) {
+            form.addEventListener("submit", function (e) {
+                if (!allAnswered()) {
+                    e.preventDefault();
+                    warning.classList.remove("d-none");
+                    var first = fields.find(function (f) {
+                        return !document.querySelector('input[name="' + f + '"]:checked');
+                    });
+                    var card = document.getElementById("card-" + first);
+                    if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+            });
+        }
+    })();
+</script>
+{% endblock %}
