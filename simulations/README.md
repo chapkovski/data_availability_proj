@@ -140,7 +140,7 @@ simulations/
 └── generated_data/
     ├── selected_seeds.csv        # SINGLE SOURCE OF TRUTH: round -> seed + balance diagnostics
     ├── consolidated_simulation_results.csv
-    ├── round_metadata.csv        # round -> seed + realized outcomes
+    ├── round_metadata.csv        # round -> seed, in_sample_corr + realized outcomes
     ├── rename_plots.py           # copy charts into _static/paths
     └── plot_paths/               # rendered PNGs (sim_seed-<seed>_info-1_{access,noaccess}.png)
 ```
