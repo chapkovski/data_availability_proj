@@ -1,5 +1,5 @@
 {% extends "post_exp/Page.html" %}
-{% load otree %}
+{% load otree static %}
 
 {% block title %}Pattern puzzles{% endblock %}
 {% block content %}
@@ -27,12 +27,12 @@
             <span class="text-muted small">choose one option</span>
         </div>
         <div class="card-body text-center">
-            <img src="{{ item.matrix_url }}" alt="Puzzle {{ item.number }}" class="raven-matrix mb-3 border rounded">
+            <img src="{% static item.matrix_url %}" alt="Puzzle {{ item.number }}" class="raven-matrix mb-3 border rounded">
             <div class="d-flex flex-wrap justify-content-center gap-3">
                 {% for opt in item.options %}
                 <label class="raven-opt">
                     <input type="radio" name="{{ item.field }}" value="{{ opt.value }}" class="raven-input">
-                    <img src="{{ opt.url }}" alt="Option {{ opt.value }}">
+                    <img src="{% static opt.url %}" alt="Option {{ opt.value }}">
                 </label>
                 {% endfor %}
             </div>
