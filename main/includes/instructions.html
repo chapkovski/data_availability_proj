@@ -28,11 +28,12 @@
   <p>After each round, you will see the realized stock return, the accuracy of your forecast, and the total wealth you earned in that round.</p>
 
   <h3>Your payoff</h3>
-  <p>Your final payoff comprises three parts:</p>
+  <p>Your final payoff comprises four parts:</p>
   <ol>
     <li>The value of your portfolio (stocks plus cash) plus any bonus earned, from one randomly selected round.</li>
     <li>E${{ forecast_bonus_amount }} for every precise forecast (within ±5% of the actual stock return).</li>
     <li>E${{ session.config.fee_per_correct_answer }} for each correct answer in a financial literacy quiz which you will complete after the main rounds.</li>
+    <li>E${{ raven_bonus_amount }} for each pattern puzzle you solve correctly, in a short set of puzzles after the quiz.</li>
   </ol>
-  <p>At the end of the experiment, one of the twelve main rounds will be randomly selected to determine your investment payoff (component 1). Your total payoff in E$ is the sum of (1) from the selected round, plus (2) accumulated across all rounds, plus (3) from the financial literacy quiz. Your final payment in GBP is your payoff in E$ times 0.03.</p>
+  <p>At the end of the experiment, one of the twelve main rounds will be randomly selected to determine your investment payoff (component 1). Your total payoff in E$ is the sum of (1) from the selected round, plus (2) accumulated across all rounds, plus (3) from the financial literacy quiz, plus (4) from the pattern puzzles. Your final payment in GBP is your payoff in E$ times 0.03.</p>
 </div>
