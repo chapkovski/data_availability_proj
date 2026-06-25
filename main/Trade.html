@@ -113,7 +113,7 @@
 {% endblock %}
 
 {% block scripts %}
-{{ super }}
+{{ super() }}
 <script type="module">
     const form = document.querySelector("form");
     const hidden = document.getElementById("telemetry_payload");
