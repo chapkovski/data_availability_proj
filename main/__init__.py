@@ -199,7 +199,7 @@ class Page(oTreePage):
         r["endowment"] = self.session.config.get("endowment", 100)
         r["forecast_bonus_amount"] = self.session.config.get("forecast_bonus_amount", 1)
         r["raven_bonus_amount"] = self.session.config.get("raven_bonus_amount", 1)
-        r["condition"] = self.participant.vars.get("condition", "control")
+        r["condition"] = self.participant.vars.get("condition", "treatment")
         return r
 
 
@@ -254,7 +254,7 @@ def creating_session(subsession):
             "round_types", [C.ROUND_TYPE_TRAINING] * C.NUM_ROUNDS
         )
         p.session_name = ""
-        p.condition = participant.vars.get("condition", "control")
+        p.condition = participant.vars.get("condition", "treatment")
         p.payable_round = participant.vars.get("payable_round", 3)
         p.round_type = (
             round_types[subsession.round_number - 1]

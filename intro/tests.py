@@ -12,7 +12,7 @@ class PlayerBot(Bot):
         yield Instructions
 
         # Comprehension (SurveyJS; submit via hidden field)
-        condition = self.participant.vars.get("condition", "control")
+        condition = self.participant.vars.get("condition", "treatment")
         survey_payload = {
             "forecast": "When it is within ±5% of the realized stock return.",
             "endowment": "It remains in cash and stays unchanged.",
