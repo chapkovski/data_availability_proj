@@ -127,7 +127,8 @@ class Page(oTreePage):
         r['fee_amount'] = self.session.config.get('fee_amount', 4)
         r['endowment'] = self.session.config.get('endowment', 100)
         r['forecast_bonus_amount'] = self.session.config.get('forecast_bonus_amount', 1)
-        r['condition'] = self.participant.vars.get('condition', 'control')
+        r['raven_bonus_amount'] = self.session.config.get('raven_bonus_amount', 1)
+        r['condition'] = self.participant.vars.get('condition', 'treatment')
         return r
 
 
@@ -178,7 +179,7 @@ def creating_session(subsession):
             continue
         participant.vars["condition"] = next(condition_cycle)
     for player in subsession.get_players():
-        player.condition = player.participant.vars.get("condition", "control")
+        player.condition = player.participant.vars.get("condition", "treatment")
 
 
 class Player(BasePlayer):
@@ -300,7 +301,7 @@ class comprehensionQuestions(SurveyJSPage):
     @staticmethod
     def js_vars(player: Player):
         fee_amount = player.session.config.get('fee_amount', 4)
-        condition = player.participant.vars.get('condition', 'control')
+        condition = player.participant.vars.get('condition', 'treatment')
         survey = load_comprehension_survey(fee_amount, condition)
         return dict(
             survey_json=survey

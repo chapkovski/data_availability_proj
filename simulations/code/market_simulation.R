@@ -1,14 +1,10 @@
 # market_simulation.R
 # -----------------------------------
-# Simulate price and order flow variables
+# Simulate price and order flow variables.
+# Pure function file: sourcing it only defines marketsim() (no working-dir
+# changes, no other side effects). All inputs are passed as arguments, so it
+# does not depend on config.R.
 # -----------------------------------
-
-library(here)
-library(rstudioapi)
-setwd(dirname(getActiveDocumentContext()$path))
-setwd("..")
-
-source("code/config.R")
 
 
 marketsim <- function(
@@ -287,97 +283,7 @@ marketsim <- function(
   ))
 }
 
+# NOTE: The seed-generation batch now lives in run_simulations.R, which is
+# driven by selected_seeds.csv (produced by select_seeds.R). This file only
+# defines marketsim() so it can be sourced without side effects.
 
-sim_specs <- data.frame(
-  seed = c(22, 33, 49, 58, 60, 101, 174, 190, 154, 260, 320, 334, 418, 429, 489, 697),
-  informative = c(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 , 1, 1, 1, 1, 1)
-)
-
-results <- list()
-
-for (i in seq_len(nrow(sim_specs))) {
-  s <- sim_specs$seed[i]
-  inf <- sim_specs$informative[i]
-
-  cat("Running: seed =", s, "| informative =", inf, "\n")
-
-  results[[i]] <- list(
-    noaccess = marketsim(
-      N = config$N_plot,
-      mu = config$mu,
-      sigma = config$sigma,
-      sigma_imb = config$sigma_imb,
-      seed = s,
-      informative = inf,
-      plot = FALSE,
-      save_png = TRUE,
-      show_orderflow = FALSE,   # -> *_noaccess.png
-      outdir = "generated_data/plot_paths"
-    ),
-    access = marketsim(
-      N = config$N_plot,
-      mu = config$mu,
-      sigma = config$sigma,
-      sigma_imb = config$sigma_imb,
-      seed = s,
-      informative = inf,
-      plot = FALSE,
-      save_png = TRUE,
-      show_orderflow = TRUE,    # -> *_access.png
-      outdir = "generated_data/plot_paths"
-    )
-  )
-}
-
-
-# optional naming
-names(results) <- paste0(
-  "seed_", sim_specs$seed,
-  "_info_", sim_specs$informative
-)
-
-# -----------------------------------
-# Consolidated results (choose which version to consolidate)
-# -----------------------------------
-# Set this to "access" or "noaccess"
-# which_version <- "access"
- which_version <- "noaccess"
-
-
-
-# After the for loop, create consolidated results
-consolidated_results <- data.frame(
-  seed = sim_specs$seed,
-  informative = sim_specs$informative,
-  next_return = numeric(nrow(sim_specs)),
-  last_return = numeric(nrow(sim_specs)),
-  last_imbalance = numeric(nrow(sim_specs))
-)
-
-# Fill in the results
-for (i in seq_len(nrow(sim_specs))) {
-  inf <- sim_specs$informative[i]
-
-
-
-  # Get the appropriate last return based on informative setting
-  res <- results[[i]][[which_version]]
-  
-  consolidated_results$next_return[i] <- res$next_return
-  
-  if (inf == 1) {
-    consolidated_results$last_return[i] <- 100 * tail(res$data$r_pred, 1)
-  } else {
-    consolidated_results$last_return[i] <- 100 * tail(res$data$r, 1)
-  }
-  
-  consolidated_results$last_imbalance[i] <- 100 * tail(res$data$imb, 1)
-}
-
-# Save the consolidated CSV
-consolidated_file <- file.path("generated_data/consolidated_simulation_results.csv")
-
-write.csv(consolidated_results, consolidated_file, row.names = FALSE)
-
-cat("\nConsolidated results saved to:", consolidated_file, "\n")
-print(consolidated_results)

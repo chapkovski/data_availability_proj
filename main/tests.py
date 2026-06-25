@@ -22,6 +22,7 @@ class PlayerBot(Bot):
         form_data = dict(
             investment_amount=invest,
             return_forecast=random.randint(-20, 20),
+            forecast_confidence=random.randint(1, 5),
         )
         yield Trade, form_data
 

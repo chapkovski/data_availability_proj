@@ -15,12 +15,12 @@
     {% if condition == "treatment" %}
       <li>At the start of each round, you choose whether to purchase access to the buy/sell imbalance data for E${{ fee_amount }}. After you make your choice, the computer randomly determines the round type:
         <ul>
-          <li><strong>Paid data round (probability 2/3):</strong> Your choice is binding. If you chose to purchase data, E${{ fee_amount }} is deducted from your cash account and you see the imbalance data. If you declined, you pay nothing but do not see the imbalance data.</li>
-          <li><strong>Free data round (probability 1/3):</strong> You see the imbalance data at no cost, regardless of your initial choice.</li>
+          <li><strong>Paid data round (probability 1/2):</strong> Your choice is binding. If you chose to purchase data, E${{ fee_amount }} is deducted from your cash account and you see the imbalance data. If you declined, you pay nothing but do not see the imbalance data.</li>
+          <li><strong>Free data round (probability 1/2):</strong> You see the imbalance data at no cost, regardless of your initial choice.</li>
         </ul>
       </li>
     {% endif %}
-    <li>Provide a forecast for the next stock return.</li>
+    <li>Provide a forecast for the next stock return, and rate how confident you are in that forecast.</li>
     <li>Choose how much of your endowment you would like to invest in the stock.</li>
   </ol>
 
@@ -28,11 +28,12 @@
   <p>After each round, you will see the realized stock return, the accuracy of your forecast, and the total wealth you earned in that round.</p>
 
   <h3>Your payoff</h3>
-  <p>Your final payoff comprises three parts:</p>
+  <p>Your final payoff comprises four parts:</p>
   <ol>
     <li>The value of your portfolio (stocks plus cash) plus any bonus earned, from one randomly selected round.</li>
     <li>E${{ forecast_bonus_amount }} for every precise forecast (within ±5% of the actual stock return).</li>
     <li>E${{ session.config.fee_per_correct_answer }} for each correct answer in a financial literacy quiz which you will complete after the main rounds.</li>
+    <li>E${{ raven_bonus_amount }} for each pattern puzzle you solve correctly, in a short set of puzzles after the quiz.</li>
   </ol>
-  <p>At the end of the experiment, one of the twelve main rounds will be randomly selected to determine your investment payoff (component 1). Your total payoff in E$ is the sum of (1) from the selected round, plus (2) accumulated across all rounds, plus (3) from the financial literacy quiz. Your final payment in GBP is your payoff in E$ times 0.03.</p>
+  <p>At the end of the experiment, one of the twelve main rounds will be randomly selected to determine your investment payoff (component 1). Your total payoff in E$ is the sum of (1) from the selected round, plus (2) accumulated across all rounds, plus (3) from the financial literacy quiz, plus (4) from the pattern puzzles. Your final payment in GBP is your payoff in E$ times 0.03.</p>
 </div>
