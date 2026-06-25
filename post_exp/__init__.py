@@ -157,6 +157,8 @@ class Page(oTreePage):
         r["fee_amount"] = self.session.config.get("fee_amount", 4)
         r["endowment"] = self.session.config.get("endowment", 100)
         r["forecast_bonus_amount"] = self.session.config.get("forecast_bonus_amount", 1)
+        r["raven_bonus_amount"] = self.session.config.get("raven_bonus_amount", 1)
+        r["raven_num_items"] = RAVEN_NUM_ITEMS
         r["condition"] = self.participant.vars.get("condition", "control")
         return r
 
