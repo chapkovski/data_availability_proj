@@ -74,22 +74,22 @@ def get_chart_filename(round_number: int, has_access: bool, seed) -> str | None:
 def build_round_schedule(condition: str) -> list[str]:
     """Build the per-participant sequence of round types.
 
-    For treatment participants each paid round is drawn independently as a
-    paid-data or free-data day with probability ``C.PAID_DATA_PROBABILITY``
-    (so in expectation half the paid rounds are paid and half are free). The
-    draw is independent across rounds and across participants, rather than a
-    fixed ex-ante order shared by everyone.
+    Each treatment participant faces exactly ``C.NUM_PAID_DATA_ROUNDS`` paid-data
+    days and the remaining paid rounds as free-data days (6 and 6 of the 12),
+    in a randomly shuffled order. The shuffle is independent across participants,
+    so the order differs by participant but the 6/6 split is guaranteed for
+    everyone (rather than only holding in expectation).
     """
     training_rounds = [C.ROUND_TYPE_TRAINING] * C.NUM_TRAINING_ROUNDS
     if condition == "control":
         paid_rounds = [C.ROUND_TYPE_FREE] * C.NUM_PAID_ROUNDS
     else:
-        paid_rounds = [
-            C.ROUND_TYPE_PAID
-            if random.random() < C.PAID_DATA_PROBABILITY
-            else C.ROUND_TYPE_FREE
-            for _ in range(C.NUM_PAID_ROUNDS)
-        ]
+        n_paid = C.NUM_PAID_DATA_ROUNDS
+        paid_rounds = (
+            [C.ROUND_TYPE_PAID] * n_paid
+            + [C.ROUND_TYPE_FREE] * (C.NUM_PAID_ROUNDS - n_paid)
+        )
+        random.shuffle(paid_rounds)
     return training_rounds + paid_rounds
 
 
@@ -277,9 +277,10 @@ class C(BaseConstants):
     ROUND_TYPE_TRAINING = "training"
     ROUND_TYPE_PAID = "paid_data"
     ROUND_TYPE_FREE = "free_data"
-    # Probability that a treatment paid round is a paid-data day (the rest are
-    # free-data days). 0.5 => in expectation 6 paid and 6 free of the 12 rounds.
-    PAID_DATA_PROBABILITY = 0.5
+    # Exact number of paid-data days each treatment participant faces among the
+    # NUM_PAID_ROUNDS rounds; the rest are free-data days (6 paid + 6 free of
+    # the 12). The order is shuffled independently per participant.
+    NUM_PAID_DATA_ROUNDS = NUM_PAID_ROUNDS // 2
     # To reintroduce control participants, add "control" entries to this list
     # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
     # every participant is assigned to treatment (zero control participants).
