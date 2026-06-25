@@ -32,24 +32,6 @@ Zoican, Khapko, Chapkovski: data availability and insider information experiment
 """
 
 
-ROUND_SEEDS = {
-    1: 22,
-    2: 33,
-    3: 154,
-    4: 260,
-    5: 49,
-    6: 58,
-    7: 320,
-    8: 60,
-    9: 101,
-    10: 334,
-    11: 174,
-    12: 418,
-    13: 429,
-    14: 190,
-}
-
-
 ROUND_SERIES_PATH = Path(__file__).resolve().parent.parent / "data" / "round_series.yml"
 
 
@@ -72,9 +54,17 @@ def load_round_series():
     return by_round
 
 
-def get_chart_filename(round_number: int, has_access: bool) -> str | None:
+def get_round_seed(player) -> int | None:
+    """Return the simulation seed for the player's round, read from round_series.yml."""
+    series_by_round = player.session.vars.get("round_series_by_round", {})
+    if not isinstance(series_by_round, dict):
+        return None
+    round_data = series_by_round.get(player.round_number, {})
+    return round_data.get("seed")
+
+
+def get_chart_filename(round_number: int, has_access: bool, seed) -> str | None:
     """Return the chart filename for the given round and access status."""
-    seed = ROUND_SEEDS.get(round_number)
     if seed is None:
         return None
     access_flag = "access" if has_access else "noaccess"
@@ -82,16 +72,24 @@ def get_chart_filename(round_number: int, has_access: bool) -> str | None:
 
 
 def build_round_schedule(condition: str) -> list[str]:
+    """Build the per-participant sequence of round types.
+
+    For treatment participants each paid round is drawn independently as a
+    paid-data or free-data day with probability ``C.PAID_DATA_PROBABILITY``
+    (so in expectation half the paid rounds are paid and half are free). The
+    draw is independent across rounds and across participants, rather than a
+    fixed ex-ante order shared by everyone.
+    """
     training_rounds = [C.ROUND_TYPE_TRAINING] * C.NUM_TRAINING_ROUNDS
     if condition == "control":
         paid_rounds = [C.ROUND_TYPE_FREE] * C.NUM_PAID_ROUNDS
     else:
-        paid_rounds = list(C.TREATMENT_ROUND_ORDER)
-        if len(paid_rounds) != C.NUM_PAID_ROUNDS:
-            raise RuntimeError(
-                "TREATMENT_ROUND_ORDER must have length "
-                f"{C.NUM_PAID_ROUNDS}, got {len(paid_rounds)}."
-            )
+        paid_rounds = [
+            C.ROUND_TYPE_PAID
+            if random.random() < C.PAID_DATA_PROBABILITY
+            else C.ROUND_TYPE_FREE
+            for _ in range(C.NUM_PAID_ROUNDS)
+        ]
     return training_rounds + paid_rounds
 
 
@@ -278,10 +276,9 @@ class C(BaseConstants):
     ROUND_TYPE_TRAINING = "training"
     ROUND_TYPE_PAID = "paid_data"
     ROUND_TYPE_FREE = "free_data"
-    TREATMENT_ROUND_ORDER = [ROUND_TYPE_PAID, ROUND_TYPE_FREE, ROUND_TYPE_PAID,
-                             ROUND_TYPE_PAID, ROUND_TYPE_PAID, ROUND_TYPE_FREE,
-                             ROUND_TYPE_FREE, ROUND_TYPE_PAID, ROUND_TYPE_PAID,
-                             ROUND_TYPE_PAID, ROUND_TYPE_FREE, ROUND_TYPE_PAID]
+    # Probability that a treatment paid round is a paid-data day (the rest are
+    # free-data days). 0.5 => in expectation 6 paid and 6 free of the 12 rounds.
+    PAID_DATA_PROBABILITY = 0.5
     # To reintroduce control participants, add "control" entries to this list
     # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
     # every participant is assigned to treatment (zero control participants).
@@ -305,13 +302,28 @@ class Player(BasePlayer):
 
     payable_round = models.IntegerField()
     data_available = models.BooleanField()
-    pay_for_data = models.BooleanField()
+    pay_for_data = models.BooleanField(
+        choices=[[True, "Yes, purchase access"], [False, "No, do not purchase"]],
+        widget=widgets.RadioSelect,
+        label="",
+    )
     ack_brokerage_fee = models.BooleanField(widget=widgets.CheckboxInput, label="")
     round_type = models.StringField()
     investment_amount = models.FloatField(min=0, label="Amount to invest (E$)")
     return_forecast = models.FloatField(
         min=-20, max=50, label="Forecast for next return (%)"
     ) # 3 standard deviation CI
+    forecast_confidence = models.IntegerField(
+        label="How confident are you in your forecast?",
+        choices=[
+            [1, "Not at all confident"],
+            [2, "Slightly confident"],
+            [3, "Moderately confident"],
+            [4, "Very confident"],
+            [5, "Extremely confident"],
+        ],
+        widget=widgets.RadioSelect,
+    )
     telemetry_payload = models.LongStringField(blank=True)
     # Optional placeholders for realized outcomes; can be populated by upstream process if available
     realized_return = models.FloatField(blank=True)
@@ -383,6 +395,23 @@ class DataFeeDecision(Page):
         return bool(DataFeeDecision.get_form_fields(player))
 
     @staticmethod
+    def js_vars(player: Player):
+        # The paid/free draw is already fixed for this round (drawn independently
+        # at session creation). It is passed to the client so the reveal
+        # animation can show the true outcome after the participant confirms
+        # their purchase choice.
+        return dict(
+            is_paid_day=player.round_type == C.ROUND_TYPE_PAID,
+            fee_amount=player.session.config.get("fee_amount", 4),
+        )
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        return dict(
+            fee_amount=player.session.config.get("fee_amount", 4),
+        )
+
+    @staticmethod
     def before_next_page(player: Player, timeout_happened):
         player.data_available = compute_data_available(player)
 
@@ -396,15 +425,25 @@ def investment_amount_max(player):
 
 class Trade(Page):
     form_model = "player"
-    form_fields = ["investment_amount", "return_forecast", "telemetry_payload"]
+    form_fields = [
+        "investment_amount",
+        "return_forecast",
+        "forecast_confidence",
+        "telemetry_payload",
+    ]
     instructions = True
 
     @staticmethod
     def get_form_fields(player: Player):
-        return ["investment_amount", "return_forecast", "telemetry_payload"]
+        return [
+            "investment_amount",
+            "return_forecast",
+            "forecast_confidence",
+            "telemetry_payload",
+        ]
     @staticmethod
     def js_vars(player: Player):
-        
+
         return dict(has_access= bool(player.data_available))
     def before_next_page(player, timeout_happened):
         # player=self.player
@@ -466,7 +505,8 @@ class Trade(Page):
     @staticmethod
     def vars_for_template(player: Player):
         has_access = bool(player.data_available)
-        chart_filename = get_chart_filename(player.round_number, has_access)
+        seed = get_round_seed(player)
+        chart_filename = get_chart_filename(player.round_number, has_access, seed)
         chart_path = f"paths/{chart_filename}" if chart_filename else None
         training_round = player.round_number <= C.NUM_TRAINING_ROUNDS
         fee_paid = data_fee_paid(player)
@@ -520,9 +560,18 @@ class RoundFeedback(Page):
 
         realized_return = player.field_maybe_none("realized_return")
         return_forecast = player.field_maybe_none("return_forecast")
+        forecast_confidence = player.field_maybe_none("forecast_confidence")
         investment_amount = player.field_maybe_none("investment_amount")
         round_payoff = player.field_maybe_none("round_payoff")
         investment_payoff = player.field_maybe_none("investment_payoff")
+        confidence_labels = {
+            1: "Not at all confident",
+            2: "Slightly confident",
+            3: "Moderately confident",
+            4: "Very confident",
+            5: "Extremely confident",
+        }
+        forecast_confidence_label = confidence_labels.get(forecast_confidence)
 
         forecast_within_band = (
             abs(return_forecast - realized_return) <= 5
@@ -546,6 +595,8 @@ class RoundFeedback(Page):
             training_round=training_round,
             investment_amount=investment_amount,
             return_forecast=return_forecast,
+            forecast_confidence=forecast_confidence,
+            forecast_confidence_label=forecast_confidence_label,
             realized_return=realized_return,
             round_payoff=round_payoff,
             data_fee=data_fee,

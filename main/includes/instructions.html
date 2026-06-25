@@ -15,12 +15,12 @@
     {% if condition == "treatment" %}
       <li>At the start of each round, you choose whether to purchase access to the buy/sell imbalance data for E${{ fee_amount }}. After you make your choice, the computer randomly determines the round type:
         <ul>
-          <li><strong>Paid data round (probability 2/3):</strong> Your choice is binding. If you chose to purchase data, E${{ fee_amount }} is deducted from your cash account and you see the imbalance data. If you declined, you pay nothing but do not see the imbalance data.</li>
-          <li><strong>Free data round (probability 1/3):</strong> You see the imbalance data at no cost, regardless of your initial choice.</li>
+          <li><strong>Paid data round (probability 1/2):</strong> Your choice is binding. If you chose to purchase data, E${{ fee_amount }} is deducted from your cash account and you see the imbalance data. If you declined, you pay nothing but do not see the imbalance data.</li>
+          <li><strong>Free data round (probability 1/2):</strong> You see the imbalance data at no cost, regardless of your initial choice.</li>
         </ul>
       </li>
     {% endif %}
-    <li>Provide a forecast for the next stock return.</li>
+    <li>Provide a forecast for the next stock return, and rate how confident you are in that forecast.</li>
     <li>Choose how much of your endowment you would like to invest in the stock.</li>
   </ol>
 

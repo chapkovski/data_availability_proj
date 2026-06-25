@@ -1,38 +1,35 @@
 # merge_roundnumber_seed.py
+#
+# Join the round->seed assignment (selected_seeds.csv) with the simulation
+# outputs (consolidated_simulation_results.csv) to produce round_metadata.csv,
+# the per-round table (round_number, seed, next_return, last_return,
+# last_imbalance) consumed downstream by rename_plots.py and
+# build_round_series.py.
+#
+# Run after run_simulations.R. Usage (from simulations/code):
+#     python merge_roundnumber_seed.py
 
 from pathlib import Path
 import pandas as pd
 
-ROOT = Path.cwd().parent
+ROOT = Path(__file__).resolve().parent.parent      # simulations/
 DATA = ROOT / "generated_data"
 
-df = pd.read_csv(DATA / "consolidated_simulation_results.csv", index_col=0)
+selected = pd.read_csv(DATA / "selected_seeds.csv")
+results = pd.read_csv(DATA / "consolidated_simulation_results.csv")
 
-roundnumber_seed = {
-    1: 22,
-    2: 33,
-    3: 154,
-    4: 260,
-    5: 49,
-    6: 58,
-    7: 320,
-    8: 60,
-    9: 101,
-    10: 334,
-    11: 174,
-    12: 418,
-    13: 429,
-    14: 190,
-}
+# round->seed mapping is the single source of truth
+round_df = selected[["round_number", "seed"]].copy()
 
-round_df = pd.DataFrame(list(roundnumber_seed.items()), columns=["round_number", "seed"])
+# bring in the simulated outcomes by seed
+merged = pd.merge(round_df, results, on="seed", how="left")
+merged = merged.dropna(subset=["next_return"])
+merged["round_number"] = merged["round_number"].astype(int)
+merged["seed"] = merged["seed"].astype(int)
+merged = merged.sort_values("round_number").reset_index(drop=True)
 
-df_merged = pd.merge(df, round_df, on="seed", how="left")
-df_merged = df_merged.dropna()
-df_merged["round_number"] = df_merged["round_number"].astype(int)
-
-# output
 output_file = DATA / "round_metadata.csv"
-df_merged.to_csv(output_file, index=False)
+merged.to_csv(output_file, index=False)
 
 print("Saved:", output_file)
+print(merged)
