@@ -195,10 +195,10 @@ def creating_session(subsession):
 RAVEN_NUM_ITEMS = 5
 RAVEN_NUM_OPTIONS = 6
 # Correct option (1-6) for each puzzle, by new number 1-5.
-# Puzzles 1-4 kept from the original set (verified). Puzzle 5 was regenerated as
-# a dot-multiplication puzzle (col3 = col1 x col2; 3x3 = 9 dots) so it no longer
-# duplicates puzzle 1's additive dot rule.
-RAVEN_CORRECT = {1: 3, 2: 3, 3: 6, 4: 2, 5: 3}
+# Puzzles 1-4 kept from the original set (verified). Puzzle 5 was regenerated so
+# it no longer duplicates puzzle 1: per column the middle row = top + bottom row
+# (1+2=3, 2+1=3, 2+?=5 => ?=3), requiring comparison across rows. Small counts.
+RAVEN_CORRECT = {1: 3, 2: 3, 3: 6, 4: 2, 5: 4}
 
 
 class C(BaseConstants):
