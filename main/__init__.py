@@ -316,11 +316,11 @@ class Player(BasePlayer):
     forecast_confidence = models.IntegerField(
         label="How confident are you in your forecast?",
         choices=[
-            [1, "Not at all confident"],
+            [1, "1 – Not at all confident"],
             [2, "2"],
             [3, "3"],
             [4, "4"],
-            [5, "Extremely confident"],
+            [5, "5 – Extremely confident"],
         ],
         widget=widgets.RadioSelectHorizontal,
     )
