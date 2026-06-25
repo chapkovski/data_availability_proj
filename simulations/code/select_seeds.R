@@ -51,7 +51,7 @@ n_training_rounds <- 2
 # same keeper pool. We score all of them and keep the most symmetric.
 master_seeds <- c(11, 23, 42, 77, 101, 256, 404, 777, 1234, 2026, 4242, 90210)
 # Set to one of master_seeds to force that draw; NA = auto-pick most symmetric.
-chosen_master_seed <- NA
+chosen_master_seed <- 77
 
 # ---- Scan candidates once ---------------------------------------------------
 scan <- data.frame(
