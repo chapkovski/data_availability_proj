@@ -28,7 +28,7 @@ source("code/config.R")
 source("code/market_simulation.R")
 
 # ---- Tunable parameters -----------------------------------------------------
-set.seed(20240617)          # reproducible draw; change to redraw a new set
+set.seed(20260625)          # reproducible draw; change to redraw a new set
 candidate_seeds   <- 1:8000 # pool of candidate seeds to scan
 target_corr       <- 0.67   # theoretical predictive correlation
 tol_start         <- 0.02   # initial acceptance tolerance around the target
