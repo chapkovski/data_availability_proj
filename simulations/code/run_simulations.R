@@ -12,10 +12,17 @@
 #   5. build_round_series.py       -> data/round_series.yml
 # -----------------------------------------------------------------------------
 
-library(rstudioapi)
-
-setwd(dirname(getActiveDocumentContext()$path))
-setwd("..")
+# Locate this script and set the working directory to simulations/.
+# Works both under RStudio (Source) and headless `Rscript` (run_pipeline.sh).
+.this_file <- local({
+  args <- commandArgs(trailingOnly = FALSE)
+  fa <- grep("^--file=", args, value = TRUE)
+  if (length(fa)) return(normalizePath(sub("^--file=", "", fa[1])))
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+    return(normalizePath(rstudioapi::getActiveDocumentContext()$path))
+  NA_character_
+})
+if (!is.na(.this_file)) setwd(dirname(dirname(.this_file)))  # code/ -> simulations/
 
 source("code/config.R")
 source("code/market_simulation.R")   # defines marketsim()

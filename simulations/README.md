@@ -61,8 +61,14 @@ Selection criteria:
 - **2 training rounds (round numbers 1–2):** one positive and one negative last
   imbalance, for variety.
 
-The draw is reproducible via `set.seed(...)` at the top of the script; change
-that seed (or `candidate_seeds` / `target_corr` / tolerances) to redraw.
+**Choosing among draws.** The script tries several candidate master RNG seeds
+(`master_seeds`), each producing a different balanced draw from the same keeper
+pool, and scores them on **symmetry**: positive vs. negative batches with
+similar average |last imbalance| and |last return|, and correlations close to
+target (lower score = more symmetric). It prints a comparison table and, by
+default, keeps the most symmetric draw. To override, set `chosen_master_seed`
+to one of the listed seeds. Other knobs: `candidate_seeds`, `target_corr`,
+`tol_start`/`tol_max`.
 
 **Output:** `generated_data/selected_seeds.csv` with columns
 `round_number, seed, role, last_imbalance, last_return, corr_pred`. The script
@@ -72,10 +78,17 @@ also prints a balance report so you can confirm the 6/6 and 3/3 splits.
 
 ## 3. Pipeline order
 
-Run these in order. The R scripts assume RStudio (they set the working
-directory from the active document, then `setwd("..")` to `simulations/`). The
-Python scripts resolve their paths relative to their own location, so they can
-be run from anywhere.
+**One command** (requires `Rscript` and Python with numpy/pandas/pyyaml):
+
+```bash
+simulations/run_pipeline.sh
+# override interpreters if needed:
+# PYTHON=python3 RSCRIPT=/opt/R/bin/Rscript simulations/run_pipeline.sh
+```
+
+This runs all five steps below in order. Every script resolves its own paths
+(the R scripts work both under RStudio "Source" and headless `Rscript`; the
+Python scripts are location-independent), so you can also run any step by hand:
 
 | # | Script | Reads | Writes |
 |---|--------|-------|--------|
@@ -128,6 +141,7 @@ prediction/analysis use.
 ```
 simulations/
 ├── README.md                     # this file
+├── run_pipeline.sh               # one-command end-to-end regeneration
 ├── code/
 │   ├── config.R                  # model parameters
 │   ├── market_simulation.R       # marketsim() — pure function, no side effects

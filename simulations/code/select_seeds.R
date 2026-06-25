@@ -1,34 +1,43 @@
 # select_seeds.R
 # -----------------------------------------------------------------------------
-# Draw a fresh, balanced set of seeds for the (all-informative) experiment.
+# Draw a fresh, balanced set of seeds for the (all-informative) experiment, by
+# trying several candidate draws and keeping the most symmetric one.
 #
-# Selection criteria:
+# Selection criteria (per candidate draw):
 #   * Predictive correlation between r_pred and the lag-1 imbalance close to the
-#     theoretical target (~0.67), within a tolerance that is widened only if a
-#     cell cannot be filled.
+#     theoretical target (~0.67), within a tolerance widened only if a cell
+#     cannot be filled.
 #   * The 12 PAID rounds (round numbers 3-14) are balanced on the sign of the
-#     LAST imbalance bar (the one that predicts the next return): 6 positive and
-#     6 negative. Within each of those two batches, 3 rounds have a positive
-#     last return and 3 a negative last return (a balanced 2x2 design).
+#     LAST imbalance bar: 6 positive and 6 negative. Within each batch, 3 rounds
+#     have a positive last return and 3 a negative one (a balanced 2x2 design).
 #   * 2 TRAINING rounds (round numbers 1-2): one positive and one negative last
 #     imbalance, for variety.
 #
+# Among candidate draws we prefer the most SYMMETRIC one: positive and negative
+# batches with similar average |last imbalance| and |last return|, and
+# correlations close to the target. A comparison table is printed; the winner
+# (or a manually forced draw) is written to selected_seeds.csv.
+#
 # Output: simulations/generated_data/selected_seeds.csv
 #         (round_number, seed, role, last_imbalance, last_return, corr_pred)
-# This CSV is the single source of truth consumed by run_simulations.R,
-# merge_roundnumber_seed.py, rename_plots.py and build_round_series.py.
 # -----------------------------------------------------------------------------
 
-library(here)
-library(rstudioapi)
-setwd(dirname(getActiveDocumentContext()$path))
-setwd("..")
+# ---- Locate this script and set the working directory to simulations/ -------
+# Works both under RStudio (Source) and headless `Rscript` (run_pipeline.sh).
+.this_file <- local({
+  args <- commandArgs(trailingOnly = FALSE)
+  fa <- grep("^--file=", args, value = TRUE)
+  if (length(fa)) return(normalizePath(sub("^--file=", "", fa[1])))
+  if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable())
+    return(normalizePath(rstudioapi::getActiveDocumentContext()$path))
+  NA_character_
+})
+if (!is.na(.this_file)) setwd(dirname(dirname(.this_file)))  # code/ -> simulations/
 
 source("code/config.R")
 source("code/market_simulation.R")
 
 # ---- Tunable parameters -----------------------------------------------------
-set.seed(20260625)          # reproducible draw; change to redraw a new set
 candidate_seeds   <- 1:8000 # pool of candidate seeds to scan
 target_corr       <- 0.67   # theoretical predictive correlation
 tol_start         <- 0.02   # initial acceptance tolerance around the target
@@ -38,7 +47,13 @@ n_per_cell        <- 3      # paid rounds per (imb sign x return sign) cell
 n_paid_rounds     <- 12
 n_training_rounds <- 2
 
-# ---- Scan candidates --------------------------------------------------------
+# Candidate master RNG seeds: each yields a different balanced draw from the
+# same keeper pool. We score all of them and keep the most symmetric.
+master_seeds <- c(11, 23, 42, 77, 101, 256, 404, 777, 1234, 2026, 4242, 90210)
+# Set to one of master_seeds to force that draw; NA = auto-pick most symmetric.
+chosen_master_seed <- NA
+
+# ---- Scan candidates once ---------------------------------------------------
 scan <- data.frame(
   seed       = integer(),
   corr_pred  = numeric(),
@@ -82,7 +97,6 @@ pick_balanced <- function(tol) {
     np = ok[ok$last_imb < 0 & ok$last_ret > 0, ],  # imb -, ret +
     nn = ok[ok$last_imb < 0 & ok$last_ret < 0, ]   # imb -, ret -
   )
-  # Need n_per_cell paid in each cell, plus 1 training in a + and a - imb cell.
   need <- c(pp = n_per_cell + 1, pn = n_per_cell,
             np = n_per_cell + 1, nn = n_per_cell)
   if (any(sapply(names(need), function(k) nrow(cells[[k]]) < need[[k]]))) {
@@ -107,20 +121,86 @@ pick_balanced <- function(tol) {
   list(paid = paid, train = train, tol = tol)
 }
 
-# ---- Widen tolerance until the design is satisfiable ------------------------
-result <- NULL
-tol <- tol_start
-while (is.null(result) && tol <= tol_max + 1e-9) {
-  result <- pick_balanced(tol)
-  if (is.null(result)) tol <- tol + tol_step
-}
-if (is.null(result)) {
-  stop("Could not assemble a balanced seed set even at the maximum tolerance. ",
-       "Increase candidate_seeds or tol_max.")
+# Draw at a given master seed: widen tolerance until satisfiable. Returns NULL
+# if no balanced set exists even at tol_max.
+draw_for <- function(master_seed) {
+  set.seed(master_seed)
+  res <- NULL
+  tol <- tol_start
+  while (is.null(res) && tol <= tol_max + 1e-9) {
+    res <- pick_balanced(tol)
+    if (is.null(res)) tol <- tol + tol_step
+  }
+  res
 }
 
-cat(sprintf("Balanced set found at tolerance +/-%.2f around corr=%.2f\n",
-            result$tol, target_corr))
+# Symmetry score for a draw (lower = more symmetric). Components, all on the
+# raw (fraction) scale: difference in mean |last imbalance| between the + and -
+# imbalance batches; difference in mean |last return| between + and - returns;
+# and mean absolute deviation of the correlations from the target.
+score_draw <- function(res) {
+  paid <- res$paid
+  imb_pos <- mean(abs(paid$last_imb[paid$last_imb > 0]))
+  imb_neg <- mean(abs(paid$last_imb[paid$last_imb < 0]))
+  ret_pos <- mean(abs(paid$last_ret[paid$last_ret > 0]))
+  ret_neg <- mean(abs(paid$last_ret[paid$last_ret < 0]))
+  imb_asym  <- abs(imb_pos - imb_neg)
+  ret_asym  <- abs(ret_pos - ret_neg)
+  corr_dev  <- mean(abs(paid$corr_pred - target_corr))
+  list(
+    imb_pos = imb_pos, imb_neg = imb_neg, imb_asym = imb_asym,
+    ret_pos = ret_pos, ret_neg = ret_neg, ret_asym = ret_asym,
+    corr_dev = corr_dev,
+    score = imb_asym + ret_asym + corr_dev
+  )
+}
+
+# ---- Evaluate all candidate draws -------------------------------------------
+draws  <- list()
+report <- data.frame()
+for (ms in master_seeds) {
+  res <- draw_for(ms)
+  if (is.null(res)) {
+    cat(sprintf("master_seed %6d: no balanced set up to tol +/-%.2f (skipped)\n",
+                ms, tol_max))
+    next
+  }
+  sc <- score_draw(res)
+  draws[[as.character(ms)]] <- res
+  report <- rbind(report, data.frame(
+    master_seed = ms,
+    tol         = res$tol,
+    imb_pos_pct = 100 * sc$imb_pos,
+    imb_neg_pct = 100 * sc$imb_neg,
+    ret_pos_pct = 100 * sc$ret_pos,
+    ret_neg_pct = 100 * sc$ret_neg,
+    corr_dev    = sc$corr_dev,
+    score       = sc$score
+  ))
+}
+if (nrow(report) == 0) {
+  stop("No candidate master seed produced a balanced set. ",
+       "Increase candidate_seeds or tol_max, or change master_seeds.")
+}
+
+report <- report[order(report$score), ]
+cat("\nCandidate draws (sorted by symmetry score, lower = better):\n")
+print(report, row.names = FALSE, digits = 4)
+
+# ---- Choose the winner ------------------------------------------------------
+if (!is.na(chosen_master_seed)) {
+  if (is.null(draws[[as.character(chosen_master_seed)]])) {
+    stop("chosen_master_seed ", chosen_master_seed,
+         " did not produce a balanced set; pick one from the table above.")
+  }
+  winner <- chosen_master_seed
+  cat(sprintf("\nUsing forced master_seed = %d\n", winner))
+} else {
+  winner <- report$master_seed[1]
+  cat(sprintf("\nAuto-selected most symmetric master_seed = %d (score %.4f)\n",
+              winner, report$score[1]))
+}
+result <- draws[[as.character(winner)]]
 
 # ---- Assemble round assignment ----------------------------------------------
 selected <- rbind(
@@ -145,10 +225,10 @@ if (!dir.exists(out_dir)) dir.create(out_dir, recursive = TRUE)
 out_file <- file.path(out_dir, "selected_seeds.csv")
 write.csv(selected, out_file, row.names = FALSE)
 
-cat("Saved:", out_file, "\n")
+cat("\nSaved:", out_file, "(master_seed =", winner, ")\n")
 print(selected)
 
-# Quick balance report
+# Quick balance report for the chosen draw
 paid_only <- selected[selected$role == "paid", ]
 cat("\nPaid-round balance:\n")
 cat("  last imbalance > 0:", sum(paid_only$last_imbalance > 0),

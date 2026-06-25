@@ -1,14 +1,10 @@
 # market_simulation.R
 # -----------------------------------
-# Simulate price and order flow variables
+# Simulate price and order flow variables.
+# Pure function file: sourcing it only defines marketsim() (no working-dir
+# changes, no other side effects). All inputs are passed as arguments, so it
+# does not depend on config.R.
 # -----------------------------------
-
-library(here)
-library(rstudioapi)
-setwd(dirname(getActiveDocumentContext()$path))
-setwd("..")
-
-source("code/config.R")
 
 
 marketsim <- function(
