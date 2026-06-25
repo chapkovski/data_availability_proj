@@ -20,9 +20,6 @@ METADATA_CSV = REPO_ROOT / "simulations" / "generated_data" / "round_metadata.cs
 ROUND_SERIES_YML = REPO_ROOT / "data" / "round_series.yml"
 ROUND_OUTCOMES_CSV = REPO_ROOT / "data" / "round_outcomes.csv"
 
-# Every round is informative in this version of the experiment.
-IMBALANCE_INFORMATIVE = True
-
 
 def load_rows():
     with METADATA_CSV.open() as f:
@@ -34,6 +31,8 @@ def load_rows():
                 "round_number": int(float(row["round_number"])),
                 "seed": int(float(row["seed"])),
                 "next_return": float(row["next_return"]),
+                # Per-round informativeness (6 informative / 6 uninformative).
+                "informative": int(float(row.get("informative", 1))),
             }
         )
     parsed.sort(key=lambda r: r["round_number"])
@@ -43,20 +42,22 @@ def load_rows():
 def write_round_series(rows):
     lines = ["rounds:"]
     for r in rows:
+        informative = "true" if r["informative"] == 1 else "false"
         lines.append(f"  - round_number: {r['round_number']}")
         lines.append(f"    seed: {r['seed']}")
         lines.append(f"    next_return: {r['next_return']}")
-        lines.append(f"    imbalance_informative: {str(IMBALANCE_INFORMATIVE).lower()}")
+        lines.append(f"    imbalance_informative: {informative}")
     ROUND_SERIES_YML.write_text("\n".join(lines) + "\n")
 
 
 def write_round_outcomes(rows):
-    info_flag = 1 if IMBALANCE_INFORMATIVE else 0
     with ROUND_OUTCOMES_CSV.open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["round", "seed", "info", "next_return"])
         for r in rows:
-            writer.writerow([r["round_number"], r["seed"], info_flag, r["next_return"]])
+            writer.writerow(
+                [r["round_number"], r["seed"], r["informative"], r["next_return"]]
+            )
 
 
 def main():

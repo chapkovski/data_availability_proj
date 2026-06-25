@@ -81,8 +81,17 @@
         </div>
         <div class="card-body">
             <p class="text-muted mb-4">
-                Provide your forecast for the next return and how confident you are in it, then choose how much to invest (up to E${{ max_invest }}) this trading day.
+                {% if show_imbalance_question %}State whether you think the order-flow imbalance is informative, {% endif %}provide your forecast for the next return and how confident you are in it, then choose how much to invest (up to E${{ max_invest }}) this trading day.
             </p>
+            {% if show_imbalance_question %}
+            <div class="row g-4 mb-1">
+                <div class="col-lg-12">
+                    <div class="form-group">
+                        {{ formfield 'imbalance_informative' }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
             <div class="row g-4 align-items-start">
                 <div class="col-lg-4">
                     <div class="form-group">

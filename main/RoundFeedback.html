@@ -21,6 +21,11 @@ Day {{ round_to_display }} results
                 <div class="card-header bg-light"><strong>Your inputs</strong></div>
                 <div class="card-body">
                     <p class="mb-1"><strong>Investment:</strong> {{ investment_amount }} E$</p>
+                    {% if imbalance_informative != None %}
+                    <p class="mb-1"><strong>Your belief on imbalance:</strong>
+                        {% if imbalance_informative %}Informative{% else %}Not informative{% endif %}
+                    </p>
+                    {% endif %}
                     <p class="mb-1"><strong>Return forecast:</strong> {{ return_forecast }}%</p>
                     {% if forecast_confidence_label %}
                     <p class="mb-1"><strong>Confidence:</strong> {{ forecast_confidence_label }}</p>
@@ -37,6 +42,12 @@ Day {{ round_to_display }} results
                         <strong>Realized return:</strong>
                         {{ realized_return | to2 }}%
                     </p>
+                    {% if imbalance_label != None %}
+                    <p class="mb-1">
+                        <strong>Imbalance truly informative?</strong>
+                        {{ imbalance_label }}
+                    </p>
+                    {% endif %}
                     <p class="mb-1">
                         <strong>Forecast within ±5%?</strong>
                         {{ forecast_label }}
@@ -50,6 +61,11 @@ Day {{ round_to_display }} results
                 <div class="card-header bg-light"><strong>Fees & payoff</strong></div>
                 <div class="card-body">
                     <p class="mb-1"><strong>Data fee:</strong> E${{ data_fee }}</p>
+                    {% if imbalance_label != None %}
+                    <p class="mb-1"><strong>Belief bonus:</strong>
+                        E${{ belief_bonus_display }}
+                    </p>
+                    {% endif %}
                     <p class="mb-3"><strong>Forecast bonus:</strong>
                         E${{ forecast_bonus_display }}
                     </p>

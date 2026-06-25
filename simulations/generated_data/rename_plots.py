@@ -28,9 +28,11 @@ for old in STATIC_PATHS.glob("round_*_*.png"):
 for _, row in metadata.iterrows():
     rnd = int(row["round_number"])
     seed = int(row["seed"])
-    print(rnd, seed)
+    info = int(row["informative"])
+    print(rnd, seed, "informative" if info else "uninformative")
     for access in ("access", "noaccess"):
-        source = HERE / "plot_paths" / f"sim_seed-{seed}_info-1_{access}.png"
+        # The chart for a round is rendered with that round's informative flag.
+        source = HERE / "plot_paths" / f"sim_seed-{seed}_info-{info}_{access}.png"
         destination = STATIC_PATHS / f"round_{rnd:02d}_{access}_seed_{seed}.png"
         shutil.copy(source, destination)
 

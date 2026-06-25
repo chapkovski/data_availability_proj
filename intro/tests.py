@@ -14,6 +14,7 @@ class PlayerBot(Bot):
         # Comprehension (SurveyJS; submit via hidden field)
         condition = self.participant.vars.get("condition", "treatment")
         survey_payload = {
+            "informativeness": "It is informative in some rounds and uninformative in others.",
             "forecast": "When it is within ±5% of the realized stock return.",
             "endowment": "It remains in cash and stays unchanged.",
             "attention_check": "third_option",

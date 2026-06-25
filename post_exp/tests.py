@@ -34,13 +34,6 @@ class PlayerBot(Bot):
             check_html=False,
         )
 
-        # Raven pattern puzzles (answer every puzzle correctly)
-        yield RavenIntro
-        raven_answers = {
-            f"raven_{n}": RAVEN_CORRECT[n] for n in range(1, RAVEN_NUM_ITEMS + 1)
-        }
-        yield Submission(Raven, raven_answers, check_html=False)
-
         # Demographics (randomized survey payload)
         demo_payload = {
             "gender": random.choice(["Male", "Female", "Other"]),
@@ -73,11 +66,9 @@ class PlayerBot(Bot):
         cumulative_bonuses = self.participant.vars.get('cumulative_bonuses', cu(0))
         expected_hl = self.participant.vars.get('payoff_for_holt_laury', cu(0))
         quiz_payoff_expected = cu(len(quiz_answers) * fee_per_correct)
-        raven_bonus = self.session.config.get('raven_bonus_amount', 1)
-        raven_payoff_expected = cu(RAVEN_NUM_ITEMS * raven_bonus)  # bot answers all correctly
 
-        total_expected = trade_payoff + cumulative_bonuses + quiz_payoff_expected + raven_payoff_expected + cu(expected_hl)
-        print(f'components: trade {trade_payoff}, bonuses {cumulative_bonuses}, quiz {quiz_payoff_expected}, raven {raven_payoff_expected}, holt laury {cu(expected_hl)}   ')
+        total_expected = trade_payoff + cumulative_bonuses + quiz_payoff_expected + cu(expected_hl)
+        print(f'components: trade {trade_payoff}, bonuses {cumulative_bonuses}, quiz {quiz_payoff_expected}, holt laury {cu(expected_hl)}   ')
         print("Expected total payoff:", total_expected)
         print("Participant total bonus:", self.participant.vars['total_bonus'])
 

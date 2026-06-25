@@ -33,10 +33,10 @@ if (!file.exists(selected_file)) {
 }
 selected <- read.csv(selected_file, stringsAsFactors = FALSE)
 
-# All rounds are informative in this version of the experiment.
+# Each round carries its own informative flag (6 informative / 6 uninformative).
 sim_specs <- data.frame(
   seed        = selected$seed,
-  informative = 1
+  informative = selected$informative
 )
 
 results <- list()
