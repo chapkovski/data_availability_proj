@@ -317,9 +317,9 @@ class Player(BasePlayer):
         label="How confident are you in your forecast?",
         choices=[
             [1, "Not at all confident"],
-            [2, "Slightly confident"],
-            [3, "Moderately confident"],
-            [4, "Very confident"],
+            [2, "2"],
+            [3, "3"],
+            [4, "4"],
             [5, "Extremely confident"],
         ],
         widget=widgets.RadioSelectHorizontal,
