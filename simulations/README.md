@@ -55,13 +55,14 @@ uninformative mode) and assembles a **balanced** set of rounds:
 - **6 uninformative rounds**: `corr(r, lag-1 imbalance) ~ 0` (within `tol_uninf`).
 - **Within each group**: 3 rounds with positive last imbalance and 3 with
   negative last imbalance.
-- **Imbalance magnitudes matched**: all four cells target the same mean
-  `|last imbalance|` (`target_imb_mag`, ~7%). Both informative cells are picked
-  closest to that target (so +imb and −imb magnitudes match), and each
-  uninformative cell is matched to its informative counterpart. So neither the
-  size of the last imbalance bar nor its sign reveals informativeness — only the
-  in-chart predictive pattern does. The script prints the matched magnitudes and
-  the info/uninfo and +/− gaps.
+- **Imbalance magnitude and last return matched**: each cell is selected in two
+  stages — first keep seeds whose `|last imbalance|` is within `imb_band` of
+  `target_imb_mag` (~7%), then among those take the ones whose `last_return` is
+  closest to `target_ret` (~15%, the mean return). All four cells therefore have
+  matched average imbalance magnitude AND matched average last return, so
+  neither the size of the last bar, its sign, nor the last shown return reveals
+  informativeness — only the in-chart predictive pattern does. The script prints
+  each cell's mean `|imb|` and last return and the spread across cells.
 - **2 training rounds (1–2):** one informative, one uninformative.
 
 The draw is reproducible via `set.seed(...)` at the top; change it to redraw.

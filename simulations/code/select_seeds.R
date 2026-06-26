@@ -44,7 +44,10 @@ tol_uninf       <- 0.03       # |corr_uninf| tolerance (near zero)
 n_per_cell      <- 3          # rounds per (group x imbalance sign) cell
 target_imb_mag  <- 0.07       # target |last imbalance| (fraction) for ALL cells,
                               # so +imb and -imb magnitudes match too (~7%).
-match_tol_pct   <- 1.0        # max gap (pct pts) between matched |imbalance| means
+imb_band        <- 0.015      # keep |last imbalance| within +/- this of the target
+target_ret      <- 100 * config$mu  # common last_return target (percent, ~15%),
+                              # picked within the imbalance band to even last_return.
+match_tol_pct   <- 1.5        # max gap (pct pts) between matched cell means
 
 # ---- Scan candidates: both informative and uninformative realizations -------
 # The imbalance series and the in-sample paths depend only on the seed; the
@@ -52,8 +55,8 @@ match_tol_pct   <- 1.0        # max gap (pct pts) between matched |imbalance| me
 # return is formed. So we simulate each seed in both modes.
 scan <- data.frame(
   seed = integer(), last_imb = numeric(),
-  corr_info = numeric(), nr_info = numeric(),
-  corr_uninf = numeric(), nr_uninf = numeric()
+  corr_info = numeric(), nr_info = numeric(), last_ret_info = numeric(),
+  corr_uninf = numeric(), nr_uninf = numeric(), last_ret_uninf = numeric()
 )
 
 for (s in candidate_seeds) {
@@ -71,60 +74,59 @@ for (s in candidate_seeds) {
 
   scan <- rbind(scan, data.frame(
     seed = s, last_imb = tail(sim1$data$imb, 1),
-    corr_info = corr_info,  nr_info = sim1$next_return,    # already in percent
-    corr_uninf = corr_uninf, nr_uninf = sim0$next_return
+    corr_info = corr_info,  nr_info = sim1$next_return,    # percent
+    last_ret_info = 100 * tail(sim1$data$r_pred, 1),       # last shown return (info)
+    corr_uninf = corr_uninf, nr_uninf = sim0$next_return,
+    last_ret_uninf = 100 * tail(sim0$data$r, 1)            # last shown return (uninfo)
   ))
 }
 
-# Pick the n seeds whose |last imbalance| is closest to a target magnitude.
-closest <- function(df, target_mag, n) {
-  df <- df[order(abs(abs(df$last_imb) - target_mag)), , drop = FALSE]
-  df[seq_len(n), , drop = FALSE]
+# Pick n seeds in a sign cell: first keep |last imbalance| within the target
+# band, then among those take the n whose last shown return is closest to
+# target_ret. This matches BOTH the imbalance magnitude (~target_imb_mag) and
+# the last return (~target_ret) across all four cells.
+pick_cell <- function(df, positive, last_ret_col, label) {
+  cell <- df[if (positive) df$last_imb > 0 else df$last_imb < 0, , drop = FALSE]
+  cell <- cell[abs(abs(cell$last_imb) - target_imb_mag) <= imb_band, , drop = FALSE]
+  if (nrow(cell) < n_per_cell) {
+    stop(sprintf("Only %d seeds in cell '%s' within the imbalance band; ",
+                 nrow(cell), label),
+         "widen imb_band / tolerances or enlarge candidate_seeds.")
+  }
+  cell <- cell[order(abs(cell[[last_ret_col]] - target_ret)), , drop = FALSE]
+  cell[seq_len(n_per_cell), , drop = FALSE]
 }
 
 # ---- Build the informative cells (corr ~ target) ----------------------------
-# Select both sign cells around the SAME target magnitude, so +imb and -imb
-# cells have matched average |imbalance| (not just info vs uninfo).
 info_pool <- scan[abs(scan$corr_info - target_corr) <= tol_info, ]
-info_pos  <- info_pool[info_pool$last_imb > 0, ]
-info_neg  <- info_pool[info_pool$last_imb < 0, ]
-if (nrow(info_pos) < n_per_cell || nrow(info_neg) < n_per_cell) {
-  stop("Not enough informative seeds per imbalance sign; widen tol_info or pool.")
-}
-info_pos_sel <- closest(info_pos, target_imb_mag, n_per_cell)
-info_neg_sel <- closest(info_neg, target_imb_mag, n_per_cell)
+info_pos_sel <- pick_cell(info_pool, TRUE,  "last_ret_info", "info +imb")
+info_neg_sel <- pick_cell(info_pool, FALSE, "last_ret_info", "info -imb")
 
-# Realized mean |last imbalance| per sign cell (fraction units).
-m_pos <- mean(abs(info_pos_sel$last_imb))
-m_neg <- mean(abs(info_neg_sel$last_imb))
-
-# ---- Build the uninformative cells, matching the imbalance magnitudes -------
+# ---- Build the uninformative cells (corr ~ 0), excluding used seeds ----------
 used <- c(info_pos_sel$seed, info_neg_sel$seed)
 uninf_pool <- scan[abs(scan$corr_uninf) <= tol_uninf & !(scan$seed %in% used), ]
-uninf_pos  <- uninf_pool[uninf_pool$last_imb > 0, ]
-uninf_neg  <- uninf_pool[uninf_pool$last_imb < 0, ]
-if (nrow(uninf_pos) < n_per_cell || nrow(uninf_neg) < n_per_cell) {
-  stop("Not enough uninformative seeds per imbalance sign; widen tol_uninf or pool.")
-}
-# Match each uninformative cell to its informative counterpart's mean magnitude
-# (since both informative cells target the same magnitude, all four cells line up).
-uninf_pos_sel <- closest(uninf_pos, m_pos, n_per_cell)
-uninf_neg_sel <- closest(uninf_neg, m_neg, n_per_cell)
+uninf_pos_sel <- pick_cell(uninf_pool, TRUE,  "last_ret_uninf", "uninfo +imb")
+uninf_neg_sel <- pick_cell(uninf_pool, FALSE, "last_ret_uninf", "uninfo -imb")
 
-# ---- Diagnostics: report the matched imbalance magnitudes (percent) ---------
-cat(sprintf("Informative   mean |last imbalance|: +imb %5.2f%%   -imb %5.2f%%\n",
-            100 * m_pos, 100 * m_neg))
-cat(sprintf("Uninformative mean |last imbalance|: +imb %5.2f%%   -imb %5.2f%%\n",
-            100 * mean(abs(uninf_pos_sel$last_imb)),
-            100 * mean(abs(uninf_neg_sel$last_imb))))
-gap_pos  <- 100 * abs(mean(abs(uninf_pos_sel$last_imb)) - m_pos)
-gap_neg  <- 100 * abs(mean(abs(uninf_neg_sel$last_imb)) - m_neg)
-gap_sign <- 100 * abs(m_pos - m_neg)   # +imb vs -imb cell magnitudes
-cat(sprintf("Matched-magnitude gaps: info/uninfo +imb %.2f, -imb %.2f | +imb/-imb %.2f (pts)\n",
-            gap_pos, gap_neg, gap_sign))
-if (gap_pos > match_tol_pct || gap_neg > match_tol_pct || gap_sign > match_tol_pct) {
-  warning("Matched imbalance magnitudes differ by more than match_tol_pct; ",
-          "consider a larger candidate pool or different seed.")
+# ---- Diagnostics: matched |imbalance| and last return per cell (percent) ----
+cells <- list(
+  list("info   +imb", info_pos_sel,  "last_ret_info"),
+  list("info   -imb", info_neg_sel,  "last_ret_info"),
+  list("uninfo +imb", uninf_pos_sel, "last_ret_uninf"),
+  list("uninfo -imb", uninf_neg_sel, "last_ret_uninf")
+)
+cat(sprintf("%-12s %12s %12s\n", "cell", "mean|imb|%", "mean lastret%"))
+mags <- c(); rets <- c()
+for (cinfo in cells) {
+  lab <- cinfo[[1]]; df <- cinfo[[2]]; rc <- cinfo[[3]]
+  mag <- 100 * mean(abs(df$last_imb)); ret <- mean(df[[rc]])
+  mags <- c(mags, mag); rets <- c(rets, ret)
+  cat(sprintf("%-12s %12.2f %12.2f\n", lab, mag, ret))
+}
+cat(sprintf("Spread across cells: |imb| %.2f pts, last return %.2f pts\n",
+            max(mags) - min(mags), max(rets) - min(rets)))
+if ((max(mags) - min(mags)) > match_tol_pct) {
+  warning("Imbalance magnitudes vary by more than match_tol_pct across cells.")
 }
 
 # ---- Assemble paid rounds (informative=1/0) and training --------------------
