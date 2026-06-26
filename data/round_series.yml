@@ -1,43 +1,57 @@
 rounds:
   - round_number: 1
-    next_return: 29.7625447699681
+    seed: 7
+    next_return: 23.3860307584525
     imbalance_informative: true
   - round_number: 2
-    next_return: 10.9465251116429
-    imbalance_informative: true
-  - round_number: 3
-    next_return: 16.2241467682678
+    seed: 2
+    next_return: 0.614786816311053
     imbalance_informative: false
+  - round_number: 3
+    seed: 7197
+    next_return: 14.7467904922944
+    imbalance_informative: true
   - round_number: 4
-    next_return: -2.86297242693207
+    seed: 4107
+    next_return: 27.2611152781865
     imbalance_informative: false
   - round_number: 5
-    next_return: 11.8936778560018
+    seed: 32
+    next_return: -2.21704875917955
     imbalance_informative: true
   - round_number: 6
-    next_return: 7.71708225676856
-    imbalance_informative: true
+    seed: 10906
+    next_return: -1.52104907649495
+    imbalance_informative: false
   - round_number: 7
-    next_return: 20.8485847322204
+    seed: 7006
+    next_return: 9.03273457443923
     imbalance_informative: false
   - round_number: 8
-    next_return: 22.0771797811744
+    seed: 8784
+    next_return: 10.8850572721931
     imbalance_informative: true
   - round_number: 9
-    next_return: 9.79071704878857
+    seed: 3120
+    next_return: 24.5073749795784
     imbalance_informative: true
   - round_number: 10
-    next_return: -3.044953941097
-    imbalance_informative: false
-  - round_number: 11
-    next_return: 27.2586554281825
+    seed: 6449
+    next_return: 16.6250424580733
     imbalance_informative: true
-  - round_number: 12
-    next_return: 7.45550661474446
+  - round_number: 11
+    seed: 10682
+    next_return: 28.6089312735897
     imbalance_informative: false
+  - round_number: 12
+    seed: 4879
+    next_return: 31.3393321412087
+    imbalance_informative: true
   - round_number: 13
-    next_return: 6.84938919260437
+    seed: 2429
+    next_return: 8.00717906774295
     imbalance_informative: false
   - round_number: 14
-    next_return: 5.67594590076985
-    imbalance_informative: true
+    seed: 2941
+    next_return: 27.3605326521902
+    imbalance_informative: false

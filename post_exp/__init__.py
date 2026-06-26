@@ -156,9 +156,9 @@ class Page(oTreePage):
         r["pay_for_correct_real"] = pay_for_correct * exchange_rate
         r["fee_amount"] = self.session.config.get("fee_amount", 4)
         r["endowment"] = self.session.config.get("endowment", 100)
-        r["belief_bonus_amount"] = self.session.config.get("belief_bonus_amount", 1)
         r["forecast_bonus_amount"] = self.session.config.get("forecast_bonus_amount", 1)
-        r["condition"] = self.participant.vars.get("condition", "control")
+        r["belief_bonus_amount"] = self.session.config.get("belief_bonus_amount", 1)
+        r["condition"] = self.participant.vars.get("condition", "treatment")
         return r
 
 

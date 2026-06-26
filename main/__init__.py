@@ -32,24 +32,6 @@ Zoican, Khapko, Chapkovski: data availability and insider information experiment
 """
 
 
-ROUND_SEEDS = {
-    1: 22,
-    2: 33,
-    3: 154,
-    4: 260,
-    5: 49,
-    6: 58,
-    7: 320,
-    8: 60,
-    9: 101,
-    10: 334,
-    11: 174,
-    12: 418,
-    13: 429,
-    14: 190,
-}
-
-
 ROUND_SERIES_PATH = Path(__file__).resolve().parent.parent / "data" / "round_series.yml"
 
 
@@ -72,9 +54,17 @@ def load_round_series():
     return by_round
 
 
-def get_chart_filename(round_number: int, has_access: bool) -> str | None:
+def get_round_seed(player) -> int | None:
+    """Return the simulation seed for the player's round, read from round_series.yml."""
+    series_by_round = player.session.vars.get("round_series_by_round", {})
+    if not isinstance(series_by_round, dict):
+        return None
+    round_data = series_by_round.get(player.round_number, {})
+    return round_data.get("seed")
+
+
+def get_chart_filename(round_number: int, has_access: bool, seed) -> str | None:
     """Return the chart filename for the given round and access status."""
-    seed = ROUND_SEEDS.get(round_number)
     if seed is None:
         return None
     access_flag = "access" if has_access else "noaccess"
@@ -82,16 +72,24 @@ def get_chart_filename(round_number: int, has_access: bool) -> str | None:
 
 
 def build_round_schedule(condition: str) -> list[str]:
+    """Build the per-participant sequence of round types.
+
+    Each treatment participant faces exactly ``C.NUM_PAID_DATA_ROUNDS`` paid-data
+    days and the remaining paid rounds as free-data days (6 and 6 of the 12),
+    in a randomly shuffled order. The shuffle is independent across participants,
+    so the order differs by participant but the 6/6 split is guaranteed for
+    everyone (rather than only holding in expectation).
+    """
     training_rounds = [C.ROUND_TYPE_TRAINING] * C.NUM_TRAINING_ROUNDS
     if condition == "control":
         paid_rounds = [C.ROUND_TYPE_FREE] * C.NUM_PAID_ROUNDS
     else:
-        paid_rounds = list(C.TREATMENT_ROUND_ORDER)
-        if len(paid_rounds) != C.NUM_PAID_ROUNDS:
-            raise RuntimeError(
-                "TREATMENT_ROUND_ORDER must have length "
-                f"{C.NUM_PAID_ROUNDS}, got {len(paid_rounds)}."
-            )
+        n_paid = C.NUM_PAID_DATA_ROUNDS
+        paid_rounds = (
+            [C.ROUND_TYPE_PAID] * n_paid
+            + [C.ROUND_TYPE_FREE] * (C.NUM_PAID_ROUNDS - n_paid)
+        )
+        random.shuffle(paid_rounds)
     return training_rounds + paid_rounds
 
 
@@ -199,9 +197,9 @@ class Page(oTreePage):
         r["pay_for_correct_real"] = pay_for_correct * exchange_rate
         r["fee_amount"] = self.session.config.get("fee_amount", 4)
         r["endowment"] = self.session.config.get("endowment", 100)
-        r["belief_bonus_amount"] = self.session.config.get("belief_bonus_amount", 1)
         r["forecast_bonus_amount"] = self.session.config.get("forecast_bonus_amount", 1)
-        r["condition"] = self.participant.vars.get("condition", "control")
+        r["belief_bonus_amount"] = self.session.config.get("belief_bonus_amount", 1)
+        r["condition"] = self.participant.vars.get("condition", "treatment")
         return r
 
 
@@ -256,7 +254,7 @@ def creating_session(subsession):
             "round_types", [C.ROUND_TYPE_TRAINING] * C.NUM_ROUNDS
         )
         p.session_name = ""
-        p.condition = participant.vars.get("condition", "control")
+        p.condition = participant.vars.get("condition", "treatment")
         p.payable_round = participant.vars.get("payable_round", 3)
         p.round_type = (
             round_types[subsession.round_number - 1]
@@ -279,11 +277,14 @@ class C(BaseConstants):
     ROUND_TYPE_TRAINING = "training"
     ROUND_TYPE_PAID = "paid_data"
     ROUND_TYPE_FREE = "free_data"
-    TREATMENT_ROUND_ORDER = [ROUND_TYPE_PAID, ROUND_TYPE_FREE, ROUND_TYPE_PAID,
-                             ROUND_TYPE_PAID, ROUND_TYPE_PAID, ROUND_TYPE_FREE,
-                             ROUND_TYPE_FREE, ROUND_TYPE_PAID, ROUND_TYPE_PAID,
-                             ROUND_TYPE_PAID, ROUND_TYPE_FREE, ROUND_TYPE_PAID]
-    CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
+    # Exact number of paid-data days each treatment participant faces among the
+    # NUM_PAID_ROUNDS rounds; the rest are free-data days (6 paid + 6 free of
+    # the 12). The order is shuffled independently per participant.
+    NUM_PAID_DATA_ROUNDS = NUM_PAID_ROUNDS // 2
+    # To reintroduce control participants, add "control" entries to this list
+    # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
+    # every participant is assigned to treatment (zero control participants).
+    CONDITION_PATTERN = ["treatment"]
 
 
 class Subsession(BaseSubsession):
@@ -303,18 +304,34 @@ class Player(BasePlayer):
 
     payable_round = models.IntegerField()
     data_available = models.BooleanField()
-    pay_for_data = models.BooleanField()
+    pay_for_data = models.BooleanField(
+        choices=[[True, "Yes, purchase access"], [False, "No, do not purchase"]],
+        widget=widgets.RadioSelect,
+        label="",
+    )
     ack_brokerage_fee = models.BooleanField(widget=widgets.CheckboxInput, label="")
     round_type = models.StringField()
     investment_amount = models.FloatField(min=0, label="Amount to invest (E$)")
     return_forecast = models.FloatField(
         min=-20, max=50, label="Forecast for next return (%)"
     ) # 3 standard deviation CI
-    telemetry_payload = models.LongStringField(blank=True)
-    imbalance_informative = models.BooleanField(
-        label="Do you think order-flow imbalance predicts the next return?",
+    forecast_confidence = models.IntegerField(
+        label="How confident are you in your forecast?",
+        choices=[
+            [1, "1 – Not confident"],
+            [2, "2"],
+            [3, "3"],
+            [4, "4"],
+            [5, "5 – Very confident"],
+        ],
         widget=widgets.RadioSelectHorizontal,
     )
+    imbalance_informative = models.BooleanField(
+        label="Do you think the order-flow imbalance is informative about the next return?",
+        choices=[[True, "Yes, informative"], [False, "No, not informative"]],
+        widget=widgets.RadioSelect,
+    )
+    telemetry_payload = models.LongStringField(blank=True)
     # Optional placeholders for realized outcomes; can be populated by upstream process if available
     realized_return = models.FloatField(blank=True)
     imbalance_was_informative = models.BooleanField(blank=True)
@@ -386,6 +403,23 @@ class DataFeeDecision(Page):
         return bool(DataFeeDecision.get_form_fields(player))
 
     @staticmethod
+    def js_vars(player: Player):
+        # The paid/free draw is already fixed for this round (drawn independently
+        # at session creation). It is passed to the client so the reveal
+        # animation can show the true outcome after the participant confirms
+        # their purchase choice.
+        return dict(
+            is_paid_day=player.round_type == C.ROUND_TYPE_PAID,
+            fee_amount=player.session.config.get("fee_amount", 4),
+        )
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        return dict(
+            fee_amount=player.session.config.get("fee_amount", 4),
+        )
+
+    @staticmethod
     def before_next_page(player: Player, timeout_happened):
         player.data_available = compute_data_available(player)
 
@@ -399,18 +433,29 @@ def investment_amount_max(player):
 
 class Trade(Page):
     form_model = "player"
-    form_fields = ["investment_amount", "return_forecast", "telemetry_payload"]
+    form_fields = [
+        "investment_amount",
+        "return_forecast",
+        "forecast_confidence",
+        "telemetry_payload",
+    ]
     instructions = True
 
     @staticmethod
     def get_form_fields(player: Player):
-        fields = ["investment_amount", "return_forecast", "telemetry_payload"]
+        fields = [
+            "investment_amount",
+            "return_forecast",
+            "forecast_confidence",
+            "telemetry_payload",
+        ]
+        # Only ask the informativeness belief when the participant sees the data.
         if player.data_available:
             fields.append("imbalance_informative")
         return fields
     @staticmethod
     def js_vars(player: Player):
-        
+
         return dict(has_access= bool(player.data_available))
     def before_next_page(player, timeout_happened):
         # player=self.player
@@ -446,22 +491,23 @@ class Trade(Page):
         else:
             wealth = cash + invest * (1 + realized_return / 100)
 
+        # Belief bonus: paid only when the participant saw the data and correctly
+        # judged whether the imbalance was informative this round.
         belief_bonus = 0
         player_guess = player.field_maybe_none("imbalance_informative")
-        if informative_flag is not None and player_guess is not None:
-            belief_bonus = (
-                player.session.config.get("belief_bonus_amount", 1)
-                if (
-                    bool(player_guess) == bool(informative_flag)
-                    and player.data_available
-                )
-                else 0
-            )
+        if (
+            informative_flag is not None
+            and player_guess is not None
+            and player.data_available
+            and bool(player_guess) == bool(informative_flag)
+        ):
+            belief_bonus = player.session.config.get("belief_bonus_amount", 1)
 
         forecast_bonus = 0
         player_forecast = player.field_maybe_none("return_forecast")
         if realized_return is not None and player_forecast is not None:
-            if abs(player_forecast - realized_return) <= 1:
+            # ±5% band — must match the feedback display and the instructions.
+            if abs(player_forecast - realized_return) <= 5:
                 forecast_bonus = player.session.config.get("forecast_bonus_amount", 1)
 
         investment_payoff = wealth - fee_total
@@ -486,7 +532,8 @@ class Trade(Page):
     @staticmethod
     def vars_for_template(player: Player):
         has_access = bool(player.data_available)
-        chart_filename = get_chart_filename(player.round_number, has_access)
+        seed = get_round_seed(player)
+        chart_filename = get_chart_filename(player.round_number, has_access, seed)
         chart_path = f"paths/{chart_filename}" if chart_filename else None
         training_round = player.round_number <= C.NUM_TRAINING_ROUNDS
         fee_paid = data_fee_paid(player)
@@ -519,7 +566,7 @@ class Trade(Page):
             fee_paid=fee_paid,
             fee_amount=fee_amount,
             endowment=endowment,
-            show_imbalance_question=bool(player.data_available),
+            show_imbalance_question=has_access,
         )
 
 
@@ -541,33 +588,45 @@ class RoundFeedback(Page):
 
         realized_return = player.field_maybe_none("realized_return")
         return_forecast = player.field_maybe_none("return_forecast")
-        imbalance_was_informative = player.field_maybe_none("imbalance_was_informative")
-        imbalance_informative = player.field_maybe_none("imbalance_informative")
+        forecast_confidence = player.field_maybe_none("forecast_confidence")
         investment_amount = player.field_maybe_none("investment_amount")
         round_payoff = player.field_maybe_none("round_payoff")
         investment_payoff = player.field_maybe_none("investment_payoff")
+        imbalance_informative = player.field_maybe_none("imbalance_informative")
+        imbalance_was_informative = player.field_maybe_none("imbalance_was_informative")
+        confidence_labels = {
+            1: "Not at all confident",
+            2: "Slightly confident",
+            3: "Moderately confident",
+            4: "Very confident",
+            5: "Extremely confident",
+        }
+        forecast_confidence_label = confidence_labels.get(forecast_confidence)
 
         forecast_within_band = (
             abs(return_forecast - realized_return) <= 5
             if (realized_return is not None and return_forecast is not None)
             else None
         )
-        imbalance_label = "Yes" if imbalance_was_informative else "No"
         forecast_label = "Yes" if forecast_within_band else "No"
-        belief_bonus_display = (
-            player.session.config.get("belief_bonus_amount", 1)
-            if (
-                imbalance_was_informative is not None
-                and imbalance_informative is not None
-                and bool(imbalance_informative) == bool(imbalance_was_informative)
-                and has_access
-            )
-            else 0
-        )
         forecast_bonus_display = (
             player.session.config.get("forecast_bonus_amount", 1)
             if forecast_within_band
             else 0
+        )
+        imbalance_label = (
+            ("Yes" if imbalance_was_informative else "No")
+            if imbalance_was_informative is not None
+            else None
+        )
+        belief_correct = (
+            imbalance_was_informative is not None
+            and imbalance_informative is not None
+            and has_access
+            and bool(imbalance_informative) == bool(imbalance_was_informative)
+        )
+        belief_bonus_display = (
+            player.session.config.get("belief_bonus_amount", 1) if belief_correct else 0
         )
         round_to_display = (
             player.round_number
@@ -579,19 +638,21 @@ class RoundFeedback(Page):
         return dict(
             training_round=training_round,
             investment_amount=investment_amount,
-            imbalance_informative=imbalance_informative,
             return_forecast=return_forecast,
-            realized_return=realized_return,
+            forecast_confidence=forecast_confidence,
+            forecast_confidence_label=forecast_confidence_label,
+            imbalance_informative=imbalance_informative,
             imbalance_was_informative=imbalance_was_informative,
+            imbalance_label=imbalance_label,
+            realized_return=realized_return,
             round_payoff=round_payoff,
             data_fee=data_fee,
             fee_total=fee_total,
             has_access=has_access,
             forecast_within_band=forecast_within_band,
-            imbalance_label=imbalance_label,
             forecast_label=forecast_label,
-            belief_bonus_display=belief_bonus_display,
             forecast_bonus_display=forecast_bonus_display,
+            belief_bonus_display=belief_bonus_display,
             round_to_display=round_to_display,
             endowment=player.session.config.get("endowment", 100),
             round_type=player.round_type,
