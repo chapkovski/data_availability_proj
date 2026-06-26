@@ -126,9 +126,9 @@ class Page(oTreePage):
         r['pay_for_correct_real'] = pay_for_correct * exchange_rate
         r['fee_amount'] = self.session.config.get('fee_amount', 4)
         r['endowment'] = self.session.config.get('endowment', 100)
-        r['belief_bonus_amount'] = self.session.config.get('belief_bonus_amount', 1)
         r['forecast_bonus_amount'] = self.session.config.get('forecast_bonus_amount', 1)
-        r['condition'] = self.participant.vars.get('condition', 'control')
+        r['belief_bonus_amount'] = self.session.config.get('belief_bonus_amount', 1)
+        r['condition'] = self.participant.vars.get('condition', 'treatment')
         return r
 
 
@@ -156,7 +156,10 @@ class C(BaseConstants):
     NAME_IN_URL = 'intro'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
-    CONDITION_PATTERN = ["control", "treatment", "treatment", "treatment"]
+    # To reintroduce control participants, add "control" entries to this list
+    # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
+    # every participant is assigned to treatment (zero control participants).
+    CONDITION_PATTERN = ["treatment"]
 
 
 class Subsession(BaseSubsession):
@@ -176,7 +179,7 @@ def creating_session(subsession):
             continue
         participant.vars["condition"] = next(condition_cycle)
     for player in subsession.get_players():
-        player.condition = player.participant.vars.get("condition", "control")
+        player.condition = player.participant.vars.get("condition", "treatment")
 
 
 class Player(BasePlayer):
@@ -298,7 +301,7 @@ class comprehensionQuestions(SurveyJSPage):
     @staticmethod
     def js_vars(player: Player):
         fee_amount = player.session.config.get('fee_amount', 4)
-        condition = player.participant.vars.get('condition', 'control')
+        condition = player.participant.vars.get('condition', 'treatment')
         survey = load_comprehension_survey(fee_amount, condition)
         return dict(
             survey_json=survey

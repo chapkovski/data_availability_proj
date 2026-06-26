@@ -40,12 +40,12 @@ pages:
         validators:
           - type: expression
             text: "Please check your answer."
-            expression: "{informativeness} = 'It is informative in some days and uninformative in others.'"
+            expression: "{informativeness} = 'It is informative in some rounds and uninformative in others.'"
         choices:
           - "Yes, it is always informative."
           - "No, it is never informative."
-          - "It is informative in some days and uninformative in others."
-          - "It depends on your investment choice."
+          - "It is informative in some rounds and uninformative in others."
+          - "It depends on how much I invest."
       - type: radiogroup
         name: forecast
         title: "When do you earn the forecast bonus?"

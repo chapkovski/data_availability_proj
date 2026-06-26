@@ -3,6 +3,12 @@
 
 {% block title %}{% endblock %}
 {% block content %}
+<style>
+    /* Horizontal 5-point confidence bar next to the forecast input. */
+    .confidence-compact .form-check-inline { margin-right: .9rem; }
+    .confidence-compact .form-check-label { font-size: .95rem; line-height: 1.2; }
+    .confidence-compact .form-check-input { margin-top: .2rem; transform: scale(1.05); }
+</style>
 <div class="container-fluid py-3">
     <!-- Top trading summary bar -->
     <div class="card mb-3 shadow-sm">
@@ -13,7 +19,14 @@
                     {% if training_round %}
                         Training day {{ round_to_display }}
                     {% else %}
-                        Day {{ round_to_display }} of {{ paid_rounds }} {% if condition == "treatment" %}( {% if round_type == "paid_data" %} Paid data {% else %} Free data {% endif %}){% endif %}
+                        Day {{ round_to_display }} of {{ paid_rounds }}
+                        {% if condition == "treatment" %}
+                            {% if round_type == "paid_data" %}
+                                <span class="badge bg-warning text-dark ms-1">Paid data</span>
+                            {% else %}
+                                <span class="badge bg-success ms-1">Free data</span>
+                            {% endif %}
+                        {% endif %}
                     {% endif %}
                 </h5>
             </div>
@@ -25,7 +38,7 @@
                     <div class="border-start ps-4">
                         <div class="text-uppercase small text-muted mb-1">Available this day</div>
                         <div class="fw-semibold">E${{ max_invest }}</div>
-                        <div class="text-muted small">(after fees)</div>
+                        <div class="text-muted small">(after data cost)</div>
                     </div>
                     <div class="border-start ps-4">
                         <div class="text-uppercase small text-muted mb-1">Fee paid</div>
@@ -68,24 +81,34 @@
         </div>
         <div class="card-body">
             <p class="text-muted mb-4">
-                Choose how much to invest (up to E${{ max_invest }}) this trading day. <br> State whether you believe the order flow imbalance predicts the next return, and provide your forecast for the next return.
+                {% if show_imbalance_question %}State whether you think the order-flow imbalance is informative, {% endif %}provide your forecast for the next return and how confident you are in it, then choose how much to invest (up to E${{ max_invest }}) this trading day.
             </p>
-            <div class="row g-4">
-                <div class="col-lg-4">
+            {% if show_imbalance_question %}
+            <div class="row g-4 mb-1">
+                <div class="col-lg-12">
                     <div class="form-group">
-                        {{ formfield 'investment_amount' }}
+                        {{ formfield 'imbalance_informative' }}
                     </div>
                 </div>
-                {% if show_imbalance_question %}
-                    <div class="col-lg-4">
-                        <div class="form-group">
-                            {{ formfield 'imbalance_informative' }}
-                        </div>
-                    </div>
-                {% endif %}
+            </div>
+            {% endif %}
+            <div class="row g-4 align-items-start">
                 <div class="col-lg-4">
                     <div class="form-group">
                         {{ formfield 'return_forecast' }}
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="form-group confidence-compact">
+                        {{ formfield 'forecast_confidence' }}
+                    </div>
+                </div>
+            </div>
+            <div class="row g-4 mt-1">
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        {{ formfield 'investment_amount' }}
+                        <div class="form-text">Maximum: E${{ max_invest }}</div>
                     </div>
                 </div>
             </div>
@@ -99,7 +122,7 @@
 {% endblock %}
 
 {% block scripts %}
-{{ super }}
+{{ super() }}
 <script type="module">
     const form = document.querySelector("form");
     const hidden = document.getElementById("telemetry_payload");

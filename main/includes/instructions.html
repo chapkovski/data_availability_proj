@@ -7,7 +7,7 @@
     <li><strong>The stock return</strong>, expressed in percentage terms. On average, the stock return each period is 15% with a volatility of 12%. </li>
     <li><strong>The buy/sell imbalance (order flow imbalance)</strong>, a measure of order flow that captures buying versus selling pressure, expressed in percentage terms. It is positive when buy order flow exceeds sell order flow, and negative when sell order flow exceeds buy order flow.</li>
   </ul>
-  <p>In some rounds, the buy/sell imbalance value is informative and helps predict the next stock return. In other rounds, the two variables are independent, and the imbalance does not help predict returns.</p>
+  <p>In some rounds the buy/sell imbalance is <strong>informative</strong> and helps predict the next stock return; in other rounds it is <strong>not informative</strong> and carries no useful signal. We do not tell you in advance whether a given round is informative — that is for you to judge from the data.</p>
 
   <h3>Your task</h3>
   <p>In each round, you are endowed with E${{ endowment }}. Your tasks are:</p>
@@ -15,24 +15,24 @@
     {% if condition == "treatment" %}
       <li>At the start of each round, you choose whether to purchase access to the buy/sell imbalance data for E${{ fee_amount }}. After you make your choice, the computer randomly determines the round type:
         <ul>
-          <li><strong>Paid data round (probability 2/3):</strong> Your choice is binding. If you chose to purchase data, E${{ fee_amount }} is deducted from your cash account and you see the imbalance data. If you declined, you pay nothing but do not see the imbalance data.</li>
-          <li><strong>Free data round (probability 1/3):</strong> You see the imbalance data at no cost, regardless of your initial choice.</li>
+          <li><strong>Paid data round:</strong> Your choice is binding. If you chose to purchase data, E${{ fee_amount }} is deducted from your cash account and you see the imbalance data. If you declined, you pay nothing but do not see the imbalance data.</li>
+          <li><strong>Free data round:</strong> You see the imbalance data at no cost, regardless of your initial choice.</li>
         </ul>
       </li>
     {% endif %}
-    <li>{% if condition == "treatment" %}If you see order imbalance data,{% else %}Assess{% endif %} whether the imbalance can be used to predict the next stock return.</li>
-    <li>Provide a forecast for the next stock return.</li>
+    <li>When you see the imbalance data, state whether you think it is informative about the next return.</li>
+    <li>Provide a forecast for the next stock return, and rate how confident you are in that forecast.</li>
     <li>Choose how much of your endowment you would like to invest in the stock.</li>
   </ol>
 
   <p>There are twelve main rounds in the experiment. All rounds are independent, and the average stock return is 15%. Before the main rounds begin, you will complete two practice rounds to familiarize yourself with the interface.</p>
-  <p>After each round, you will see the realized stock return, whether the buy/sell order flow imbalance was actually informative, the accuracy of your forecast, and the total wealth you earned in that round.</p>
+  <p>After each round, you will see the realized stock return, whether the buy/sell imbalance was actually informative, the accuracy of your forecast, and the total wealth you earned in that round.</p>
 
   <h3>Your payoff</h3>
   <p>Your final payoff comprises four parts:</p>
   <ol>
     <li>The value of your portfolio (stocks plus cash) plus any bonus earned, from one randomly selected round.</li>
-    <li>E${{ belief_bonus_amount }} for every correct assessment of whether the order-flow imbalance can predict returns.</li>
+    <li>E${{ belief_bonus_amount }} for each correct assessment of whether the imbalance was informative (paid only on rounds where you saw the data).</li>
     <li>E${{ forecast_bonus_amount }} for every precise forecast (within ±5% of the actual stock return).</li>
     <li>E${{ session.config.fee_per_correct_answer }} for each correct answer in a financial literacy quiz which you will complete after the main rounds.</li>
   </ol>

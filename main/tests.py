@@ -22,8 +22,9 @@ class PlayerBot(Bot):
         form_data = dict(
             investment_amount=invest,
             return_forecast=random.randint(-20, 20),
+            forecast_confidence=random.randint(1, 5),
         )
-        # Imbalance question is shown when data is available
+        # The informativeness belief is asked only when data is visible.
         if self.player.data_available:
             form_data['imbalance_informative'] = random.choice([True, False])
         yield Trade, form_data
