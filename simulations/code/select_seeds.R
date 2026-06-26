@@ -42,6 +42,8 @@ target_corr     <- 0.67       # predictive correlation for informative rounds
 tol_info        <- 0.03       # |corr_info - target| tolerance
 tol_uninf       <- 0.03       # |corr_uninf| tolerance (near zero)
 n_per_cell      <- 3          # rounds per (group x imbalance sign) cell
+target_imb_mag  <- 0.07       # target |last imbalance| (fraction) for ALL cells,
+                              # so +imb and -imb magnitudes match too (~7%).
 match_tol_pct   <- 1.0        # max gap (pct pts) between matched |imbalance| means
 
 # ---- Scan candidates: both informative and uninformative realizations -------
@@ -74,18 +76,25 @@ for (s in candidate_seeds) {
   ))
 }
 
+# Pick the n seeds whose |last imbalance| is closest to a target magnitude.
+closest <- function(df, target_mag, n) {
+  df <- df[order(abs(abs(df$last_imb) - target_mag)), , drop = FALSE]
+  df[seq_len(n), , drop = FALSE]
+}
+
 # ---- Build the informative cells (corr ~ target) ----------------------------
+# Select both sign cells around the SAME target magnitude, so +imb and -imb
+# cells have matched average |imbalance| (not just info vs uninfo).
 info_pool <- scan[abs(scan$corr_info - target_corr) <= tol_info, ]
 info_pos  <- info_pool[info_pool$last_imb > 0, ]
 info_neg  <- info_pool[info_pool$last_imb < 0, ]
 if (nrow(info_pos) < n_per_cell || nrow(info_neg) < n_per_cell) {
   stop("Not enough informative seeds per imbalance sign; widen tol_info or pool.")
 }
-take <- function(df, n) df[sample(nrow(df), n), , drop = FALSE]
-info_pos_sel <- take(info_pos, n_per_cell)
-info_neg_sel <- take(info_neg, n_per_cell)
+info_pos_sel <- closest(info_pos, target_imb_mag, n_per_cell)
+info_neg_sel <- closest(info_neg, target_imb_mag, n_per_cell)
 
-# Target mean |last imbalance| per sign cell (fraction units).
+# Realized mean |last imbalance| per sign cell (fraction units).
 m_pos <- mean(abs(info_pos_sel$last_imb))
 m_neg <- mean(abs(info_neg_sel$last_imb))
 
@@ -97,13 +106,8 @@ uninf_neg  <- uninf_pool[uninf_pool$last_imb < 0, ]
 if (nrow(uninf_pos) < n_per_cell || nrow(uninf_neg) < n_per_cell) {
   stop("Not enough uninformative seeds per imbalance sign; widen tol_uninf or pool.")
 }
-# Pick the n seeds whose |last imbalance| is closest to the informative cell's
-# mean magnitude, so the two groups have matched imbalance magnitudes on average
-# (the size of the last imbalance bar does not reveal informativeness).
-closest <- function(df, target_mag, n) {
-  df <- df[order(abs(abs(df$last_imb) - target_mag)), , drop = FALSE]
-  df[seq_len(n), , drop = FALSE]
-}
+# Match each uninformative cell to its informative counterpart's mean magnitude
+# (since both informative cells target the same magnitude, all four cells line up).
 uninf_pos_sel <- closest(uninf_pos, m_pos, n_per_cell)
 uninf_neg_sel <- closest(uninf_neg, m_neg, n_per_cell)
 
@@ -113,10 +117,12 @@ cat(sprintf("Informative   mean |last imbalance|: +imb %5.2f%%   -imb %5.2f%%\n"
 cat(sprintf("Uninformative mean |last imbalance|: +imb %5.2f%%   -imb %5.2f%%\n",
             100 * mean(abs(uninf_pos_sel$last_imb)),
             100 * mean(abs(uninf_neg_sel$last_imb))))
-gap_pos <- 100 * abs(mean(abs(uninf_pos_sel$last_imb)) - m_pos)
-gap_neg <- 100 * abs(mean(abs(uninf_neg_sel$last_imb)) - m_neg)
-cat(sprintf("Matched-magnitude gaps: +imb %.2f pts, -imb %.2f pts\n", gap_pos, gap_neg))
-if (gap_pos > match_tol_pct || gap_neg > match_tol_pct) {
+gap_pos  <- 100 * abs(mean(abs(uninf_pos_sel$last_imb)) - m_pos)
+gap_neg  <- 100 * abs(mean(abs(uninf_neg_sel$last_imb)) - m_neg)
+gap_sign <- 100 * abs(m_pos - m_neg)   # +imb vs -imb cell magnitudes
+cat(sprintf("Matched-magnitude gaps: info/uninfo +imb %.2f, -imb %.2f | +imb/-imb %.2f (pts)\n",
+            gap_pos, gap_neg, gap_sign))
+if (gap_pos > match_tol_pct || gap_neg > match_tol_pct || gap_sign > match_tol_pct) {
   warning("Matched imbalance magnitudes differ by more than match_tol_pct; ",
           "consider a larger candidate pool or different seed.")
 }
