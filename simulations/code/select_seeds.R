@@ -9,11 +9,11 @@
 #     (corr(r, lag-1 imbalance) ~ 0).
 #   * Within EACH group: 3 rounds with positive last imbalance and 3 with
 #     negative last imbalance (the bar that "would" predict the next return).
-#   * Conditional means matched: within each imbalance-sign cell, the mean
-#     realized next return of the uninformative rounds is matched to that of
-#     the informative rounds, so the realized outcome does not by itself reveal
-#     whether a round was informative -- only the in-chart predictive pattern
-#     does. (Matching is on realized next_return; see notes below.)
+#   * Imbalance magnitudes matched: within each imbalance-sign cell, the mean
+#     |last imbalance| of the uninformative rounds is matched to that of the
+#     informative rounds, so the size of the last imbalance bar does not by
+#     itself reveal whether a round was informative -- only the in-chart
+#     predictive pattern does.
 #   * 2 TRAINING rounds (1-2): one informative, one uninformative.
 #
 # Output: simulations/generated_data/selected_seeds.csv with columns
@@ -42,7 +42,7 @@ target_corr     <- 0.67       # predictive correlation for informative rounds
 tol_info        <- 0.03       # |corr_info - target| tolerance
 tol_uninf       <- 0.03       # |corr_uninf| tolerance (near zero)
 n_per_cell      <- 3          # rounds per (group x imbalance sign) cell
-match_tol_pct   <- 3.0        # max gap (pct pts) between matched cell means
+match_tol_pct   <- 1.0        # max gap (pct pts) between matched |imbalance| means
 
 # ---- Scan candidates: both informative and uninformative realizations -------
 # The imbalance series and the in-sample paths depend only on the seed; the
@@ -85,10 +85,11 @@ take <- function(df, n) df[sample(nrow(df), n), , drop = FALSE]
 info_pos_sel <- take(info_pos, n_per_cell)
 info_neg_sel <- take(info_neg, n_per_cell)
 
-m_pos <- mean(info_pos_sel$nr_info)   # target conditional means (percent)
-m_neg <- mean(info_neg_sel$nr_info)
+# Target mean |last imbalance| per sign cell (fraction units).
+m_pos <- mean(abs(info_pos_sel$last_imb))
+m_neg <- mean(abs(info_neg_sel$last_imb))
 
-# ---- Build the uninformative cells, matching the conditional means ----------
+# ---- Build the uninformative cells, matching the imbalance magnitudes -------
 used <- c(info_pos_sel$seed, info_neg_sel$seed)
 uninf_pool <- scan[abs(scan$corr_uninf) <= tol_uninf & !(scan$seed %in% used), ]
 uninf_pos  <- uninf_pool[uninf_pool$last_imb > 0, ]
@@ -96,25 +97,27 @@ uninf_neg  <- uninf_pool[uninf_pool$last_imb < 0, ]
 if (nrow(uninf_pos) < n_per_cell || nrow(uninf_neg) < n_per_cell) {
   stop("Not enough uninformative seeds per imbalance sign; widen tol_uninf or pool.")
 }
-# Pick the n seeds whose uninformative next return is closest to the matched
-# informative cell mean, so the two groups' cell means line up.
-closest <- function(df, target, n) {
-  df <- df[order(abs(df$nr_uninf - target)), , drop = FALSE]
+# Pick the n seeds whose |last imbalance| is closest to the informative cell's
+# mean magnitude, so the two groups have matched imbalance magnitudes on average
+# (the size of the last imbalance bar does not reveal informativeness).
+closest <- function(df, target_mag, n) {
+  df <- df[order(abs(abs(df$last_imb) - target_mag)), , drop = FALSE]
   df[seq_len(n), , drop = FALSE]
 }
 uninf_pos_sel <- closest(uninf_pos, m_pos, n_per_cell)
 uninf_neg_sel <- closest(uninf_neg, m_neg, n_per_cell)
 
-# ---- Diagnostics: report the matched cell means -----------------------------
-cat(sprintf("Informative   +imb mean next return: %6.2f%%   -imb: %6.2f%%\n",
-            m_pos, m_neg))
-cat(sprintf("Uninformative +imb mean next return: %6.2f%%   -imb: %6.2f%%\n",
-            mean(uninf_pos_sel$nr_uninf), mean(uninf_neg_sel$nr_uninf)))
-gap_pos <- abs(mean(uninf_pos_sel$nr_uninf) - m_pos)
-gap_neg <- abs(mean(uninf_neg_sel$nr_uninf) - m_neg)
-cat(sprintf("Matched-mean gaps: +imb %.2f pts, -imb %.2f pts\n", gap_pos, gap_neg))
+# ---- Diagnostics: report the matched imbalance magnitudes (percent) ---------
+cat(sprintf("Informative   mean |last imbalance|: +imb %5.2f%%   -imb %5.2f%%\n",
+            100 * m_pos, 100 * m_neg))
+cat(sprintf("Uninformative mean |last imbalance|: +imb %5.2f%%   -imb %5.2f%%\n",
+            100 * mean(abs(uninf_pos_sel$last_imb)),
+            100 * mean(abs(uninf_neg_sel$last_imb))))
+gap_pos <- 100 * abs(mean(abs(uninf_pos_sel$last_imb)) - m_pos)
+gap_neg <- 100 * abs(mean(abs(uninf_neg_sel$last_imb)) - m_neg)
+cat(sprintf("Matched-magnitude gaps: +imb %.2f pts, -imb %.2f pts\n", gap_pos, gap_neg))
 if (gap_pos > match_tol_pct || gap_neg > match_tol_pct) {
-  warning("Matched cell means differ by more than match_tol_pct; ",
+  warning("Matched imbalance magnitudes differ by more than match_tol_pct; ",
           "consider a larger candidate pool or different seed.")
 }
 
