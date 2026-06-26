@@ -5,13 +5,7 @@ from . import *
 
 class PlayerBot(Bot):
     def play_round(self):
-        pay_for_data = random.choice([True, False])
-        if (
-            self.player.condition == "treatment"
-            and self.round_number > C.NUM_TRAINING_ROUNDS
-        ):
-            yield DataFeeDecision, dict(pay_for_data=pay_for_data)
-
+        # No purchase decision: control sees data free, treatment always pays.
         # Trading decision
         fee_paid = data_fee_paid(self.player)
         fee_amount = self.session.config.get('fee_amount', 4)

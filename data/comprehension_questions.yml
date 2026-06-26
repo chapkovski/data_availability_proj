@@ -9,31 +9,31 @@ pages:
   - name: page1
     elements:
       - type: radiogroup
-        name: data_fee_block
-        title: "If you choose to purchase data and the round is a paid data round, what happens?"
+        name: data_cost_treatment
+        title: "What does it cost you to see the buy/sell imbalance data each round?"
         validators:
           - type: expression
             text: "Please check your answer."
-            expression: "{data_fee_block} = 'correct_datafee'"
+            expression: "{data_cost_treatment} = 'correct_treatment_cost'"
         choices:
-          - value: correct_datafee
-            text: "You see the imbalance data and E${fee} is deducted from your balance."
-          - "You see the imbalance data at no cost."
-          - "You do not see the imbalance data and E${fee} is deducted."
-          - "You receive E${fee} as a bonus."
+          - value: correct_treatment_cost
+            text: "E${fee} is deducted from your cash every round."
+          - "Nothing — the data is free."
+          - "E${fee} only if my forecast is wrong."
+          - "E${fee} once, at the start of the experiment."
       - type: radiogroup
-        name: brokerage_fee_block
-        title: "If you decline to purchase data and the round is a free data round, what happens?"
+        name: data_cost_control
+        title: "What does it cost you to see the buy/sell imbalance data each round?"
         validators:
           - type: expression
             text: "Please check your answer."
-            expression: "{brokerage_fee_block} = 'correct_brokerfee'"
+            expression: "{data_cost_control} = 'correct_control_cost'"
         choices:
-          - "You do not see the imbalance data."
-          - "You see the imbalance data and E${fee} is deducted from your balance."
-          - value: correct_brokerfee
-            text: "You see the imbalance data at no cost."
-          - "You must pay E$8 to see the data."
+          - value: correct_control_cost
+            text: "Nothing — you see the data for free every round."
+          - "E${fee} is deducted from your cash every round."
+          - "E${fee} only on some rounds."
+          - "You must earn the data with correct forecasts."
       - type: radiogroup
         name: informativeness
         title: "Is the buy/sell order flow imbalance always useful for predicting the next stock return?"
