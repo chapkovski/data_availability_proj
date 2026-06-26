@@ -21,12 +21,9 @@ class PlayerBot(Bot):
             "paid_rounds": "One paid day is randomly selected; bonuses accumulate across paid days.",
         }
         if condition == "treatment":
-            survey_payload.update(
-                {
-                    "data_fee_block": "correct_datafee",
-                    "brokerage_fee_block": "correct_brokerfee",
-                }
-            )
+            survey_payload["data_cost_treatment"] = "correct_treatment_cost"
+        else:
+            survey_payload["data_cost_control"] = "correct_control_cost"
         yield Submission(
             comprehensionQuestions,
             dict(surveyResults=json.dumps(survey_payload)),

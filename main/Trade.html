@@ -21,11 +21,9 @@
                     {% else %}
                         Day {{ round_to_display }} of {{ paid_rounds }}
                         {% if condition == "treatment" %}
-                            {% if round_type == "paid_data" %}
-                                <span class="badge bg-warning text-dark ms-1">Paid data</span>
-                            {% else %}
-                                <span class="badge bg-success ms-1">Free data</span>
-                            {% endif %}
+                            <span class="badge bg-warning text-dark ms-1">Data fee E${{ fee_amount }}</span>
+                        {% else %}
+                            <span class="badge bg-success ms-1">Free data access</span>
                         {% endif %}
                     {% endif %}
                 </h5>

@@ -44,15 +44,12 @@ def load_comprehension_survey(fee_amount, condition):
         data = yaml.safe_load(f) or {}
     context = {"fee": fee_amount}
     formatted = _format_placeholders(data, context)
-    if condition != "treatment":
-        pages = formatted.get("pages", [])
-        if pages:
-            elements = pages[0].get("elements", [])
-            pages[0]["elements"] = [
-                el
-                for el in elements
-                if el.get("name") not in {"data_fee_block", "brokerage_fee_block"}
-            ]
+    # Keep only the cost question matching the participant's condition.
+    drop = "data_cost_control" if condition == "treatment" else "data_cost_treatment"
+    pages = formatted.get("pages", [])
+    if pages:
+        elements = pages[0].get("elements", [])
+        pages[0]["elements"] = [el for el in elements if el.get("name") != drop]
     return formatted
 
 
@@ -156,10 +153,9 @@ class C(BaseConstants):
     NAME_IN_URL = 'intro'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
-    # To reintroduce control participants, add "control" entries to this list
-    # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
-    # every participant is assigned to treatment (zero control participants).
-    CONDITION_PATTERN = ["treatment"]
+    # Between-subjects assignment, alternating across participants: control
+    # (data free every round) and treatment (data shown but E$ fee every round).
+    CONDITION_PATTERN = ["control", "treatment"]
 
 
 class Subsession(BaseSubsession):

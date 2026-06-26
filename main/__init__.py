@@ -74,41 +74,30 @@ def get_chart_filename(round_number: int, has_access: bool, seed) -> str | None:
 def build_round_schedule(condition: str) -> list[str]:
     """Build the per-participant sequence of round types.
 
-    Each treatment participant faces exactly ``C.NUM_PAID_DATA_ROUNDS`` paid-data
-    days and the remaining paid rounds as free-data days (6 and 6 of the 12),
-    in a randomly shuffled order. The shuffle is independent across participants,
-    so the order differs by participant but the 6/6 split is guaranteed for
-    everyone (rather than only holding in expectation).
+    Between-subjects design with no within-subject randomization:
+      * control   -> every paid round is a free-data day (data shown, no fee);
+      * treatment -> every paid round is a paid-data day (data shown, E$ fee
+        charged automatically each round).
     """
     training_rounds = [C.ROUND_TYPE_TRAINING] * C.NUM_TRAINING_ROUNDS
     if condition == "control":
         paid_rounds = [C.ROUND_TYPE_FREE] * C.NUM_PAID_ROUNDS
     else:
-        n_paid = C.NUM_PAID_DATA_ROUNDS
-        paid_rounds = (
-            [C.ROUND_TYPE_PAID] * n_paid
-            + [C.ROUND_TYPE_FREE] * (C.NUM_PAID_ROUNDS - n_paid)
-        )
-        random.shuffle(paid_rounds)
+        paid_rounds = [C.ROUND_TYPE_PAID] * C.NUM_PAID_ROUNDS
     return training_rounds + paid_rounds
 
 
 def compute_data_available(player) -> bool:
-    if player.round_number <= C.NUM_TRAINING_ROUNDS:
-        return True
-    if player.condition == "control":
-        return True
-    if player.round_type == C.ROUND_TYPE_FREE:
-        return True
-    return bool(player.field_maybe_none('pay_for_data'))
+    # Everyone sees the data every round, in both conditions; treatment just
+    # pays a fee for it.
+    return True
 
 
 def data_fee_paid(player) -> bool:
+    # Treatment always pays the data fee on every paid (non-training) round.
     return (
         player.condition == "treatment"
         and player.round_number > C.NUM_TRAINING_ROUNDS
-        and player.round_type == C.ROUND_TYPE_PAID
-        and bool(player.field_maybe_none('pay_for_data'))
     )
 
 
@@ -277,14 +266,9 @@ class C(BaseConstants):
     ROUND_TYPE_TRAINING = "training"
     ROUND_TYPE_PAID = "paid_data"
     ROUND_TYPE_FREE = "free_data"
-    # Exact number of paid-data days each treatment participant faces among the
-    # NUM_PAID_ROUNDS rounds; the rest are free-data days (6 paid + 6 free of
-    # the 12). The order is shuffled independently per participant.
-    NUM_PAID_DATA_ROUNDS = NUM_PAID_ROUNDS // 2
-    # To reintroduce control participants, add "control" entries to this list
-    # (e.g. ["control", "treatment", "treatment", "treatment"]). Currently
-    # every participant is assigned to treatment (zero control participants).
-    CONDITION_PATTERN = ["treatment"]
+    # Between-subjects assignment, alternating across participants: control
+    # (data free every round) and treatment (data shown but E$ fee every round).
+    CONDITION_PATTERN = ["control", "treatment"]
 
 
 class Subsession(BaseSubsession):
@@ -304,11 +288,6 @@ class Player(BasePlayer):
 
     payable_round = models.IntegerField()
     data_available = models.BooleanField()
-    pay_for_data = models.BooleanField(
-        choices=[[True, "Yes, purchase access"], [False, "No, do not purchase"]],
-        widget=widgets.RadioSelect,
-        label="",
-    )
     ack_brokerage_fee = models.BooleanField(widget=widgets.CheckboxInput, label="")
     round_type = models.StringField()
     investment_amount = models.FloatField(min=0, label="Amount to invest (E$)")
@@ -386,49 +365,36 @@ class BlockIntro(Page):
         )
 
 
-class DataFeeDecision(Page):
-    form_model = "player"
-    instructions = True
-
-    @staticmethod
-    def get_form_fields(player: Player):
-        if player.condition != "treatment":
-            return []
-        if player.round_number <= C.NUM_TRAINING_ROUNDS:
-            return []
-        return ["pay_for_data"]
-
-    @staticmethod
-    def is_displayed(player: Player):
-        return bool(DataFeeDecision.get_form_fields(player))
-
-    @staticmethod
-    def js_vars(player: Player):
-        # The paid/free draw is already fixed for this round (drawn independently
-        # at session creation). It is passed to the client so the reveal
-        # animation can show the true outcome after the participant confirms
-        # their purchase choice.
-        return dict(
-            is_paid_day=player.round_type == C.ROUND_TYPE_PAID,
-            fee_amount=player.session.config.get("fee_amount", 4),
-        )
-
-    @staticmethod
-    def vars_for_template(player: Player):
-        return dict(
-            fee_amount=player.session.config.get("fee_amount", 4),
-        )
-
-    @staticmethod
-    def before_next_page(player: Player, timeout_happened):
-        player.data_available = compute_data_available(player)
-
-
 def investment_amount_max(player):
     endowment = player.session.config.get("endowment", 100)
     fee_amount = player.session.config.get("fee_amount", 4)
     fee_paid = data_fee_paid(player)
     return (endowment - fee_amount) if fee_paid else endowment
+
+
+class DataNotice(Page):
+    """Per-day notice shown before trading: treatment paid for the data,
+    control receives it free."""
+    instructions = True
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        fee_paid = data_fee_paid(player)
+        fee_amount = player.session.config.get("fee_amount", 4)
+        endowment = player.session.config.get("endowment", 100)
+        training_round = player.round_number <= C.NUM_TRAINING_ROUNDS
+        return dict(
+            fee_paid=fee_paid,
+            fee_amount=fee_amount,
+            endowment=endowment,
+            max_invest=(endowment - fee_amount) if fee_paid else endowment,
+            training_round=training_round,
+            round_to_display=(
+                player.round_number
+                if training_round
+                else player.round_number - C.NUM_TRAINING_ROUNDS
+            ),
+        )
 
 
 class Trade(Page):
@@ -545,14 +511,6 @@ class Trade(Page):
             chart_filename=chart_filename,
             has_access=has_access,
             training_round=training_round,
-            had_choice=player.condition == "treatment"
-            and player.round_number > C.NUM_TRAINING_ROUNDS,
-            paid_for_data=(
-                player.pay_for_data
-                if player.condition == "treatment"
-                and player.round_number > C.NUM_TRAINING_ROUNDS
-                else None
-            ),
             condition=player.condition,
             round_type=player.round_type,
             data_available=player.data_available,
@@ -666,7 +624,7 @@ class wtpPage2(SurveyJSPage):
 
 
 page_sequence = [
-    DataFeeDecision,
+    DataNotice,
     Trade,
     RoundFeedback,
 ]

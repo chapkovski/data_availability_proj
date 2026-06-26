@@ -1,0 +1,41 @@
+{% extends "main/Page.html" %}
+{% load otree %}
+
+{% block title %}{% endblock %}
+{% block content %}
+<style>
+    @keyframes noticePop {
+        0%   { opacity: 0; transform: scale(0.7); }
+        60%  { opacity: 1; transform: scale(1.05); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    .data-notice { animation: noticePop 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28) both; }
+    .data-notice .notice-icon { font-size: 4.5rem; line-height: 1; }
+    .data-notice .notice-head { font-size: 2rem; font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { .data-notice { animation: none; } }
+</style>
+<div class="container my-5" style="max-width: 720px;">
+    <div class="text-uppercase small text-muted text-center mb-2">
+        {% if training_round %}Training day {{ round_to_display }}{% else %}Day {{ round_to_display }}{% endif %}
+    </div>
+    {% if fee_paid %}
+    <div class="data-notice card border-4 border-warning shadow-lg">
+        <div class="card-body text-center py-5">
+            <div class="notice-icon mb-3">💳</div>
+            <div class="notice-head text-warning-emphasis mb-3">You paid for today's data</div>
+            <p class="fs-5 mb-2"><strong>E${{ fee_amount }}</strong> has been deducted from your cash for today's market data.</p>
+            <p class="fs-5 text-muted mb-0">You have <strong>E${{ max_invest }}</strong> available to invest this day.</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="data-notice card border-4 border-success shadow-lg">
+        <div class="card-body text-center py-5">
+            <div class="notice-icon mb-3">🎁</div>
+            <div class="notice-head text-success-emphasis mb-3">You will receive today's data</div>
+            <p class="fs-5 mb-0">Today's market data is shown to you <strong>at no cost</strong>.</p>
+        </div>
+    </div>
+    {% endif %}
+    <div class="my-4 text-center">{{ next_button }}</div>
+</div>
+{% endblock %}

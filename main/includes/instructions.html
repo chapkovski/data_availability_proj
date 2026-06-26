@@ -10,17 +10,16 @@
   <p>In some rounds the buy/sell imbalance is <strong>informative</strong> and helps predict the next stock return; in other rounds it is <strong>not informative</strong> and carries no useful signal. We do not tell you in advance whether a given round is informative — that is for you to judge from the data.</p>
 
   <h3>Your task</h3>
-  <p>In each round, you are endowed with E${{ endowment }}. Your tasks are:</p>
-  <ol>
+  <p>In each round, you are endowed with E${{ endowment }}. You will see the buy/sell imbalance data every round.
     {% if condition == "treatment" %}
-      <li>At the start of each round, you choose whether to purchase access to the buy/sell imbalance data for E${{ fee_amount }}. After you make your choice, the computer randomly determines the round type:
-        <ul>
-          <li><strong>Paid data round:</strong> Your choice is binding. If you chose to purchase data, E${{ fee_amount }} is deducted from your cash account and you see the imbalance data. If you declined, you pay nothing but do not see the imbalance data.</li>
-          <li><strong>Free data round:</strong> You see the imbalance data at no cost, regardless of your initial choice.</li>
-        </ul>
-      </li>
+      <strong>E${{ fee_amount }} is automatically deducted from your cash each round</strong> as the cost of seeing this data.
+    {% else %}
+      You see this data <strong>at no cost</strong> each round.
     {% endif %}
-    <li>When you see the imbalance data, state whether you think it is informative about the next return.</li>
+  </p>
+  <p>Your tasks each round are:</p>
+  <ol>
+    <li>State whether you think the imbalance data is informative about the next return.</li>
     <li>Provide a forecast for the next stock return, and rate how confident you are in that forecast.</li>
     <li>Choose how much of your endowment you would like to invest in the stock.</li>
   </ol>
