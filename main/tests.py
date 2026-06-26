@@ -5,6 +5,9 @@ from . import *
 
 class PlayerBot(Bot):
     def play_round(self):
+        # Per-day data notice (treatment paid / control free), no form.
+        yield DataNotice
+
         # No purchase decision: control sees data free, treatment always pays.
         # Trading decision
         fee_paid = data_fee_paid(self.player)

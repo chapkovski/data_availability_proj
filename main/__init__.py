@@ -372,6 +372,31 @@ def investment_amount_max(player):
     return (endowment - fee_amount) if fee_paid else endowment
 
 
+class DataNotice(Page):
+    """Per-day notice shown before trading: treatment paid for the data,
+    control receives it free."""
+    instructions = True
+
+    @staticmethod
+    def vars_for_template(player: Player):
+        fee_paid = data_fee_paid(player)
+        fee_amount = player.session.config.get("fee_amount", 4)
+        endowment = player.session.config.get("endowment", 100)
+        training_round = player.round_number <= C.NUM_TRAINING_ROUNDS
+        return dict(
+            fee_paid=fee_paid,
+            fee_amount=fee_amount,
+            endowment=endowment,
+            max_invest=(endowment - fee_amount) if fee_paid else endowment,
+            training_round=training_round,
+            round_to_display=(
+                player.round_number
+                if training_round
+                else player.round_number - C.NUM_TRAINING_ROUNDS
+            ),
+        )
+
+
 class Trade(Page):
     form_model = "player"
     form_fields = [
@@ -599,6 +624,7 @@ class wtpPage2(SurveyJSPage):
 
 
 page_sequence = [
+    DataNotice,
     Trade,
     RoundFeedback,
 ]
