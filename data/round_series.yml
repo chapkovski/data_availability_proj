@@ -8,50 +8,50 @@ rounds:
     next_return: 0.614786816311053
     imbalance_informative: false
   - round_number: 3
-    seed: 9463
-    next_return: 13.7788458461068
+    seed: 7197
+    next_return: 14.7467904922944
     imbalance_informative: true
   - round_number: 4
-    seed: 9205
-    next_return: 31.5828385017935
+    seed: 4107
+    next_return: 27.2611152781865
     imbalance_informative: false
   - round_number: 5
-    seed: 11112
-    next_return: 9.79922306477508
+    seed: 32
+    next_return: -2.21704875917955
     imbalance_informative: true
   - round_number: 6
-    seed: 8290
-    next_return: 17.7262528180471
+    seed: 10906
+    next_return: -1.52104907649495
     imbalance_informative: false
   - round_number: 7
-    seed: 5300
-    next_return: 21.7591188068944
+    seed: 7006
+    next_return: 9.03273457443923
     imbalance_informative: false
   - round_number: 8
-    seed: 6176
-    next_return: 8.2540758196237
+    seed: 8784
+    next_return: 10.8850572721931
     imbalance_informative: true
   - round_number: 9
-    seed: 9783
-    next_return: 17.5542433319074
+    seed: 3120
+    next_return: 24.5073749795784
     imbalance_informative: true
   - round_number: 10
-    seed: 5366
-    next_return: -0.57155099418772
+    seed: 6449
+    next_return: 16.6250424580733
     imbalance_informative: true
   - round_number: 11
-    seed: 3402
-    next_return: 13.4837763590604
+    seed: 10682
+    next_return: 28.6089312735897
     imbalance_informative: false
   - round_number: 12
-    seed: 10858
-    next_return: 20.0253779190756
+    seed: 4879
+    next_return: 31.3393321412087
     imbalance_informative: true
   - round_number: 13
-    seed: 10313
-    next_return: 22.7691714538532
+    seed: 2429
+    next_return: 8.00717906774295
     imbalance_informative: false
   - round_number: 14
-    seed: 2051
-    next_return: 24.5392542892215
+    seed: 2941
+    next_return: 27.3605326521902
     imbalance_informative: false
