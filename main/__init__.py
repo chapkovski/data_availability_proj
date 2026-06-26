@@ -506,7 +506,8 @@ class Trade(Page):
         forecast_bonus = 0
         player_forecast = player.field_maybe_none("return_forecast")
         if realized_return is not None and player_forecast is not None:
-            if abs(player_forecast - realized_return) <= 1:
+            # ±5% band — must match the feedback display and the instructions.
+            if abs(player_forecast - realized_return) <= 5:
                 forecast_bonus = player.session.config.get("forecast_bonus_amount", 1)
 
         investment_payoff = wealth - fee_total
