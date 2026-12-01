@@ -72,8 +72,32 @@ def load_round_series():
     return by_round
 
 
+def build_series_order() -> list[int]:
+    """Order in which the January charts are shown.
+
+    Charts 1 and 2 stay in the training rounds. The 12 main charts are shown
+    in a random order, drawn independently for each participant. The stored
+    number is the chart's original round, which selects its file and its return.
+    """
+    training = list(range(1, C.NUM_TRAINING_ROUNDS + 1))
+    main = list(range(C.NUM_TRAINING_ROUNDS + 1, C.NUM_ROUNDS + 1))
+    random.shuffle(main)
+    return training + main
+
+
+def shown_series(player) -> int:
+    """Original chart number shown in this calendar round."""
+    series = player.field_maybe_none("series_round")
+    if series:
+        return int(series)
+    order = player.participant.vars.get("series_order")
+    if order and len(order) >= player.round_number:
+        return int(order[player.round_number - 1])
+    return player.round_number
+
+
 def get_chart_filename(round_number: int, has_access: bool) -> str | None:
-    """Return the chart filename for the given round and access status."""
+    """Return the chart filename for the given original chart number."""
     seed = ROUND_SEEDS.get(round_number)
     if seed is None:
         return None
@@ -245,6 +269,7 @@ def creating_session(subsession):
             participant.vars["paid_round_order"] = participant.vars["round_types"][
                 C.NUM_TRAINING_ROUNDS :
             ]
+            participant.vars["series_order"] = build_series_order()
             payable = random.choice(
                 range(C.NUM_TRAINING_ROUNDS + 1, C.NUM_ROUNDS + 1)
             )
@@ -252,6 +277,12 @@ def creating_session(subsession):
     for p in subsession.get_players():
         p.inner_round_number = subsession.round_number
         participant = p.participant
+        series_order = participant.vars.get("series_order")
+        p.series_round = (
+            int(series_order[subsession.round_number - 1])
+            if series_order and len(series_order) >= subsession.round_number
+            else subsession.round_number
+        )
         round_types = participant.vars.get(
             "round_types", [C.ROUND_TYPE_TRAINING] * C.NUM_ROUNDS
         )
@@ -296,6 +327,9 @@ class Group(BaseGroup):
 
 class Player(BasePlayer):
     inner_round_number = models.IntegerField()
+    # Original January chart shown this round. inner_round_number stays the
+    # position in the session.
+    series_round = models.IntegerField()
     session_name = models.StringField()
     condition = models.StringField()
     block_order = models.LongStringField(blank=True)
@@ -420,7 +454,7 @@ class Trade(Page):
         player.data_available = compute_data_available(player)
         series_by_round = player.session.vars.get("round_series_by_round", {})
         round_data = (
-            series_by_round.get(player.round_number, {})
+            series_by_round.get(shown_series(player), {})
             if isinstance(series_by_round, dict)
             else {}
         )
@@ -486,7 +520,7 @@ class Trade(Page):
     @staticmethod
     def vars_for_template(player: Player):
         has_access = bool(player.data_available)
-        chart_filename = get_chart_filename(player.round_number, has_access)
+        chart_filename = get_chart_filename(shown_series(player), has_access)
         chart_path = f"paths/{chart_filename}" if chart_filename else None
         training_round = player.round_number <= C.NUM_TRAINING_ROUNDS
         fee_paid = data_fee_paid(player)
